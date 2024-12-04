@@ -14,7 +14,7 @@ public class MainView extends JFrame {
     private JButton collectionButton;
     private JTextField searchField;
     private JButton searchButton;
-    private JLabel logoLabel;  // Label for the logo
+    private JLabel logoLabel;  
 
     // Composants du pied de page (Footer)
     private JPanel footerPanel;
@@ -58,7 +58,7 @@ public class MainView extends JFrame {
         headerPanel = new JPanel(new BorderLayout());
 
         // Ajouter une image à gauche
-        ImageIcon logoIcon = new ImageIcon("src/resources/LOGO3.png");
+        ImageIcon logoIcon = new ImageIcon("src/resources/LOGO.png");
         
         Image img = logoIcon.getImage();  
         Image resizedImage = img.getScaledInstance(100, 100, Image.SCALE_SMOOTH);  
@@ -84,10 +84,10 @@ public class MainView extends JFrame {
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
 
-        // Ajouter l'image à gauche, et les onglets et la barre de recherche à droite
-        headerPanel.add(logoLabel, BorderLayout.WEST);  // Logo à gauche
-        headerPanel.add(tabPanel, BorderLayout.CENTER); // Onglets au centre
-        headerPanel.add(searchPanel, BorderLayout.EAST); // Recherche à droite
+       
+        headerPanel.add(logoLabel, BorderLayout.WEST);  
+        headerPanel.add(tabPanel, BorderLayout.CENTER); 
+        headerPanel.add(searchPanel, BorderLayout.EAST); 
     }
 
     // Configuration des pages (HomePage et MyCollectionPage)
@@ -131,7 +131,7 @@ public class MainView extends JFrame {
     // Configuration du pied de page (Footer)
     private void setupFooter() {
         footerPanel = new JPanel();
-        footerLabel = new JLabel("Footer - Information ou Action");
+        footerLabel = new JLabel("@zapcomics");
         footerPanel.add(footerLabel);
     }
 
