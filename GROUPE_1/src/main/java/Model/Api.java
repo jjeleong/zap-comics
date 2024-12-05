@@ -81,9 +81,9 @@ public class Api {
 
         // Construire l'URL avec le titre encodé
         String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
-                     "&format=json" +
-                     "&name=" + encodedTitle + resultLimit ;
-
+                "&format=json" +
+                "&filter=name:" + encodedTitle + 
+                "&limit=" + resultLimit;
         // Log de l'URL (utile pour le débogage)
         System.out.println("Request URL: " + url);
 
