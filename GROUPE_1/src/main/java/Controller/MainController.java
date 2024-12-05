@@ -40,25 +40,35 @@ public class MainController {
             }
         });
     }
-
+    
     private void handleSearch() {
-        String searchText = view.getSearchText(); // Get text from search field
+        String searchText = view.getSearchText(); // Texte dans le champ de recherche
+        String searchType = (String) view.getSearchTypeComboBox().getSelectedItem(); // Type de recherche
+
         if (searchText == null || searchText.trim().isEmpty()) {
             JOptionPane.showMessageDialog(view, "Please enter a search term.", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        model.setSearchText(searchText); // Update model
+        model.setSearchText(searchText); // Mettre à jour le modèle avec le texte de recherche
 
-        // Call the API to search by title
         try {
-            String result = api.searchComicsByCharacter(searchText);
+            String result;
+            if ("Character".equals(searchType)) {
+                // Recherche par personnage
+                result = api.searchComicsByCharacter(searchText,20);
+            } else {
+                // Recherche par titre
+                result = api.searchByTitle(searchText,20);
+            }
 
-            // Display the results in a dialog (you can enhance this part to show in the UI)
+            // Afficher les résultats dans un dialogue
             JOptionPane.showMessageDialog(view, result, "Search Results", JOptionPane.INFORMATION_MESSAGE);
-
         } catch (Exception e) {
             JOptionPane.showMessageDialog(view, "Error during API request: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+
+
+    
 }
