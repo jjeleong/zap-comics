@@ -73,7 +73,7 @@ public class Api {
 
 
 
-    public String searchByTitle(String title,int resultLimit) throws Exception {
+   public String searchByTitle(String title,int resultLimit) throws Exception {
         StringBuilder resultBuilder = new StringBuilder();
 
         // Encodage du titre pour les caractères spéciaux et les espaces
@@ -81,9 +81,9 @@ public class Api {
 
         // Construire l'URL avec le titre encodé
         String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
-                     "&format=json" +
-                     "&name=" + encodedTitle + resultLimit ;
-
+                "&format=json" +
+                "&filter=name:" + encodedTitle + 
+                "&limit=" + resultLimit;
         // Log de l'URL (utile pour le débogage)
         System.out.println("Request URL: " + url);
 
@@ -119,6 +119,7 @@ public class Api {
 
         return resultBuilder.toString();
     }
+
 
 
    
