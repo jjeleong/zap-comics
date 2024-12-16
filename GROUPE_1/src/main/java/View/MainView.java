@@ -105,12 +105,17 @@ public class MainView extends JFrame {
         logoLabel = new JLabel(new ImageIcon(resizedImage));
         logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight)); 
 
-        // Onglets et panneau de recherche (inchangés)
+        // Onglets et panneau de recherche
         JPanel tabPanel = new JPanel();
         tabPanel.setBackground(new Color(18, 18, 18));  // Noir profond
-        homeButton = new JButton("Home");
-        collectionButton = new JButton("My Collection");
+
+        // Création des boutons de navigation
+        homeButton = createNavButton("Accueil");
+        JButton newButton = createNavButton("Nouveautés");
+        collectionButton = createNavButton("Ma collection");
+        
         tabPanel.add(homeButton);
+        tabPanel.add(newButton);
         tabPanel.add(collectionButton);
 
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -126,6 +131,17 @@ public class MainView extends JFrame {
         headerPanel.add(logoLabel, BorderLayout.WEST);
         headerPanel.add(tabPanel, BorderLayout.CENTER);
         headerPanel.add(searchPanel, BorderLayout.EAST);
+    }
+
+    private JButton createNavButton(String text) {
+        JButton button = new JButton(text);
+        button.setForeground(Color.WHITE);
+        button.setBackground(new Color(18, 18, 18));
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setContentAreaFilled(false);
+        button.setFont(new Font("Arial", Font.PLAIN, 14));
+        return button;
     }
 
     
