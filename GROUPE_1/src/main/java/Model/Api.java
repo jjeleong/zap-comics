@@ -64,8 +64,10 @@ public class Api {
 
 
 
+
     public String searchByTitle(String title,int resultLimit) throws Exception {
         StringBuilder resultBuilder = new StringBuilder();      
+
         String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8);
         String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
                 "&format=json" +
@@ -105,6 +107,7 @@ public class Api {
 
         return resultBuilder.toString();
     }
+
 
 
    
