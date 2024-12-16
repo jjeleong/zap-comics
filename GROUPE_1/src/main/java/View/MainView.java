@@ -1,7 +1,23 @@
 package View;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Image;
+
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 
 /*Classe permettant d'afficher les différents éléments de la page d'accueil 
  * ainsi que la page de collection 
@@ -27,6 +43,11 @@ public class MainView extends JFrame {
     // Pages
     private JPanel homePage;
     private JPanel collectionPage;
+    private JPanel searchResultsPage;
+    
+    
+    private JComboBox<String> searchTypeComboBox; // Déclaration du JComboBox
+
 
     public MainView() {
         // Initialisation de la fenêtre principale
@@ -52,48 +73,59 @@ public class MainView extends JFrame {
         // Afficher la fenêtre
         setVisible(true);
     }
-
-    // Configuration de l'en-tête
+    
+    
     private void setupHeader() {
         headerPanel = new JPanel(new BorderLayout());
 
-        // Ajouter une image à gauche
+        // Charger et redimensionner l'image tout en conservant ses proportions
         ImageIcon logoIcon = new ImageIcon("src/resources/LOGO.png");
-        
-        Image img = logoIcon.getImage();  
-        Image resizedImage = img.getScaledInstance(100, 100, Image.SCALE_SMOOTH);  
-        logoLabel = new JLabel(new ImageIcon(resizedImage));  
-        logoLabel.setPreferredSize(new Dimension(100, 100));  
-        
-        
+        Image img = logoIcon.getImage();
 
- 
-        logoLabel = new JLabel(logoIcon);
-        
-        // Onglets
+        // Récupérer les dimensions originales
+        int originalWidth = logoIcon.getIconWidth();
+        int originalHeight = logoIcon.getIconHeight();
+
+        // Dimensions images
+        int targetHeight = 50; // Hauteur cible
+        int targetWidth = (int) ((double) targetHeight / originalHeight * originalWidth); 
+
+        // Redimensionner l'image
+        Image resizedImage = img.getScaledInstance(targetWidth, targetHeight, Image.SCALE_SMOOTH);
+
+        logoLabel = new JLabel(new ImageIcon(resizedImage));
+        logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight)); 
+
+        // Onglets et panneau de recherche (inchangés)
         JPanel tabPanel = new JPanel();
         homeButton = new JButton("Home");
         collectionButton = new JButton("My Collection");
         tabPanel.add(homeButton);
         tabPanel.add(collectionButton);
 
-        // Zone de recherche alignée à droite
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        String[] searchOptions = {"Character", "Title"};
+        searchTypeComboBox = new JComboBox<>(searchOptions);
         searchField = new JTextField(20);
         searchButton = new JButton("Search");
+        searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
 
-       
-        headerPanel.add(logoLabel, BorderLayout.WEST);  
-        headerPanel.add(tabPanel, BorderLayout.CENTER); 
-        headerPanel.add(searchPanel, BorderLayout.EAST); 
+        headerPanel.add(logoLabel, BorderLayout.WEST);
+        headerPanel.add(tabPanel, BorderLayout.CENTER);
+        headerPanel.add(searchPanel, BorderLayout.EAST);
     }
 
-    // Configuration des pages (HomePage et MyCollectionPage)
+    
+    public JComboBox<String> getSearchTypeComboBox() {
+        return searchTypeComboBox;
+    }
+
+    // Configuration des pages
     private void setupPages() {
-        // Page d'accueil (HomePage) 
-        homePage = new JPanel();
+        ///--- Page d'accueil (HomePage) ---///
+        JPanel homePage = new JPanel();
         homePage.setLayout(new BoxLayout(homePage, BoxLayout.Y_AXIS)); 
 
         // Création des sections
@@ -108,13 +140,18 @@ public class MainView extends JFrame {
         homePage.add(Box.createVerticalStrut(20)); // Espace de 20 pixels entre les sections
         homePage.add(section3);
 
-        // Page de la collection (MyCollectionPage)
+        ///--- Page de la collection (CollectionPage) ---///
         collectionPage = new JPanel(new BorderLayout());
         collectionPage.add(new JLabel("Welcome to My Collection Page!"), BorderLayout.CENTER);
+        
+        ///--- Page des résultats de recherche (SearchResultsPage) ---///
+        searchResultsPage = new JPanel(new BorderLayout());
+        searchResultsPage.add(new JLabel("Search Results"), BorderLayout.NORTH);
 
         // Ajouter les pages au panel avec CardLayout
         cardPanel.add(homePage, "HomePage");
         cardPanel.add(collectionPage, "MyCollectionPage");
+        cardPanel.add(searchResultsPage, "SearchResultsPage");
 
         // Afficher la HomePage par défaut
         cardLayout.show(cardPanel, "HomePage");
@@ -151,6 +188,43 @@ public class MainView extends JFrame {
     public String getSearchText() {
         return searchField.getText();
     }
+
+    public void updateSearchResults(String results) {
+        // Supprimer les anciens résultats
+        searchResultsPage.removeAll(); 
+
+        // Divise la recherche en lignes distinctes
+        String[] resultLines = results.split("\n");
+
+        // Create a panel to hold the results
+        JPanel resultsPanel = new JPanel();
+        resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS));
+
+        // Add each result line with a button
+        for (String line : resultLines) {
+            JPanel resultLinePanel = new JPanel(new BorderLayout());
+            JLabel resultLabel = new JLabel(line);
+            JButton actionButton = new JButton("Action");
+
+            // Add action listener to the button
+            actionButton.addActionListener(e -> {
+                // Show a message dialog with the line text
+                JOptionPane.showMessageDialog(this, "Button clicked for: " + line);
+            });
+
+            resultLinePanel.add(resultLabel, BorderLayout.CENTER);
+            resultLinePanel.add(actionButton, BorderLayout.EAST);
+            resultsPanel.add(resultLinePanel);
+        }
+
+        // Ajouter une barre de défilement
+        searchResultsPage.add(new JScrollPane(resultsPanel), BorderLayout.CENTER);
+
+        // Rafraîchir l'affichage
+        searchResultsPage.revalidate();
+        searchResultsPage.repaint();
+    }
+
 
     // Méthode pour changer de page (vue)
     public void showPage(String pageName) {
