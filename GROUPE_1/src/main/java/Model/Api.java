@@ -16,14 +16,22 @@ public class Api {
 
     // Méthode pour rechercher les issues associées à un personnage
     public String searchComicsByCharacter(String characterName, int resultLimit) throws Exception {
-        StringBuilder resultBuilder = new StringBuilder();      
+        StringBuilder resultBuilder = new StringBuilder();
+
+        // Encodage du nom du personnage
         String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8);
+
+        // Construire l'URL
         String url = API_BASE_URL + "/search/?api_key=" + API_KEY +
                      "&format=json" +
                      "&query=" + encodedCharacterName +
                      "&resources=character" +
                      "&limit=" + resultLimit;
+
+        // Log de l'URL
         System.out.println("Request URL: " + url);
+
+        // Créer le client HTTP et envoyer la requête
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
@@ -37,7 +45,6 @@ public class Api {
             System.out.println(results);
 
             if (results.length() > 0) {
-                resultBuilder.append("Issues featuring character: ").append(characterName).append("\n\n");
                 for (int i = 0; i < results.length(); i++) {
                     JSONObject issue = results.getJSONObject(i);
                     System.out.println(issue);
@@ -56,6 +63,7 @@ public class Api {
         return resultBuilder.toString();
     }
 
+    // Exception personnalisée
     public class ApiException extends Exception {
         public ApiException(String message) {
             super(message);
@@ -63,32 +71,34 @@ public class Api {
     }
 
 
-
-
-    public String searchByTitle(String title,int resultLimit) throws Exception {
-        StringBuilder resultBuilder = new StringBuilder();      
-
-        String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8);
+    public String searchByTitle(String title, int resultLimit) throws Exception {
+        StringBuilder resultBuilder = new StringBuilder();
+    
+        // Encodage du titre pour les caractères spéciaux et les espaces
+        String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
+    
+        // Construire l'URL avec le titre encodé
         String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
                 "&format=json" +
                 "&filter=name:" + encodedTitle + 
                 "&limit=" + resultLimit;
+        // Log de l'URL (utile pour le débogage)
         System.out.println("Request URL: " + url);
-
+    
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
                                          .GET()
                                          .build();
-
+    
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    
 
         if (response.statusCode() == 200) {
             JSONObject jsonResponse = new JSONObject(response.body());
             JSONArray results = jsonResponse.getJSONArray("results");
 
             if (results.length() > 0) {
-                resultBuilder.append("Issues with title: ").append(title).append("\n\n");
                 for (int i = 0; i < results.length(); i++) {
                     JSONObject issue = results.getJSONObject(i);
                     String issueTitle = issue.optString("name", "Unknown Comic");
@@ -109,18 +119,16 @@ public class Api {
     }
 
 
-
-   
     public static void main(String[] args) {
         Api api = new Api();
         
         try {
-            // Test de la méthode de recheche par personnage
+            // Test the searchComicsByCharacter method
             System.out.println("Testing searchComicsByCharacter...");
             String characterSearchResults = api.searchComicsByCharacter("Spider-Man",20);
             System.out.println(characterSearchResults);
 
-            // Test de la méthode de recherche par titre  
+            // Test the searchByTitle method
             System.out.println("\nTesting searchByTitle...");
             api.searchByTitle("Blutrote",20);
         } catch (Exception e) {

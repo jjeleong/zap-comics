@@ -7,10 +7,13 @@ import Model.SearchModel;
 import View.MainView;
 
 public class MainApp {
-    public static void main(String[] args) {        
+    public static void main(String[] args) {
+        // Initialisation du modèle, de la vue et du contrôleur
         SearchModel model = new SearchModel();
         MainView view = new MainView();
         MainController controller = new MainController(model, view);
-        view.setVisible(true); // fenêtre principale 
+
+        // Afficher la fenêtre principale
+        view.setVisible(true);
     }
 }
