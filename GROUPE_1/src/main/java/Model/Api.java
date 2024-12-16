@@ -16,22 +16,14 @@ public class Api {
 
     // Méthode pour rechercher les issues associées à un personnage
     public String searchComicsByCharacter(String characterName, int resultLimit) throws Exception {
-        StringBuilder resultBuilder = new StringBuilder();
-
-        // Encodage du nom du personnage
+        StringBuilder resultBuilder = new StringBuilder();      
         String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8);
-
-        // Construire l'URL
         String url = API_BASE_URL + "/search/?api_key=" + API_KEY +
                      "&format=json" +
                      "&query=" + encodedCharacterName +
                      "&resources=character" +
                      "&limit=" + resultLimit;
-
-        // Log de l'URL
         System.out.println("Request URL: " + url);
-
-        // Créer le client HTTP et envoyer la requête
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
@@ -64,7 +56,6 @@ public class Api {
         return resultBuilder.toString();
     }
 
-    // Exception personnalisée
     public class ApiException extends Exception {
         public ApiException(String message) {
             super(message);
@@ -74,17 +65,12 @@ public class Api {
 
 
     public String searchByTitle(String title,int resultLimit) throws Exception {
-        StringBuilder resultBuilder = new StringBuilder();
-
-        // Encodage du titre pour les caractères spéciaux et les espaces
+        StringBuilder resultBuilder = new StringBuilder();      
         String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8);
-
-        // Construire l'URL avec le titre encodé
         String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
                 "&format=json" +
                 "&filter=name:" + encodedTitle + 
                 "&limit=" + resultLimit;
-        // Log de l'URL (utile pour le débogage)
         System.out.println("Request URL: " + url);
 
         HttpClient client = HttpClient.newHttpClient();
@@ -126,12 +112,12 @@ public class Api {
         Api api = new Api();
         
         try {
-            // Test the searchComicsByCharacter method
+            // Test de la méthode de recheche par personnage
             System.out.println("Testing searchComicsByCharacter...");
             String characterSearchResults = api.searchComicsByCharacter("Spider-Man",20);
             System.out.println(characterSearchResults);
 
-            // Test the searchByTitle method
+            // Test de la méthode de recherche par titre  
             System.out.println("\nTesting searchByTitle...");
             api.searchByTitle("Blutrote",20);
         } catch (Exception e) {
