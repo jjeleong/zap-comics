@@ -69,6 +69,10 @@ public class MainView extends JFrame {
     private JPanel searchResultsPage;
     private JComboBox<String> searchTypeComboBox; 
     private JPanel issueDetailsPage;
+    
+    
+    private JButton readNowButton;
+
 
 
     public MainView() {
@@ -400,6 +404,11 @@ public class MainView extends JFrame {
     public String getSearchText() {
         return searchField.getText();
     }
+    
+    public JButton getReadNowButton() {
+    	return readNowButton;
+    }
+   
 
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats

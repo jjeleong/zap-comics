@@ -254,12 +254,12 @@ public class Api {
         try {
             // Recherche par personnage
             System.out.println("Testing searchComicsByCharacter...");
-            List<Issue> characterIssues = api.searchComicsByCharacter("Spider-Man", 3);
+            List<Issue> characterIssues = api.searchComicsByCharacter("Thor", 10);
             characterIssues.forEach(issue -> System.out.println(issue));
 
             // Recherche par titre
             System.out.println("Testing searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("Spider-Man", 3);
+            List<Issue> titleIssues = api.searchByTitle("Thor", 3);
             titleIssues.forEach(issue -> System.out.println(issue));
 
             // Recherche par ID

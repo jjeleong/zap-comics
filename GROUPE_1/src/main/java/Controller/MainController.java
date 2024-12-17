@@ -41,6 +41,18 @@ public class MainController {
                 view.showPage("MyCollectionPage");
             }
         });
+        
+        // Ajouter un ActionListener au bouton "READ NOW"
+        this.view.getReadNowButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleReadNow("2164"); 
+            }
+        });
+        
+        
+        
+       
     }
     
     private void handleSearch() {
@@ -82,6 +94,29 @@ public class MainController {
             JOptionPane.showMessageDialog(view, "Error fetching issue details: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+
+    private void handleReadNow(String issueId) {
+        try {
+            // Vérifier si l'ID est valide
+            if (issueId == null || issueId.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No issue ID provided.", "Warning", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Appeler l'API pour obtenir les détails du comic via son ID
+            Issue issueDetails = api.searchIssueById(issueId);
+            if (issueDetails != null) {
+                // Afficher les détails dans la vue
+                view.showIssueDetailsInDialog(issueDetails);
+            } else {
+                JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(view, "Error fetching issue details: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
 
 
 
