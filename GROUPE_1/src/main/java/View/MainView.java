@@ -63,6 +63,10 @@ public class MainView extends JFrame {
     private JPanel searchResultsPage;
     private JComboBox<String> searchTypeComboBox; 
     private JPanel issueDetailsPage;
+    
+    
+    private JButton readNowButton;
+
 
 
     public MainView() {
@@ -279,16 +283,16 @@ public class MainView extends JFrame {
         badge.setBackground(new Color(50, 50, 50, 180));
         badge.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Titre principal
+        // Title
         JLabel title = new JLabel("THE ROXXON AGE OF MARVEL COMICS BEGINS");
         title.setFont(new Font("Arial", Font.BOLD, 36));
         title.setForeground(Color.WHITE);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Bouton "READ NOW"
-        JButton readNowButton = createCTAButton("READ NOW");
+        // Assign the button to the field
+        readNowButton = createCTAButton("READ NOW");
 
-        // Panel pour organiser le contenu avec des marges
+        // Panel for organizing content with margins
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setOpaque(false);
@@ -394,6 +398,11 @@ public class MainView extends JFrame {
     public String getSearchText() {
         return searchField.getText();
     }
+    
+    public JButton getReadNowButton() {
+    	return readNowButton;
+    }
+   
 
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats
