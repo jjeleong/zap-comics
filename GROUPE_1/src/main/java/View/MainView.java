@@ -15,24 +15,29 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
 import java.net.URL;
 import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.plaf.basic.BasicComboBoxUI;
+
+import org.w3c.dom.events.MouseEvent;
 
 import Controller.MainController;
 import Model.Issue;
@@ -62,10 +67,7 @@ public class MainView extends JFrame {
     private JPanel homePage;
     private JPanel collectionPage;
     private JPanel searchResultsPage;
-    
-    
     private JComboBox<String> searchTypeComboBox; 
-    
     private JPanel issueDetailsPage;
 
 
@@ -123,9 +125,9 @@ public class MainView extends JFrame {
         tabPanel.setBackground(new Color(18, 18, 18));  // Noir profond
 
         // Création des boutons de navigation
-        homeButton = createNavButton("Accueil");
-        JButton newButton = createNavButton("Nouveautés");
-        collectionButton = createNavButton("Ma collection");
+        homeButton = createNavButton("Home");
+        JButton newButton = createNavButton("News");
+        collectionButton = createNavButton("My Collection");
         
         tabPanel.add(homeButton);
         tabPanel.add(newButton);
@@ -134,9 +136,9 @@ public class MainView extends JFrame {
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));  // Noir profond
         String[] searchOptions = {"Character", "Title"};
-        searchTypeComboBox = new JComboBox<>(searchOptions);
+        searchTypeComboBox = createComboBox(searchOptions);
         searchField = new JTextField(20);
-        searchButton = new JButton("Search");
+        searchButton = createNavButton("Search");
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
@@ -157,6 +159,55 @@ public class MainView extends JFrame {
         return button;
     }
 
+    private JButton createCTAButton(String text) {
+        JButton Button = new JButton(text);
+        Button.setFont(new Font("Arial", Font.BOLD, 14));
+        Button.setForeground(Color.WHITE);
+        Button.setBackground(new Color(229, 9, 20));
+        Button.setBorderPainted(false);
+        Button.setFocusPainted(false);
+        Button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        return Button;
+    }
+
+    private JComboBox createComboBox(String[] searchOptions) {
+        searchTypeComboBox = new JComboBox<>(searchOptions);
+
+        // Set basic properties
+        searchTypeComboBox.setBackground(new Color(229, 9, 20));
+        searchTypeComboBox.setForeground(Color.BLACK);
+        searchTypeComboBox.setFont(new Font("Arial", Font.PLAIN, 14));;
+
+        // Custom renderer for items
+        searchTypeComboBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, 
+                    int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                
+                setBackground(isSelected ? new Color(229, 9, 20) : new Color(18, 18, 18));
+                setForeground(Color.WHITE);
+                setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+                
+                return this;
+            }
+        });
+
+        // Remove default button border
+        searchTypeComboBox.setUI(new BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                JButton button = new JButton();
+                button.setBackground(new Color(18, 18, 18));
+                button.setBorder(BorderFactory.createEmptyBorder());
+                return button;
+            }
+        });
+
+        return searchTypeComboBox;
+    }
     
     public JComboBox<String> getSearchTypeComboBox() {
         return searchTypeComboBox;
@@ -205,26 +256,25 @@ public class MainView extends JFrame {
         bannerSection.setPreferredSize(new Dimension(1200, 500));
         bannerSection.setMaximumSize(new Dimension(1200, 500));
 
-        // Panel pour l'image et le contenu superposé
-        JPanel overlayPanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                // Charger et dessiner l'image de fond
-                ImageIcon banner = new ImageIcon("src/resources/marvel-banner.jpg");
-                g.drawImage(banner.getImage(), 0, 0, getWidth(), getHeight(), this);
-                
-                // Ajouter un overlay gradient
-                Graphics2D g2d = (Graphics2D) g;
-                GradientPaint gradient = new GradientPaint(
-                    0, getHeight() - 200, new Color(0, 0, 0, 0),
-                    0, getHeight(), new Color(18, 18, 18)
-                );
-                g2d.setPaint(gradient);
-                g2d.fillRect(0, getHeight() - 200, getWidth(), 200);
-            }
-        };
-        overlayPanel.setLayout(new BoxLayout(overlayPanel, BoxLayout.Y_AXIS));
+        // Load the background image
+        ImageIcon bannerIcon = new ImageIcon("src/resources/marvel-banner.jpg");
+        Image img = bannerIcon.getImage();
+
+        // Get original dimensions
+        int originalWidth = img.getWidth(null);
+        int originalHeight = img.getHeight(null);
+
+        double percentage = 0.8;
+        int newWidth = (int) (originalWidth * percentage);
+        int newHeight = (int) (originalHeight * percentage);
+
+        // Resize the image
+        Image resizedImage = img.getScaledInstance(newWidth, newHeight, Image.SCALE_SMOOTH);
+
+        // Set the resized image as the background
+        JLabel backgroundLabel = new JLabel(new ImageIcon(resizedImage));
+        backgroundLabel.setSize(newWidth, newHeight);
+        backgroundLabel.setLayout(new BorderLayout());
 
         // Badge "IMMORTAL THOR"
         JLabel badge = new JLabel("IMMORTAL THOR");
@@ -242,29 +292,22 @@ public class MainView extends JFrame {
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // Bouton "READ NOW"
-        JButton readNowButton = new JButton("READ NOW");
-        readNowButton.setFont(new Font("Arial", Font.BOLD, 14));
-        readNowButton.setForeground(Color.WHITE);
-        readNowButton.setBackground(new Color(229, 9, 20));
-        readNowButton.setBorderPainted(false);
-        readNowButton.setFocusPainted(false);
-        readNowButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        readNowButton.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        JButton readNowButton = createCTAButton("READ NOW");
 
         // Panel pour organiser le contenu avec des marges
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setOpaque(false);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(300, 50, 50, 50));
-        
+
         contentPanel.add(badge);
         contentPanel.add(Box.createVerticalStrut(20));
         contentPanel.add(title);
         contentPanel.add(Box.createVerticalStrut(20));
         contentPanel.add(readNowButton);
 
-        overlayPanel.add(contentPanel);
-        bannerSection.add(overlayPanel, BorderLayout.CENTER);
+        backgroundLabel.add(contentPanel, BorderLayout.CENTER);
+        bannerSection.add(backgroundLabel, BorderLayout.CENTER);
 
         return bannerSection;
     }
@@ -364,14 +407,17 @@ public class MainView extends JFrame {
 
         JPanel resultsPanel = new JPanel();
         resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS));
+        resultsPanel.setBackground(new Color(18, 18, 18));
 
         // Ajouter chaque résultat avec un bouton Action
         for (int i = 0; i < issueList.size(); i++) {
             Issue issue = issueList.get(i);
 
             JPanel resultLinePanel = new JPanel(new BorderLayout());
+            resultLinePanel.setBackground(new Color(18, 18, 18));
             JLabel resultLabel = new JLabel(issue.getTitle());
-            JButton actionButton = new JButton("Action");
+            resultLabel.setForeground(Color.WHITE);
+            JButton actionButton = createCTAButton("Action");
 
             // Ajouter ActionListener pour chaque bouton
             actionButton.addActionListener(e -> controller.handleIssueDetails(issue.getId()));
@@ -436,8 +482,6 @@ public class MainView extends JFrame {
 
         showPage("IssueDetailsPage");
     } 
-
-  
 
 
     public void showIssueDetailsInDialog(Issue issue) {
