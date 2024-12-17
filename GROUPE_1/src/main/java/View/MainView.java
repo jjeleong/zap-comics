@@ -5,19 +5,31 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.Image;
+import java.awt.Insets;
+import java.net.URL;
+import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+
+import Controller.MainController;
+import Model.Issue;
 
 /*Classe permettant d'afficher les différents éléments de la page d'accueil 
  * ainsi que la page de collection 
@@ -46,7 +58,9 @@ public class MainView extends JFrame {
     private JPanel searchResultsPage;
     
     
-    private JComboBox<String> searchTypeComboBox; // Déclaration du JComboBox
+    private JComboBox<String> searchTypeComboBox; 
+    
+    private JPanel issueDetailsPage;
 
 
     public MainView() {
@@ -189,45 +203,154 @@ public class MainView extends JFrame {
         return searchField.getText();
     }
 
-    public void updateSearchResults(String results) {
+    public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats
         searchResultsPage.removeAll(); 
 
-        // Divise la recherche en lignes distinctes
-        String[] resultLines = results.split("\n");
-
-        // Create a panel to hold the results
         JPanel resultsPanel = new JPanel();
         resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS));
 
-        // Add each result line with a button
-        for (String line : resultLines) {
+        // Ajouter chaque résultat avec un bouton Action
+        for (int i = 0; i < issueList.size(); i++) {
+            Issue issue = issueList.get(i);
+
             JPanel resultLinePanel = new JPanel(new BorderLayout());
-            JLabel resultLabel = new JLabel(line);
+            JLabel resultLabel = new JLabel(issue.getTitle());
             JButton actionButton = new JButton("Action");
 
-            // Add action listener to the button
-            actionButton.addActionListener(e -> {
-                // Show a message dialog with the line text
-                JOptionPane.showMessageDialog(this, "Button clicked for: " + line);
-            });
+            // Ajouter ActionListener pour chaque bouton
+            actionButton.addActionListener(e -> controller.handleIssueDetails(issue.getId()));
 
             resultLinePanel.add(resultLabel, BorderLayout.CENTER);
             resultLinePanel.add(actionButton, BorderLayout.EAST);
             resultsPanel.add(resultLinePanel);
         }
 
-        // Ajouter une barre de défilement
+        // Ajouter la barre de défilement et rafraîchir l'affichage
         searchResultsPage.add(new JScrollPane(resultsPanel), BorderLayout.CENTER);
-
-        // Rafraîchir l'affichage
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
     }
+    
+    
+    // Méthode gérant l'affichage des informations détaillées d'un comics     
+
+    public void showIssueDetails(Issue issue) {
+        if (issueDetailsPage == null) {
+            issueDetailsPage = new JPanel(new BorderLayout());
+            cardPanel.add(issueDetailsPage, "IssueDetailsPage");
+        }
+
+        issueDetailsPage.removeAll();
+
+        // Title
+        JLabel titleLabel = new JLabel("<html><h2>Title: " + issue.getTitle() + "</h2></html>");
+
+        // Description
+        JTextArea descriptionArea = new JTextArea(issue.getDescription());
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setEditable(false);
+        descriptionArea.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // Image Panel
+        JLabel imageLabel = new JLabel();
+        try {
+            if (issue.getImageUrl() != null && !issue.getImageUrl().isEmpty()) {
+                // Load and resize the image
+                ImageIcon icon = new ImageIcon(new String(issue.getImageUrl()));
+                Image scaledImage = icon.getImage().getScaledInstance(200, 300, Image.SCALE_SMOOTH);
+                imageLabel.setIcon(new ImageIcon(scaledImage));
+            } else {
+                imageLabel.setText("Image not available");
+            }
+        } catch (Exception e) {
+            imageLabel.setText("Failed to load image");
+        }
+
+        // Layout Configuration
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BorderLayout(10, 10));
+        contentPanel.add(titleLabel, BorderLayout.NORTH);
+        contentPanel.add(new JScrollPane(descriptionArea), BorderLayout.CENTER);
+        contentPanel.add(imageLabel, BorderLayout.EAST);
+
+        issueDetailsPage.add(contentPanel, BorderLayout.CENTER);
+        issueDetailsPage.revalidate();
+        issueDetailsPage.repaint();
+
+        showPage("IssueDetailsPage");
+    } 
+
+  
+
+
+    public void showIssueDetailsInDialog(Issue issue) {
+        // Crée une instance de JDialog
+        JDialog issueDialog = new JDialog((JFrame) null, "Issue Details", true); 
+        issueDialog.setSize(500, 400);
+        issueDialog.setLocationRelativeTo(null); 
+        issueDialog.setLayout(new GridBagLayout());
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10); 
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        // Titre centré
+        JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
+        titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        gbc.gridy++;
+        issueDialog.add(titleLabel, gbc);
+
+        // Description centrée
+        JTextArea descriptionArea = new JTextArea(issue.getDescription());
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setEditable(false);
+        descriptionArea.setBackground(issueDialog.getBackground()); 
+        JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
+        descriptionScroll.setPreferredSize(new Dimension(400, 100));
+        gbc.gridy++;
+        issueDialog.add(descriptionScroll, gbc);
+
+        // Image centrée
+        JLabel imageLabel = new JLabel();
+        imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        try {
+            if (issue.getImageUrl() != null && !issue.getImageUrl().isEmpty()) {
+                // Charger l'image depuis une URL
+                URL imageUrl = new URL(issue.getImageUrl());
+                ImageIcon icon = new ImageIcon(imageUrl);
+                
+                // Redimensionner l'image
+                Image scaledImage = icon.getImage().getScaledInstance(150, 200, Image.SCALE_SMOOTH);
+                imageLabel.setIcon(new ImageIcon(scaledImage));
+            } else {
+                imageLabel.setText("Image not available");
+            }
+        } catch (Exception e) {
+            imageLabel.setText("Failed to load image");
+            e.printStackTrace();
+        }
+        gbc.gridy++;
+        issueDialog.add(imageLabel, gbc);
+
+        // Rend le dialogue visible
+        issueDialog.pack(); 
+        issueDialog.setLocationRelativeTo(null); 
+        issueDialog.setVisible(true);
+    }
+
+
+
 
 
     // Méthode pour changer de page (vue)
     public void showPage(String pageName) {
         cardLayout.show(cardPanel, pageName);
     }
+    
+    
 }
