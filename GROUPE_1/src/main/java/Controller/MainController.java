@@ -54,7 +54,7 @@ public class MainController {
 
         try {
             List<Issue> issues = "Character".equals(searchType)
-                    ? api.searchComicsByCharacter(searchText, 20)
+                    ? api.searchIssuesWithCharacterAppearance(searchText, 20)
                     : api.searchByTitle(searchText, 20);
 
             // Mise à jour de la vue avec les résultats
