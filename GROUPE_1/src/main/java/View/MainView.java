@@ -36,6 +36,7 @@ import javax.swing.SwingConstants;
 
 import Controller.MainController;
 import Model.Issue;
+import View.LoginView;
 
 /*Classe permettant d'afficher les différents éléments de la page d'accueil 
  * ainsi que la page de collection 
@@ -62,6 +63,7 @@ public class MainView extends JFrame {
     private JPanel homePage;
     private JPanel collectionPage;
     private JPanel searchResultsPage;
+    private JPanel loginPage;
     
     
     private JComboBox<String> searchTypeComboBox; 
@@ -78,6 +80,11 @@ public class MainView extends JFrame {
         // Initialisation du layout principal
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
+
+        loginPage = new LoginView();
+
+        // Afficher la page de connexion par défaut
+        cardLayout.show(cardPanel, "LoginPage");
 
         // Initialiser les pages
         setupHeader();
@@ -194,9 +201,11 @@ public class MainView extends JFrame {
         cardPanel.add(homePage, "HomePage");
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
+        cardPanel.add(loginPage, "LoginPage");
 
-        // Afficher la HomePage par défaut
-        cardLayout.show(cardPanel, "HomePage");
+        // Afficher la page de connexion par défaut
+        cardLayout.show(cardPanel, "LoginPage");
+       // cardLayout.show(cardPanel, "HomePage");
     }
 
     private JPanel createMarvelBannerSection() {
