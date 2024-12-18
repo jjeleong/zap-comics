@@ -83,8 +83,11 @@ public class MainView extends JFrame {
 
         loginPage = new LoginView();
 
-        // Afficher la page de connexion par défaut
-        cardLayout.show(cardPanel, "LoginPage");
+        // Afficher la page de connexion par défaut (à voir l'utilité)
+        //cardLayout.show(cardPanel, "LoginPage");
+        // Afficher la page d'accueil par défaut
+        //cardLayout.show(cardPanel, "HomePage");
+
 
         // Initialiser les pages
         setupHeader();
@@ -96,6 +99,10 @@ public class MainView extends JFrame {
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(cardPanel, BorderLayout.CENTER);
         getContentPane().add(footerPanel, BorderLayout.SOUTH);
+        
+        // Afficher la page de connexion par défaut (a changer quand on aura fait la BDD)
+        //showPage("LoginPage"); 
+        showPage("HomePage");
 
         // Afficher la fenêtre
         setVisible(true);
@@ -203,9 +210,10 @@ public class MainView extends JFrame {
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(loginPage, "LoginPage");
 
-        // Afficher la page de connexion par défaut
-        cardLayout.show(cardPanel, "LoginPage");
-       // cardLayout.show(cardPanel, "HomePage");
+        // Afficher la page de connexion par défaut, à modifier plus tard dès qu'on a la BDD
+       //cardLayout.show(cardPanel, "LoginPage");
+       //Afficher la page d'accueil par défaut
+        cardLayout.show(cardPanel, "HomePage");
     }
 
     private JPanel createMarvelBannerSection() {
@@ -367,6 +375,10 @@ public class MainView extends JFrame {
         return searchField.getText();
     }
 
+    public LoginView getLoginView() {
+        return (LoginView) loginPage;
+    }
+
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats
         searchResultsPage.removeAll(); 
@@ -513,7 +525,14 @@ public class MainView extends JFrame {
 
     // Méthode pour changer de page (vue)
     public void showPage(String pageName) {
+        if ("LoginPage".equals(pageName)) {
+            getContentPane().remove(headerPanel);
+        } else {
+            getContentPane().add(headerPanel, BorderLayout.NORTH);
+        }
         cardLayout.show(cardPanel, pageName);
+        revalidate();
+        repaint();
     }
     
     

@@ -11,51 +11,158 @@ public class LoginView extends JPanel {
     public LoginView() {
         setLayout(new BorderLayout());
 
-        // Panel pour centrer le contenu
-        JPanel centerPanel = new JPanel();
-        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
-        centerPanel.setOpaque(false); // Rendre transparent pour voir le fond
+        // Panel central avec dégradé similaire à la page d'accueil
+        JPanel centerPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g;
+                
+                // Créer un dégradé noir profond similaire à la page d'accueil
+                GradientPaint gradient = new GradientPaint(
+                    0, 0, new Color(18, 18, 18),
+                    0, getHeight(), new Color(0, 0, 0)
+                );
+                g2d.setPaint(gradient);
+                g2d.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
+        
+        centerPanel.setLayout(new GridBagLayout());
+        centerPanel.setOpaque(false);
+        
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(10, 10, 10, 10);
 
-        // Ajouter le logo
-        JLabel logoLabel = new JLabel(new ImageIcon("src/resources/LOGO.png"));
-        logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Logo ZapComics
+        JLabel logoLabel = createLogoLabel();
+        gbc.anchor = GridBagConstraints.CENTER;
+        centerPanel.add(logoLabel, gbc);
 
-        // Ajouter les champs de texte et le bouton
-        usernameField = new JTextField(20);
-        passwordField = new JPasswordField(20);
-        loginButton = new JButton("Connexion");
+        // Panel de formulaire
+        JPanel formPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g;
+                
+                // Fond semi-transparent
+                g2d.setColor(new Color(50, 50, 50, 150));
+                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
+            }
+        };
+        formPanel.setOpaque(false);
+        formPanel.setLayout(new GridBagLayout());
+        
+        GridBagConstraints formGbc = new GridBagConstraints();
+        formGbc.gridwidth = GridBagConstraints.REMAINDER;
+        formGbc.fill = GridBagConstraints.HORIZONTAL;
+        formGbc.insets = new Insets(10, 20, 10, 20);
 
-        // Style des champs de texte et du bouton
-        usernameField.setMaximumSize(new Dimension(300, 30));
-        passwordField.setMaximumSize(new Dimension(300, 30));
-        loginButton.setMaximumSize(new Dimension(300, 30));
+        // Champ Identifiant
+        JLabel usernameLabel = createLabel("Identifiant:");
+        formPanel.add(usernameLabel, formGbc);
+        
+        usernameField = createTextField();
+        formPanel.add(usernameField, formGbc);
 
-        // Ajouter les composants au panel centré
-        centerPanel.add(Box.createVerticalStrut(50)); // Espace en haut
-        centerPanel.add(logoLabel);
-        centerPanel.add(Box.createVerticalStrut(20)); // Espace entre le logo et le champ d'identifiant
-        centerPanel.add(createLabel("Identifiant:"));
-        centerPanel.add(usernameField);
-        centerPanel.add(Box.createVerticalStrut(20)); // Espace entre les champs
-        centerPanel.add(createLabel("Mot de passe:"));
-        centerPanel.add(passwordField);
-        centerPanel.add(Box.createVerticalStrut(20)); // Espace entre le champ et le bouton
-        centerPanel.add(loginButton);
+        // Champ Mot de passe
+        JLabel passwordLabel = createLabel("Mot de passe:");
+        formPanel.add(passwordLabel, formGbc);
+        
+        passwordField = createPasswordField();
+        formPanel.add(passwordField, formGbc);
 
-        // Ajouter le panel centré à la page de connexion
+        // Bouton de connexion
+        loginButton = createLoginButton();
+        formPanel.add(loginButton, formGbc);
+
+        gbc.weighty = 1.0;
+        centerPanel.add(formPanel, gbc);
+
         add(centerPanel, BorderLayout.CENTER);
+    }
 
-        // Ajouter un fond (vous pouvez ajouter une image de fond ici)
-        setBackground(new Color(0, 0, 0)); // Fond noir pour un visuel similaire à Netflix
+    private JLabel createLogoLabel() {
+        JLabel logoLabel = new JLabel();
+        try {
+            ImageIcon logoIcon = new ImageIcon("Groupe_1/src/resources/LOGO.png");
+            Image img = logoIcon.getImage();
+            
+            // Récupérer les dimensions originales
+            int originalWidth = logoIcon.getIconWidth();
+            int originalHeight = logoIcon.getIconHeight();
+             
+            // Dimensions images
+            int targetHeight = 80; // Hauteur cible
+            int targetWidth = (int) ((double) targetHeight / originalHeight * originalWidth);
+
+             // Redimensionner l'image
+             Image resizedImage = img.getScaledInstance(targetWidth, targetHeight, Image.SCALE_SMOOTH);
+ 
+             logoLabel.setIcon(new ImageIcon(resizedImage));
+             logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight));
+        } catch (Exception e) {
+            logoLabel.setText("ZapComics");
+            logoLabel.setFont(new Font("Arial", Font.BOLD, 36));
+            logoLabel.setForeground(Color.WHITE);
+        }
+        logoLabel.setHorizontalAlignment(JLabel.CENTER);
+        return logoLabel;
     }
 
     private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
         label.setForeground(Color.WHITE);
-        label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        label.setFont(new Font("Arial", Font.PLAIN, 14));
         return label;
     }
 
+    private JTextField createTextField() {
+        JTextField textField = new JTextField(20);
+        textField.setForeground(Color.WHITE);
+        textField.setBackground(new Color(30, 30, 30));
+        textField.setCaretColor(Color.WHITE);
+        textField.setPreferredSize(new Dimension(300, 40));
+        textField.setFont(new Font("Arial", Font.PLAIN, 14));
+        textField.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(60, 60, 60)),
+            BorderFactory.createEmptyBorder(5, 10, 5, 10)
+        ));
+        
+        return textField;
+    }
+
+    private JPasswordField createPasswordField() {
+        JPasswordField passwordField = new JPasswordField(20);
+        passwordField.setForeground(Color.WHITE);
+        passwordField.setBackground(new Color(30, 30, 30));
+        passwordField.setCaretColor(Color.WHITE);
+        passwordField.setPreferredSize(new Dimension(300, 40));
+        passwordField.setFont(new Font("Arial", Font.PLAIN, 14));
+        passwordField.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(60, 60, 60)),
+            BorderFactory.createEmptyBorder(5, 10, 5, 10)
+        ));
+        
+        return passwordField;
+    }
+
+    private JButton createLoginButton() {
+        JButton button = new JButton("Connexion");
+        button.setForeground(Color.WHITE);
+        button.setBackground(new Color(229, 9, 20));
+        button.setFont(new Font("Arial", Font.BOLD, 16));
+        button.setPreferredSize(new Dimension(300, 50));
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        
+        return button;
+    }
+
+    // Getters (restent identiques)
     public JTextField getUsernameField() {
         return usernameField;
     }
