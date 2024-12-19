@@ -86,30 +86,69 @@ public class LoginView extends JPanel {
     }
 
     private JLabel createLogoLabel() {
-        JLabel logoLabel = new JLabel();
-        try {
-            ImageIcon logoIcon = new ImageIcon("Groupe_1/src/resources/LOGO.png");
-            Image img = logoIcon.getImage();
+        JLabel logoLabel = new JLabel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g;
+                
+                // Enable anti-aliasing for smoother text
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                
+                // Main text settings
+                String zapText = "ZAP";
+                String comicsText = "COMICS";
+                Font zapFont = new Font("Arial Black", Font.BOLD, 120);
+                Font comicsFont = new Font("Arial Black", Font.BOLD, 100);
+                
+                // Calculate center position - déplacé vers la gauche
+                FontMetrics zapMetrics = g2d.getFontMetrics(zapFont);
+                FontMetrics comicsMetrics = g2d.getFontMetrics(comicsFont);
+                int leftOffset = 100; // Ajout d'un décalage depuis la gauche
+                int centerX = leftOffset + (zapMetrics.stringWidth(zapText) / 2);
+                
+                // Calculate position for COMICS to align 'C' under 'A'
+                int zapWidth = zapMetrics.stringWidth(zapText);
+                int aPosition = centerX - (zapWidth / 2) + zapMetrics.stringWidth("Z");
+                int adjustedComicsX = aPosition - (comicsMetrics.stringWidth("C"));
+                
+                // Draw shadow for ZAP
+                g2d.setFont(zapFont);
+                g2d.setColor(new Color(40, 40, 40));
+                for(int i = 1; i <= 5; i++) {
+                    g2d.drawString(zapText, 
+                        centerX - (zapMetrics.stringWidth(zapText) / 2) + i, 
+                        180 + i);
+                }
+                
+                // Draw main ZAP text
+                g2d.setColor(new Color(229, 9, 20));
+                g2d.drawString(zapText, 
+                    centerX - (zapMetrics.stringWidth(zapText) / 2), 
+                    180);
+                    
+                // Draw shadow for COMICS
+                g2d.setFont(comicsFont);
+                g2d.setColor(new Color(40, 40, 40));
+                for(int i = 1; i <= 5; i++) {
+                    g2d.drawString(comicsText, 
+                        adjustedComicsX + i,
+                        260 + i);
+                }
+                
+                // Draw COMICS text
+                g2d.setColor(new Color(229, 9, 20));
+                g2d.drawString(comicsText, 
+                    adjustedComicsX,
+                    260);
+            }
             
-            // Récupérer les dimensions originales
-            int originalWidth = logoIcon.getIconWidth();
-            int originalHeight = logoIcon.getIconHeight();
-             
-            // Dimensions images
-            int targetHeight = 80; // Hauteur cible
-            int targetWidth = (int) ((double) targetHeight / originalHeight * originalWidth);
-
-             // Redimensionner l'image
-             Image resizedImage = img.getScaledInstance(targetWidth, targetHeight, Image.SCALE_SMOOTH);
- 
-             logoLabel.setIcon(new ImageIcon(resizedImage));
-             logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight));
-        } catch (Exception e) {
-            logoLabel.setText("ZapComics");
-            logoLabel.setFont(new Font("Arial", Font.BOLD, 36));
-            logoLabel.setForeground(Color.WHITE);
-        }
-        logoLabel.setHorizontalAlignment(JLabel.CENTER);
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(800, 300); // Largeur augmentée pour s'assurer que tout le texte est visible
+            }
+        };
+        logoLabel.setOpaque(false);
         return logoLabel;
     }
 
