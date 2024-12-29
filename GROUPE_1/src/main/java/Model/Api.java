@@ -20,6 +20,89 @@ import org.jsoup.select.Elements;
 public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "1a582c946b0b328eea2d5389e530355572e95a27";
+    
+ // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
+    public List<Issue> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
+        List<Issue> issues = new ArrayList<>();
+
+        // Encodage du nom du personnage
+        String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8.name());
+
+        // Construire l'URL pour rechercher le personnage
+        String urlCharacterSearch = API_BASE_URL + "/search/?api_key=" + API_KEY +
+                                    "&format=json" +
+                                    "&query=" + encodedCharacterName +
+                                    "&resources=character" +
+                                    "&limit=1";
+
+        System.out.println("Request URL for character search: " + urlCharacterSearch);
+
+        // Envoyer la requête pour récupérer le personnage
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest requestCharacter = HttpRequest.newBuilder()
+                                                  .uri(new URI(urlCharacterSearch))
+                                                  .GET()
+                                                  .build();
+        HttpResponse<String> characterResponse = client.send(requestCharacter, HttpResponse.BodyHandlers.ofString());
+
+        if (characterResponse.statusCode() == 200) {
+            JSONObject jsonResponse = new JSONObject(characterResponse.body());
+            JSONArray results = jsonResponse.getJSONArray("results");
+
+            if (results.length() > 0) {
+                // Récupérer l'ID du personnage
+                JSONObject character = results.getJSONObject(0);
+                String characterId = character.optString("id", null);
+
+                if (characterId != null) {
+                    // Construire l'URL pour récupérer les informations du personnage (champ issue_credits)
+                    String urlCharacterDetails = API_BASE_URL + "/character/4005-" + characterId + "/?api_key=" + API_KEY + "&format=json";
+
+                    System.out.println("Request URL for character details: " + urlCharacterDetails);
+
+                    HttpRequest requestIssues = HttpRequest.newBuilder()
+                                                           .uri(new URI(urlCharacterDetails))
+                                                           .GET()
+                                                           .build();
+                    HttpResponse<String> characterDetailsResponse = client.send(requestIssues, HttpResponse.BodyHandlers.ofString());
+
+                    if (characterDetailsResponse.statusCode() == 200) {
+                        JSONObject characterDetailsJson = new JSONObject(characterDetailsResponse.body());
+                        JSONObject characterResults = characterDetailsJson.optJSONObject("results");
+
+                        if (characterResults != null) {
+                            JSONArray issueCredits = characterResults.optJSONArray("issue_credits");
+
+                            if (issueCredits != null) {
+                                int count = Math.min(issueCredits.length(), resultLimit);
+
+                                for (int i = 0; i < count; i++) {
+                                    JSONObject issue = issueCredits.getJSONObject(i);
+                                    String issueId = issue.optString("id", "Unknown ID");
+                                    String issueTitle = issue.optString("name", "Unknown Issue");
+
+                                    issues.add(new Issue(issueId, issueTitle, "", ""));
+                                }
+                            } else {
+                                System.out.println("No issues found for this character.");
+                            }
+                        }
+                    } else {
+                        throw new ApiException("HTTP Error while retrieving character details: " + characterDetailsResponse.statusCode());
+                    }
+                } else {
+                    System.out.println("Character ID not found.");
+                }
+            } else {
+                System.out.println("No results found for the character search.");
+            }
+        } else {
+            throw new ApiException("HTTP Error while retrieving character: " + characterResponse.statusCode());
+        }
+
+        return issues;
+    }
+
 
     // Méthode pour rechercher les issues associées à un personnage
     public List<Issue> searchComicsByCharacter(String characterName, int resultLimit) throws Exception {
@@ -105,10 +188,7 @@ public class Api {
     }
     
     
-    // Fonction permettant de rechercher les informations détaillées d'une isssue en particulier 
-
-
-  
+    // Fonction permettant de rechercher les informations détaillées d'une isssue en particulier  
 
 
     public Issue searchIssueById(String issueId) throws Exception {
@@ -174,12 +254,12 @@ public class Api {
         try {
             // Recherche par personnage
             System.out.println("Testing searchComicsByCharacter...");
-            List<Issue> characterIssues = api.searchComicsByCharacter("Spider-Man", 3);
+            List<Issue> characterIssues = api.searchComicsByCharacter("Thor", 10);
             characterIssues.forEach(issue -> System.out.println(issue));
 
             // Recherche par titre
             System.out.println("Testing searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("Spider-Man", 3);
+            List<Issue> titleIssues = api.searchByTitle("Thor", 3);
             titleIssues.forEach(issue -> System.out.println(issue));
 
             // Recherche par ID
@@ -190,9 +270,19 @@ public class Api {
             } else {
                 System.out.println("Issue not found.");
             }
+
+            // Recherche des issues où apparaît un personnage
+            System.out.println("Testing searchIssuesWithCharacterAppearance...");
+            List<Issue> characterAppearanceIssues = api.searchIssuesWithCharacterAppearance("Batman", 3);
+            if (characterAppearanceIssues.isEmpty()) {
+                System.out.println("No issues found where the character appears.");
+            } else {
+                characterAppearanceIssues.forEach(issue -> System.out.println(issue));
+            }
         } catch (Exception e) {
             System.out.println("An error occurred while testing the API:");
             e.printStackTrace();
         }
     }
+
 }

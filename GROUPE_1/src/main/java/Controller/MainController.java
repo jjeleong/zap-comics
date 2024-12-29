@@ -9,11 +9,14 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainController {
     private SearchModel model;
     private MainView view;
     private Api api;
+    private ExecutorService executor = Executors.newFixedThreadPool(3);
 
     public MainController(SearchModel model, MainView view) {
         this.model = model;
@@ -41,6 +44,18 @@ public class MainController {
                 view.showPage("MyCollectionPage");
             }
         });
+        
+        // Ajouter un ActionListener au bouton "READ NOW"
+        this.view.getReadNowButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleReadNow("2164"); 
+            }
+        });
+        
+        
+        
+       
     }
     
     private void handleSearch() {
@@ -52,28 +67,55 @@ public class MainController {
             return;
         }
 
-        try {
-            List<Issue> issues = "Character".equals(searchType)
-                    ? api.searchComicsByCharacter(searchText, 20)
-                    : api.searchByTitle(searchText, 20);
+        executor.submit(() -> {
+            try {
+                List<Issue> issues = "Character".equals(searchType)
+                        ? api.searchIssuesWithCharacterAppearance(searchText, 20)
+                        : api.searchByTitle(searchText, 20);
 
-            // Mise à jour de la vue avec les résultats
-            view.updateSearchResults("", issues, this);
-            view.showPage("SearchResultsPage");
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(view, "Error during API request: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
+                // Mise à jour de la vue avec les résultats
+                view.updateSearchResults("", issues, this);
+                view.showPage("SearchResultsPage");
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(view, "Error during API request: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
     }
 
     
     // Handles the display of the information of one comic in particular     
     public void handleIssueDetails(String issueId) {
-        try {
-            // Requête pour récupérer les détails de l'issue par ID
-            Issue issueDetails = api.searchIssueById(issueId);
+        executor.submit(() -> {
+            try {
+                // Requête pour récupérer les détails de l'issue par ID
+                Issue issueDetails = api.searchIssueById(issueId);
 
+                if (issueDetails != null) {
+                    // Appel d'une méthode dans la vue pour afficher les détails
+                    view.showIssueDetailsInDialog(issueDetails);
+                } else {
+                    JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(view, "Error fetching issue details: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+    }
+
+    
+
+    private void handleReadNow(String issueId) {
+        try {
+            // Vérifier si l'ID est valide
+            if (issueId == null || issueId.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No issue ID provided.", "Warning", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Appeler l'API pour obtenir les détails du comic via son ID
+            Issue issueDetails = api.searchIssueById(issueId);
             if (issueDetails != null) {
-                // Appel d'une méthode dans la vue pour afficher les détails
+                // Afficher les détails dans la vue
                 view.showIssueDetailsInDialog(issueDetails);
             } else {
                 JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -82,7 +124,6 @@ public class MainController {
             JOptionPane.showMessageDialog(view, "Error fetching issue details: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-
 
 
 
