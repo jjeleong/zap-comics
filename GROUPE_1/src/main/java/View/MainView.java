@@ -486,7 +486,6 @@ public class MainView extends JFrame {
         showPage("IssueDetailsPage");
     } 
 
-
     public void showIssueDetailsInDialog(Issue issue) {
         // Crée une instance de JDialog
         JDialog issueDialog = new JDialog((JFrame) null, "Issue Details", true);

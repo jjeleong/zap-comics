@@ -147,6 +147,9 @@ public class Api {
         if (response.statusCode() == 200) {
             JSONObject jsonResponse = new JSONObject(response.body());
             JSONObject result = jsonResponse.optJSONObject("results");
+            
+            System.out.println("Réponse brute de l'API :");
+            System.out.println(response.body());
 
             if (result != null) {
                 String issueTitle = result.optString("name", "Unknown Comic");

@@ -20,7 +20,6 @@ public class Issue {
         this.issueNumber = issueNumber;
         this.deck = deck;
     }
-
     // Getters
     public String getId() {
         return id;
