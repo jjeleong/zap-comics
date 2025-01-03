@@ -49,7 +49,7 @@ public class MainController {
         this.view.getReadNowButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                handleReadNow("2164"); 
+                handleReadNow("162967"); 
             }
         });
         

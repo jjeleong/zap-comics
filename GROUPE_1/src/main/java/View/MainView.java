@@ -489,13 +489,15 @@ public class MainView extends JFrame {
 
     public void showIssueDetailsInDialog(Issue issue) {
         // Crée une instance de JDialog
-        JDialog issueDialog = new JDialog((JFrame) null, "Issue Details", true); 
-        issueDialog.setSize(500, 400);
-        issueDialog.setLocationRelativeTo(null); 
-        issueDialog.setLayout(new GridBagLayout());
+        JDialog issueDialog = new JDialog((JFrame) null, "Issue Details", true);
+        issueDialog.setSize(600, 500);
+        issueDialog.setLocationRelativeTo(null);
 
+        // Panel principal avec un layout scrollable
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10); 
+        gbc.insets = new Insets(10, 10, 10, 10);
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.CENTER;
@@ -504,20 +506,9 @@ public class MainView extends JFrame {
         JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         gbc.gridy++;
-        issueDialog.add(titleLabel, gbc);
+        mainPanel.add(titleLabel, gbc);
 
-        // Description centrée
-        JTextArea descriptionArea = new JTextArea(issue.getDescription());
-        descriptionArea.setWrapStyleWord(true);
-        descriptionArea.setLineWrap(true);
-        descriptionArea.setEditable(false);
-        descriptionArea.setBackground(issueDialog.getBackground()); 
-        JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
-        descriptionScroll.setPreferredSize(new Dimension(400, 100));
-        gbc.gridy++;
-        issueDialog.add(descriptionScroll, gbc);
-
-        // Image centrée
+        // Image
         JLabel imageLabel = new JLabel();
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         try {
@@ -525,9 +516,9 @@ public class MainView extends JFrame {
                 // Charger l'image depuis une URL
                 URL imageUrl = new URL(issue.getImageUrl());
                 ImageIcon icon = new ImageIcon(imageUrl);
-                
+
                 // Redimensionner l'image
-                Image scaledImage = icon.getImage().getScaledInstance(150, 200, Image.SCALE_SMOOTH);
+                Image scaledImage = icon.getImage().getScaledInstance(200, 300, Image.SCALE_SMOOTH);
                 imageLabel.setIcon(new ImageIcon(scaledImage));
             } else {
                 imageLabel.setText("Image not available");
@@ -537,14 +528,43 @@ public class MainView extends JFrame {
             e.printStackTrace();
         }
         gbc.gridy++;
-        issueDialog.add(imageLabel, gbc);
+        mainPanel.add(imageLabel, gbc);
 
-        // Rend le dialogue visible
-        issueDialog.pack(); 
-        issueDialog.setLocationRelativeTo(null); 
+        // Numéro de l'issue
+        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getIssueNumber());
+        issueNumberLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        gbc.gridy++;
+        mainPanel.add(issueNumberLabel, gbc);
+
+        // Date
+        JLabel dateLabel = new JLabel("Date: " + (issue.getDate() != null ? issue.getDate() : "Unknown"));
+        dateLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        gbc.gridy++;
+        mainPanel.add(dateLabel, gbc);
+
+        // Deck (Résumé)
+        JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
+        gbc.gridy++;
+        mainPanel.add(deckLabel, gbc);
+
+        // Description avec un défilement
+        JTextArea descriptionArea = new JTextArea(issue.getDescription());
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setEditable(false);
+        JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
+        descriptionScroll.setPreferredSize(new Dimension(500, 150));
+        gbc.gridy++;
+        mainPanel.add(descriptionScroll, gbc);
+
+   
+        JScrollPane scrollPane = new JScrollPane(mainPanel);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        issueDialog.add(scrollPane); 
         issueDialog.setVisible(true);
     }
-
 
 
 
