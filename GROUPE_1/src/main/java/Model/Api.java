@@ -197,4 +197,33 @@ public class Api {
             super(message);
         }
     }
+    
+    public static void main(String[] args) {
+        Api api = new Api();
+
+        try {
+            // Test searchIssuesWithCharacterAppearance
+            System.out.println("Testing searchIssuesWithCharacterAppearance...");
+            List<Issue> characterIssues = api.searchIssuesWithCharacterAppearance("Spider-Man", 5);
+            for (Issue issue : characterIssues) {
+                System.out.println(issue);
+            }
+
+            // Test searchByTitle
+            System.out.println("\nTesting searchByTitle...");
+            List<Issue> titleIssues = api.searchByTitle("Batman", 5);
+            for (Issue issue : titleIssues) {
+                System.out.println(issue);
+            }
+
+            // Test searchIssueById
+            System.out.println("\nTesting searchIssueById...");
+            String issueId = "123456"; 
+            Issue detailedIssue = api.searchIssueById(issueId);
+            System.out.println(detailedIssue);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
