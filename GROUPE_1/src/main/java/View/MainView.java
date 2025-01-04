@@ -486,66 +486,96 @@ public class MainView extends JFrame {
         showPage("IssueDetailsPage");
     } 
 
+    public void showIssueDetailsInDialog(Issue issue) {        
+        JDialog issueDialog = new JDialog((JFrame) null, "Issue Details", true);
+        issueDialog.setLocationRelativeTo(null);
+      
+        JPanel mainPanel = new JPanel();
+        mainPanel.setBackground(Color.BLACK);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20)); 
 
-    public void showIssueDetailsInDialog(Issue issue) {
-        // Crée une instance de JDialog
-        JDialog issueDialog = new JDialog((JFrame) null, "Issue Details", true); 
-        issueDialog.setSize(500, 400);
-        issueDialog.setLocationRelativeTo(null); 
-        issueDialog.setLayout(new GridBagLayout());
-
+        mainPanel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10); 
+        gbc.insets = new Insets(10, 10, 10, 10);
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.CENTER;
 
-        // Titre centré
+     
         JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        titleLabel.setForeground(Color.WHITE); 
         gbc.gridy++;
-        issueDialog.add(titleLabel, gbc);
+        mainPanel.add(titleLabel, gbc);
 
-        // Description centrée
-        JTextArea descriptionArea = new JTextArea(issue.getDescription());
-        descriptionArea.setWrapStyleWord(true);
-        descriptionArea.setLineWrap(true);
-        descriptionArea.setEditable(false);
-        descriptionArea.setBackground(issueDialog.getBackground()); 
-        JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
-        descriptionScroll.setPreferredSize(new Dimension(400, 100));
-        gbc.gridy++;
-        issueDialog.add(descriptionScroll, gbc);
-
-        // Image centrée
+        // Image
         JLabel imageLabel = new JLabel();
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         try {
             if (issue.getImageUrl() != null && !issue.getImageUrl().isEmpty()) {
-                // Charger l'image depuis une URL
                 URL imageUrl = new URL(issue.getImageUrl());
                 ImageIcon icon = new ImageIcon(imageUrl);
-                
-                // Redimensionner l'image
-                Image scaledImage = icon.getImage().getScaledInstance(150, 200, Image.SCALE_SMOOTH);
+
+                Image scaledImage = icon.getImage().getScaledInstance(200, 300, Image.SCALE_SMOOTH);
                 imageLabel.setIcon(new ImageIcon(scaledImage));
             } else {
                 imageLabel.setText("Image not available");
+                imageLabel.setForeground(Color.WHITE); 
             }
         } catch (Exception e) {
             imageLabel.setText("Failed to load image");
+            imageLabel.setForeground(Color.WHITE); 
             e.printStackTrace();
         }
         gbc.gridy++;
-        issueDialog.add(imageLabel, gbc);
+        mainPanel.add(imageLabel, gbc);
 
-        // Rend le dialogue visible
-        issueDialog.pack(); 
-        issueDialog.setLocationRelativeTo(null); 
+        // Numéro de l'issue
+        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getIssueNumber());
+        issueNumberLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        issueNumberLabel.setForeground(Color.WHITE);
+        gbc.gridy++;
+        mainPanel.add(issueNumberLabel, gbc);
+
+        // Date
+        JLabel dateLabel = new JLabel("Date: " + (issue.getDate() != null ? issue.getDate() : "Unknown"));
+        dateLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        dateLabel.setForeground(Color.WHITE); 
+        gbc.gridy++;
+        mainPanel.add(dateLabel, gbc);
+
+        // Deck (Résumé)
+        JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
+        deckLabel.setForeground(Color.WHITE); 
+        gbc.gridy++;
+        mainPanel.add(deckLabel, gbc);
+
+   
+        JTextArea descriptionArea = new JTextArea(issue.getDescription());
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setEditable(false);
+        descriptionArea.setForeground(Color.WHITE); 
+        descriptionArea.setBackground(Color.DARK_GRAY); 
+        JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
+        descriptionScroll.setPreferredSize(new Dimension(500, 150));
+        gbc.gridy++;
+        mainPanel.add(descriptionScroll, gbc);
+
+        JScrollPane scrollPane = new JScrollPane(mainPanel);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+      
+        issueDialog.add(scrollPane);
+
+        issueDialog.pack();
+        Dimension preferredSize = issueDialog.getSize();
+        issueDialog.setSize(preferredSize.width, Math.min(preferredSize.height, 500));
+        
+        issueDialog.setLocationRelativeTo(null);
         issueDialog.setVisible(true);
     }
-
-
 
 
 

@@ -21,9 +21,9 @@ public class MainController {
     public MainController(SearchModel model, MainView view) {
         this.model = model;
         this.view = view;
-        this.api = new Api(); // Create an instance of Api
+        this.api = new Api(); 
 
-        // Add listeners for the search and navigation buttons
+        // Listeners for the search and navigation buttons
         this.view.getSearchButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -49,7 +49,7 @@ public class MainController {
         this.view.getReadNowButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                handleReadNow("2164"); 
+                handleReadNow("162967"); 
             }
         });
         
