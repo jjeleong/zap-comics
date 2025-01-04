@@ -1,0 +1,169 @@
+package View;
+
+import javax.swing.*;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+
+import Model.Issue;
+
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.geom.RoundRectangle2D;
+import java.net.URL;
+
+public class IssueDialog {
+    private Point initialClick;
+
+    public void showIssueDetailsInDialog(Issue issue) {
+        JDialog issueDialog = new JDialog((JFrame) null, null, true);
+        issueDialog.setUndecorated(true);
+        issueDialog.setBackground(new Color(0, 0, 0, 0)); 
+
+        JPanel mainPanel = new JPanel();
+        mainPanel.setBackground(Color.BLACK);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        mainPanel.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        // Barre de titre personnalisée
+        JPanel titleBar = new JPanel();
+        titleBar.setBackground(Color.DARK_GRAY);
+        titleBar.setLayout(new BorderLayout());
+        titleBar.setPreferredSize(new Dimension(500, 40));
+        JLabel title = new JLabel("Issue Details", SwingConstants.CENTER);
+        title.setForeground(Color.WHITE);
+        titleBar.add(title, BorderLayout.CENTER);
+
+        JButton closeButton = new JButton("X");
+        closeButton.setForeground(Color.WHITE);
+        closeButton.setBackground(Color.RED);
+        closeButton.setFocusPainted(false);
+        closeButton.setBorder(BorderFactory.createEmptyBorder());
+        closeButton.setPreferredSize(new Dimension(40, 40));
+        closeButton.addActionListener(e -> issueDialog.dispose());
+        titleBar.add(closeButton, BorderLayout.EAST);
+
+        // Ajout du drag pour déplacer la fenêtre
+        titleBar.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                initialClick = e.getPoint();
+            }
+        });
+
+        titleBar.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int thisX = issueDialog.getLocation().x;
+                int thisY = issueDialog.getLocation().y;
+
+                int xMoved = e.getX() - initialClick.x;
+                int yMoved = e.getY() - initialClick.y;
+
+                int X = thisX + xMoved;
+                int Y = thisY + yMoved;
+                issueDialog.setLocation(X, Y);
+            }
+        });
+
+        // Ajout de la barre de titre au dialogue
+        issueDialog.add(titleBar, BorderLayout.NORTH);
+
+        JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
+        titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        titleLabel.setForeground(Color.WHITE);
+        gbc.gridy++;
+        mainPanel.add(titleLabel, gbc);
+
+        JLabel imageLabel = new JLabel();
+        imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        try {
+            if (issue.getImageUrl() != null && !issue.getImageUrl().isEmpty()) {
+                URL imageUrl = new URL(issue.getImageUrl());
+                ImageIcon icon = new ImageIcon(imageUrl);
+                Image scaledImage = icon.getImage().getScaledInstance(200, 300, Image.SCALE_SMOOTH);
+                imageLabel.setIcon(new ImageIcon(scaledImage));
+            } else {
+                imageLabel.setText("Image not available");
+                imageLabel.setForeground(Color.WHITE);
+            }
+        } catch (Exception e) {
+            imageLabel.setText("Failed to load image");
+            imageLabel.setForeground(Color.WHITE);
+            e.printStackTrace();
+        }
+        gbc.gridy++;
+        mainPanel.add(imageLabel, gbc);
+
+        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getIssueNumber());
+        issueNumberLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        issueNumberLabel.setForeground(Color.WHITE);
+        gbc.gridy++;
+        mainPanel.add(issueNumberLabel, gbc);
+
+        JLabel dateLabel = new JLabel("Date: " + (issue.getDate() != null ? issue.getDate() : "Unknown"));
+        dateLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        dateLabel.setForeground(Color.WHITE);
+        gbc.gridy++;
+        mainPanel.add(dateLabel, gbc);
+
+        JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
+        deckLabel.setForeground(Color.WHITE);
+        gbc.gridy++;
+        mainPanel.add(deckLabel, gbc);
+
+        JTextArea descriptionArea = new JTextArea(issue.getDescription());
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setEditable(false);
+        descriptionArea.setForeground(Color.WHITE);
+        descriptionArea.setBackground(Color.DARK_GRAY);
+        JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
+        descriptionScroll.setPreferredSize(new Dimension(500, 150));
+        descriptionScroll.getViewport().setBackground(Color.BLACK);
+        descriptionScroll.setBorder(BorderFactory.createEmptyBorder());
+
+        descriptionScroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
+            @Override
+            protected void configureScrollBarColors() {
+                this.thumbColor = Color.GRAY;
+                this.trackColor = Color.DARK_GRAY;
+            }
+
+            protected Dimension getThumbSize() {
+                return new Dimension(8, 30);
+            }
+        });
+
+        gbc.gridy++;
+        mainPanel.add(descriptionScroll, gbc);
+
+        JScrollPane scrollPane = new JScrollPane(mainPanel);
+        scrollPane.getViewport().setBackground(Color.BLACK);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
+            @Override
+            protected void configureScrollBarColors() {
+                this.thumbColor = Color.GRAY;
+                this.trackColor = Color.DARK_GRAY;
+            }
+
+            protected Dimension getThumbSize() {
+                return new Dimension(8, 30);
+            }
+        });
+
+        issueDialog.add(scrollPane, BorderLayout.CENTER);
+        issueDialog.pack();
+
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        issueDialog.setSize(Math.min(scrollPane.getPreferredSize().width + 40, screenSize.width - 100), 600);
+        issueDialog.setShape(new RoundRectangle2D.Double(0, 0, issueDialog.getWidth(), issueDialog.getHeight(), 30, 30));
+        issueDialog.setLocationRelativeTo(null);
+        issueDialog.setVisible(true);
+    }
+}

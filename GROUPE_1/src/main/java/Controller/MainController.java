@@ -3,9 +3,12 @@ package Controller;
 import Model.Api;
 import Model.Issue;
 import Model.SearchModel;
+import View.IssueDialog;
 import View.MainView;
 
 import javax.swing.*;
+import javax.swing.text.View;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
@@ -92,7 +95,8 @@ public class MainController {
 
                 if (issueDetails != null) {
                     // Appel d'une méthode dans la vue pour afficher les détails
-                    view.showIssueDetailsInDialog(issueDetails);
+                	IssueDialog issueDialog = new IssueDialog();
+                    issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
                 }
@@ -116,7 +120,8 @@ public class MainController {
             Issue issueDetails = api.searchIssueById(issueId);
             if (issueDetails != null) {
                 // Afficher les détails dans la vue
-                view.showIssueDetailsInDialog(issueDetails);
+            	IssueDialog issueDialog = new IssueDialog();
+                issueDialog.showIssueDetailsInDialog(issueDetails);
             } else {
                 JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
             }
