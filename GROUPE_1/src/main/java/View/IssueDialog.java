@@ -1,16 +1,38 @@
 package View;
 
-import javax.swing.*;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-
-import Model.Issue;
-
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.net.URL;
 
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+
+import Model.Issue;
+
+/**
+ * IssueDialog class
+ * 
+ * Classe pour afficher les détails d'un comics dans une boîte de dialogue personnalisée
+ */
 public class IssueDialog {
     private Point initialClick;
 
@@ -88,7 +110,7 @@ public class IssueDialog {
         } catch (Exception e) {
             imageLabel.setText("Failed to load image");
             imageLabel.setForeground(Color.WHITE);
-            e.printStackTrace();
+            System.err.println("Failed to load image: " + e.getMessage());
         }
         gbc.gridy++;
         mainPanel.add(imageLabel, gbc);
@@ -148,9 +170,9 @@ public class IssueDialog {
             this.trackColor = Color.DARK_GRAY;
         }
 
-        protected Dimension getThumbSize() {
-            return new Dimension(8, 30);
-        }
+        // protected Dimension getThumbSize() {
+        //     return new Dimension(8, 30);
+        // }
 
         @Override
         protected JButton createDecreaseButton(int orientation) {

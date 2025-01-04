@@ -7,15 +7,8 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
-import java.awt.Insets;
-import java.awt.Toolkit;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.net.URL;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -25,7 +18,6 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -33,31 +25,26 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicComboBoxUI;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.geom.RoundRectangle2D;
-import java.net.URL;
 
 import Controller.MainController;
 import Model.Issue;
 
-/*Classe permettant d'afficher les différents éléments de la page d'accueil 
- * ainsi que la page de collection 
+/**
+ * MainView class
+ * 
+ * Cette classe représente la vue principale de l'application ZapComics.
+ * Elle contient les composants de l'en-tête, du pied de page et de la zone
+ * centrale.
  */
-
-public class MainView extends JFrame {
+public final class MainView extends JFrame {
     // Composants de l'en-tête (Header)
     private JPanel headerPanel;
     private JButton homeButton;
     private JButton collectionButton;
     private JTextField searchField;
     private JButton searchButton;
-    private JLabel logoLabel;  
+    private JLabel logoLabel;
 
     // Composants du pied de page (Footer)
     private JPanel footerPanel;
@@ -72,32 +59,28 @@ public class MainView extends JFrame {
     private JPanel collectionPage;
     private JPanel searchResultsPage;
     private JPanel loginPage;
-    
-    
-    private JComboBox<String> searchTypeComboBox; 
+
+    // Boutons et autres composants
+    private JComboBox<String> searchTypeComboBox;
     private JPanel issueDetailsPage;
-    
-    
     private JButton readNowButton;
 
-
-
+    /**
+     * Constructeur de la classe MainView
+     * 
+     * Ce constructeur initialise la fenêtre principale de l'application et les
+     * composants de l'en-tête, du pied de page et de la zone centrale.
+     */
     public MainView() {
         // Initialisation de la fenêtre principale
         setTitle("ZapComics");
-        setSize(1200, 800);  // Taille augmentée pour mieux afficher le contenu
+        setSize(1200, 800); // Taille augmentée pour mieux afficher le contenu
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         // Initialisation du layout principal
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
         loginPage = new LoginView();
-
-        // Afficher la page de connexion par défaut (à voir l'utilité)
-        //cardLayout.show(cardPanel, "LoginPage");
-        // Afficher la page d'accueil par défaut
-        //cardLayout.show(cardPanel, "HomePage");
-
 
         // Initialiser les pages
         setupHeader();
@@ -109,66 +92,15 @@ public class MainView extends JFrame {
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(cardPanel, BorderLayout.CENTER);
         getContentPane().add(footerPanel, BorderLayout.SOUTH);
-        
+
         // Afficher la page de connexion par défaut
-        showPage("LoginPage"); 
+        showPage("LoginPage");
 
         // Afficher la fenêtre
         setVisible(true);
     }
-    
-    
-    private void setupHeader() {
-        headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(new Color(18, 18, 18));  // Noir profond
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        // Charger et redimensionner l'image tout en conservant ses proportions
-        ImageIcon logoIcon = new ImageIcon("src/resources/LOGO.png");
-        Image img = logoIcon.getImage();
-        
-        // Récupérer les dimensions originales
-        int originalWidth = logoIcon.getIconWidth();
-        int originalHeight = logoIcon.getIconHeight();
-
-        // Dimensions images
-        int targetHeight = 50; // Hauteur cible
-        int targetWidth = (int) ((double) targetHeight / originalHeight * originalWidth); 
-
-        // Redimensionner l'image
-        Image resizedImage = img.getScaledInstance(targetWidth, targetHeight, Image.SCALE_SMOOTH);
-
-        logoLabel = new JLabel(new ImageIcon(resizedImage));
-        logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight)); 
-
-        // Onglets et panneau de recherche
-        JPanel tabPanel = new JPanel();
-        tabPanel.setBackground(new Color(18, 18, 18));  // Noir profond
-
-        // Création des boutons de navigation
-        homeButton = createNavButton("Home");
-        JButton newButton = createNavButton("News");
-        collectionButton = createNavButton("My Collection");
-        
-        tabPanel.add(homeButton);
-        tabPanel.add(newButton);
-        tabPanel.add(collectionButton);
-
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        searchPanel.setBackground(new Color(18, 18, 18));  // Noir profond
-        String[] searchOptions = {"Character", "Title"};
-        searchTypeComboBox = createComboBox(searchOptions);
-        searchField = new JTextField(20);
-        searchButton = createNavButton("Search");
-        searchPanel.add(searchTypeComboBox);
-        searchPanel.add(searchField);
-        searchPanel.add(searchButton);
-
-        headerPanel.add(logoLabel, BorderLayout.WEST);
-        headerPanel.add(tabPanel, BorderLayout.CENTER);
-        headerPanel.add(searchPanel, BorderLayout.EAST);
-    }
-
+    /////----- Création de composants graphiques -----/////
     private JButton createNavButton(String text) {
         JButton button = new JButton(text);
         button.setForeground(Color.WHITE);
@@ -193,25 +125,26 @@ public class MainView extends JFrame {
         return Button;
     }
 
-    private JComboBox createComboBox(String[] searchOptions) {
+    private JComboBox<String> createComboBox(String[] searchOptions) {
         searchTypeComboBox = new JComboBox<>(searchOptions);
 
         // Set basic properties
         searchTypeComboBox.setBackground(new Color(229, 9, 20));
         searchTypeComboBox.setForeground(Color.BLACK);
-        searchTypeComboBox.setFont(new Font("Arial", Font.PLAIN, 14));;
+        searchTypeComboBox.setFont(new Font("Arial", Font.PLAIN, 14));
+        ;
 
         // Custom renderer for items
         searchTypeComboBox.setRenderer(new DefaultListCellRenderer() {
             @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, 
+            public Component getListCellRendererComponent(JList<?> list, Object value,
                     int index, boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                
+
                 setBackground(isSelected ? new Color(229, 9, 20) : new Color(18, 18, 18));
                 setForeground(Color.WHITE);
                 setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-                
+
                 return this;
             }
         });
@@ -229,12 +162,60 @@ public class MainView extends JFrame {
 
         return searchTypeComboBox;
     }
-    
-    public JComboBox<String> getSearchTypeComboBox() {
-        return searchTypeComboBox;
+
+    /////----- Configuration de l'en-tête (Header) -----/////
+    private void setupHeader() {
+        headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBackground(new Color(18, 18, 18));
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        // Charger et redimensionner l'image tout en conservant ses proportions
+        ImageIcon logoIcon = new ImageIcon("src/resources/LOGO.png");
+        Image img = logoIcon.getImage();
+
+        // Récupérer les dimensions originales
+        int originalWidth = logoIcon.getIconWidth();
+        int originalHeight = logoIcon.getIconHeight();
+
+        // Dimensions images
+        int targetHeight = 50; // Hauteur cible
+        int targetWidth = (int) ((double) targetHeight / originalHeight * originalWidth);
+
+        // Redimensionner l'image
+        Image resizedImage = img.getScaledInstance(targetWidth, targetHeight, Image.SCALE_SMOOTH);
+
+        logoLabel = new JLabel(new ImageIcon(resizedImage));
+        logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight));
+
+        // Onglets et panneau de recherche
+        JPanel tabPanel = new JPanel();
+        tabPanel.setBackground(new Color(18, 18, 18)); // Noir profond
+
+        // Création des boutons de navigation
+        homeButton = createNavButton("Home");
+        JButton newButton = createNavButton("News");
+        collectionButton = createNavButton("My Collection");
+
+        tabPanel.add(homeButton);
+        tabPanel.add(newButton);
+        tabPanel.add(collectionButton);
+
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        searchPanel.setBackground(new Color(18, 18, 18)); // Noir profond
+        String[] searchOptions = { "Character", "Title" };
+        searchTypeComboBox = createComboBox(searchOptions);
+        searchField = new JTextField(20);
+        searchButton = createNavButton("Search");
+        searchPanel.add(searchTypeComboBox);
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+
+        headerPanel.add(logoLabel, BorderLayout.WEST);
+        headerPanel.add(tabPanel, BorderLayout.CENTER);
+        headerPanel.add(searchPanel, BorderLayout.EAST);
     }
 
-    // Configuration des pages
+    /////----- Configuration des pages -----///// 
     private void setupPages() {
         ///--- Page d'accueil (HomePage) ---///
         JPanel homePage = new JPanel();
@@ -253,11 +234,11 @@ public class MainView extends JFrame {
         homePage.add(Box.createVerticalStrut(40));
         homePage.add(recommendedSection);
 
-        // Page de collection
+        ///--- Page de collection ---///
         collectionPage = new JPanel();
         collectionPage.setBackground(new Color(18, 18, 18));
         collectionPage.add(new JLabel("Welcome to My Collection Page!"), BorderLayout.CENTER);
-        
+
         ///--- Page des résultats de recherche (SearchResultsPage) ---///
         searchResultsPage = new JPanel(new BorderLayout());
         searchResultsPage.add(new JLabel("Search Results"), BorderLayout.NORTH);
@@ -267,13 +248,9 @@ public class MainView extends JFrame {
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(loginPage, "LoginPage");
-
-        // Afficher la page de connexion par défaut, (à voir l'utilité)
-        //cardLayout.show(cardPanel, "LoginPage");
-        //Afficher la page d'accueil par défaut
-        //cardLayout.show(cardPanel, "HomePage");
     }
 
+    ///--- Configuration des sections de la page d'accueil ---///
     private JPanel createMarvelBannerSection() {
         JPanel bannerSection = new JPanel(new BorderLayout());
         bannerSection.setBackground(new Color(18, 18, 18));
@@ -355,7 +332,8 @@ public class MainView extends JFrame {
         grid.setBackground(new Color(18, 18, 18));
 
         // Ajout des couvertures de comics
-        String[] covers = {"ben-reilly.jpg", "ewoks.jpg", "conquest.jpg", "deadpool.jpg", "wolverine.jpg", "spider-man.jpg"};
+        String[] covers = { "ben-reilly.jpg", "ewoks.jpg", "conquest.jpg", "deadpool.jpg", "wolverine.jpg",
+                "spider-man.jpg" };
         for (String cover : covers) {
             JPanel coverPanel = createCoverPanel("src/resources/" + cover);
             grid.add(coverPanel);
@@ -368,11 +346,11 @@ public class MainView extends JFrame {
     private JPanel createCoverPanel(String imagePath) {
         JPanel panel = new JPanel();
         panel.setBackground(new Color(18, 18, 18));
-        
+
         ImageIcon coverIcon = new ImageIcon(imagePath);
         Image scaledImage = coverIcon.getImage().getScaledInstance(150, 225, Image.SCALE_SMOOTH);
         JLabel coverLabel = new JLabel(new ImageIcon(scaledImage));
-        
+
         panel.add(coverLabel);
         return panel;
     }
@@ -382,61 +360,34 @@ public class MainView extends JFrame {
         section.setBackground(new Color(18, 18, 18));
         section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
-        
+
         JLabel titleLabel = new JLabel("Recommended for you");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
+
         section.add(titleLabel);
-        
+
         return section;
     }
 
-
-    // Configuration du pied de page (Footer)
+    /////----- Configuration du pied de page (Footer) -----/////
     private void setupFooter() {
         footerPanel = new JPanel();
         footerPanel.setBackground(new Color(18, 18, 18));
         footerPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
-        
+
         footerLabel = new JLabel("@zapcomics");
         footerLabel.setForeground(Color.WHITE);
         footerLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        
+
         footerPanel.add(footerLabel);
     }
 
-
-    // Getter pour les boutons et autres composants
-    public JButton getHomeButton() {
-        return homeButton;
-    }
-
-    public JButton getCollectionButton() {
-        return collectionButton;
-    }
-
-    public JButton getSearchButton() {
-        return searchButton;
-    }
-
-    public String getSearchText() {
-        return searchField.getText();
-    }
-    
-    public JButton getReadNowButton() {
-    	return readNowButton;
-    }
-   
-
-    public LoginView getLoginView() {
-        return (LoginView) loginPage;
-    }
-
+    /////----- Méthodes pour gérer l'affichage des pages -----/////
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats
-        searchResultsPage.removeAll(); 
+        searchResultsPage.removeAll();
 
         JPanel resultsPanel = new JPanel();
         resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS));
@@ -450,7 +401,7 @@ public class MainView extends JFrame {
             resultLinePanel.setBackground(new Color(18, 18, 18));
             JLabel resultLabel = new JLabel(issue.getTitle());
             resultLabel.setForeground(Color.WHITE);
-            JButton actionButton = createCTAButton("Action");
+            JButton actionButton = createCTAButton("Details");
 
             // Ajouter ActionListener pour chaque bouton
             actionButton.addActionListener(e -> controller.handleIssueDetails(issue.getId()));
@@ -465,10 +416,8 @@ public class MainView extends JFrame {
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
     }
-    
-    
-    // Méthode gérant l'affichage des informations détaillées d'un comics     
 
+    ///--- Méthode gérant l'affichage des informations détaillées d'un comics ---///
     public void showIssueDetails(Issue issue) {
         if (issueDetailsPage == null) {
             issueDetailsPage = new JPanel(new BorderLayout());
@@ -514,14 +463,9 @@ public class MainView extends JFrame {
         issueDetailsPage.repaint();
 
         showPage("IssueDetailsPage");
-    } 
+    }
 
-
-
-   
-
-
-    // Méthode pour cacher le header de la page d'accueil
+    ///--- Méthode pour afficher une page spécifique dans le CardLayout ---///
     public void showPage(String pageName) {
         if ("LoginPage".equals(pageName)) {
             getContentPane().remove(headerPanel);
@@ -532,6 +476,33 @@ public class MainView extends JFrame {
         revalidate();
         repaint();
     }
-    
-    
+
+    ///--- Getter ---///
+    public JButton getHomeButton() {
+        return homeButton;
+    }
+
+    public JButton getCollectionButton() {
+        return collectionButton;
+    }
+
+    public JButton getSearchButton() {
+        return searchButton;
+    }
+
+    public String getSearchText() {
+        return searchField.getText();
+    }
+
+    public JButton getReadNowButton() {
+        return readNowButton;
+    }
+
+    public LoginView getLoginView() {
+        return (LoginView) loginPage;
+    }
+
+    public JComboBox<String> getSearchTypeComboBox() {
+        return searchTypeComboBox;
+    }
 }

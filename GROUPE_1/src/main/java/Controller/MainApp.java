@@ -3,18 +3,23 @@ package Controller;
 import Model.SearchModel;
 import View.MainView;
 
+/**
+ * MainApp class
+ * 
+ * Classe principale pour lancer l'application
+ */
 public class MainApp {
     public static void main(String[] args) {
         // Initialisation du modèle, de la vue et du contrôleur
         SearchModel model = new SearchModel();
-        MainView view = new MainView();
+        MainView mainView = new MainView();
 
         // Initialisation du contrôleur de connexion
-        LoginApp loginApp = new LoginApp(view.getLoginView(), view);
+        LoginApp loginApp = new LoginApp(mainView.getLoginView(), mainView);
 
-        MainController controller = new MainController(model, view);
+        MainController controller = new MainController(model, mainView);
 
         // Afficher la fenêtre principale
-        view.setVisible(true);
+        mainView.setVisible(true);
     }
 }

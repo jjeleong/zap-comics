@@ -2,6 +2,11 @@ package Model;
 
 import java.time.LocalDate;
 
+/**
+ * Issue class
+ * 
+ * Classe pour représenter un numéro de comics
+ */
 public class Issue {
     private String id;
     private String title;
@@ -20,7 +25,8 @@ public class Issue {
         this.issueNumber = issueNumber;
         this.deck = deck;
     }
-    // Getters
+    
+    ///--- Getters ---///
     public String getId() {
         return id;
     }
@@ -49,7 +55,7 @@ public class Issue {
         return deck;
     }
 
-    // Setters 
+    ///--- Setters ---///
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }

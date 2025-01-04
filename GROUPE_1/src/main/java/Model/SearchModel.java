@@ -1,7 +1,10 @@
 package Model;
 
-/* Classe permettant de gérer la recherche*/
-
+/**
+ * SearchModel class
+ * 
+ * Classe pour représenter le modèle de recherche
+ */
 public class SearchModel {
     private String searchText;
 
