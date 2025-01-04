@@ -6,9 +6,9 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
@@ -35,7 +35,6 @@ import javax.swing.plaf.basic.BasicComboBoxUI;
 
 import Controller.MainController;
 import Model.Issue;
-import View.LoginView;
 
 /*Classe permettant d'afficher les différents éléments de la page d'accueil 
  * ainsi que la page de collection 
@@ -82,7 +81,6 @@ public class MainView extends JFrame {
         // Initialisation du layout principal
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
-
         loginPage = new LoginView();
 
         // Afficher la page de connexion par défaut (à voir l'utilité)
@@ -102,9 +100,8 @@ public class MainView extends JFrame {
         getContentPane().add(cardPanel, BorderLayout.CENTER);
         getContentPane().add(footerPanel, BorderLayout.SOUTH);
         
-        // Afficher la page de connexion par défaut (a changer quand on aura fait la BDD)
-        //showPage("LoginPage"); 
-        showPage("HomePage");
+        // Afficher la page de connexion par défaut
+        showPage("LoginPage"); 
 
         // Afficher la fenêtre
         setVisible(true);

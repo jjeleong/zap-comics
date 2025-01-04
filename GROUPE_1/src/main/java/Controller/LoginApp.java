@@ -26,9 +26,9 @@ public class LoginApp {
         String username = loginView.getUsernameField().getText();
         String password = new String(loginView.getPasswordField().getPassword());
 
-        // Vérifiez les informations d'identification (vous pouvez remplacer cette logique par une vérification réelle)
+        // Vérifiez les informations d'identification
         if ("admin".equals(username) && "password".equals(password)) {
-            // Naviguer vers la page d'accueil
+            // Naviguer vers la page d'accueil après la connexion réussie
             mainView.showPage("HomePage");
         } else {
             JOptionPane.showMessageDialog(loginView, "Identifiant ou mot de passe incorrect.", "Erreur", JOptionPane.ERROR_MESSAGE);

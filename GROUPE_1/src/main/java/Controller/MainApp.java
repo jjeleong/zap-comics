@@ -1,7 +1,6 @@
 package Controller;
 
 import Model.SearchModel;
-import View.LoginView;
 import View.MainView;
 
 public class MainApp {
@@ -13,7 +12,7 @@ public class MainApp {
         // Initialisation du contrôleur de connexion
         LoginApp loginApp = new LoginApp(view.getLoginView(), view);
 
-       MainController controller = new MainController(model, view);
+        MainController controller = new MainController(model, view);
 
         // Afficher la fenêtre principale
         view.setVisible(true);
