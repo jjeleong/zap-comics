@@ -13,12 +13,16 @@ import java.util.List;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+/**
+ * Api class
+ * 
+ * Classe pour gérer les appels à l'API ComicVine
+ */
 public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "1a582c946b0b328eea2d5389e530355572e95a27";

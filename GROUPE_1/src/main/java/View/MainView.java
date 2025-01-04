@@ -7,15 +7,8 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
-import java.awt.Insets;
-import java.awt.Toolkit;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.net.URL;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -25,7 +18,6 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -33,23 +25,17 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicComboBoxUI;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.geom.RoundRectangle2D;
-import java.net.URL;
 
 import Controller.MainController;
 import Model.Issue;
 
-/*Classe permettant d'afficher les différents éléments de la page d'accueil 
- * ainsi que la page de collection 
+/**
+ * MainView class
+ * 
+ * Cette classe représente la vue principale de l'application ZapComics.
+ * Elle contient les composants de l'en-tête, du pied de page et de la zone centrale.
  */
-
 public class MainView extends JFrame {
     // Composants de l'en-tête (Header)
     private JPanel headerPanel;
@@ -92,12 +78,6 @@ public class MainView extends JFrame {
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
         loginPage = new LoginView();
-
-        // Afficher la page de connexion par défaut (à voir l'utilité)
-        //cardLayout.show(cardPanel, "LoginPage");
-        // Afficher la page d'accueil par défaut
-        //cardLayout.show(cardPanel, "HomePage");
-
 
         // Initialiser les pages
         setupHeader();
@@ -267,11 +247,6 @@ public class MainView extends JFrame {
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(loginPage, "LoginPage");
-
-        // Afficher la page de connexion par défaut, (à voir l'utilité)
-        //cardLayout.show(cardPanel, "LoginPage");
-        //Afficher la page d'accueil par défaut
-        //cardLayout.show(cardPanel, "HomePage");
     }
 
     private JPanel createMarvelBannerSection() {
@@ -516,12 +491,7 @@ public class MainView extends JFrame {
         showPage("IssueDetailsPage");
     } 
 
-
-
-   
-
-
-    // Méthode pour cacher le header de la page d'accueil
+    // Méthode pour afficher une page spécifique dans le CardLayout
     public void showPage(String pageName) {
         if ("LoginPage".equals(pageName)) {
             getContentPane().remove(headerPanel);
@@ -531,7 +501,5 @@ public class MainView extends JFrame {
         cardLayout.show(cardPanel, pageName);
         revalidate();
         repaint();
-    }
-    
-    
+    } 
 }

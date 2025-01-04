@@ -7,14 +7,17 @@ import View.IssueDialog;
 import View.MainView;
 
 import javax.swing.*;
-import javax.swing.text.View;
-
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * MainController class
+ * 
+ * Classe principale pour gérer les actions de l'utilisateur
+ */
 public class MainController {
     private SearchModel model;
     private MainView view;

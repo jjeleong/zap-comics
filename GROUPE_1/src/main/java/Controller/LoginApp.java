@@ -6,6 +6,14 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+/**
+ * LoginApp class
+ * 
+ * Classe permettant de gérer la connexion de l'utilisateur
+ * Elle permet de naviguer vers la page d'accueil après une connexion réussie
+ * Sinon, elle affiche un message d'erreur
+ * Cette connexion se fera à l'aide d'une base de données
+ */
 public class LoginApp {
     private LoginView loginView;
     private MainView mainView;

@@ -2,6 +2,11 @@ package Model;
 
 import java.time.LocalDate;
 
+/**
+ * Issue class
+ * 
+ * Classe pour représenter un numéro de comics
+ */
 public class Issue {
     private String id;
     private String title;

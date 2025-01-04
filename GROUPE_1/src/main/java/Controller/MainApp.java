@@ -3,6 +3,11 @@ package Controller;
 import Model.SearchModel;
 import View.MainView;
 
+/**
+ * MainApp class
+ * 
+ * Classe principale pour lancer l'application
+ */
 public class MainApp {
     public static void main(String[] args) {
         // Initialisation du modèle, de la vue et du contrôleur
