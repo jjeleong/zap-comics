@@ -5,6 +5,8 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+// Classe permettant de personnaliser le bouton originel JButton
+
 public class Button1 extends JButton {
     private Color defaultColor;
     private Color hoverColor;
