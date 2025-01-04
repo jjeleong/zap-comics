@@ -6,9 +6,9 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
@@ -71,6 +71,9 @@ public class MainView extends JFrame {
     private JPanel homePage;
     private JPanel collectionPage;
     private JPanel searchResultsPage;
+    private JPanel loginPage;
+    
+    
     private JComboBox<String> searchTypeComboBox; 
     private JPanel issueDetailsPage;
     
@@ -88,6 +91,13 @@ public class MainView extends JFrame {
         // Initialisation du layout principal
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
+        loginPage = new LoginView();
+
+        // Afficher la page de connexion par défaut (à voir l'utilité)
+        //cardLayout.show(cardPanel, "LoginPage");
+        // Afficher la page d'accueil par défaut
+        //cardLayout.show(cardPanel, "HomePage");
+
 
         // Initialiser les pages
         setupHeader();
@@ -99,6 +109,9 @@ public class MainView extends JFrame {
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(cardPanel, BorderLayout.CENTER);
         getContentPane().add(footerPanel, BorderLayout.SOUTH);
+        
+        // Afficher la page de connexion par défaut
+        showPage("LoginPage"); 
 
         // Afficher la fenêtre
         setVisible(true);
@@ -253,9 +266,12 @@ public class MainView extends JFrame {
         cardPanel.add(homePage, "HomePage");
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
+        cardPanel.add(loginPage, "LoginPage");
 
-        // Afficher la HomePage par défaut
-        cardLayout.show(cardPanel, "HomePage");
+        // Afficher la page de connexion par défaut, (à voir l'utilité)
+        //cardLayout.show(cardPanel, "LoginPage");
+        //Afficher la page d'accueil par défaut
+        //cardLayout.show(cardPanel, "HomePage");
     }
 
     private JPanel createMarvelBannerSection() {
@@ -414,6 +430,10 @@ public class MainView extends JFrame {
     }
    
 
+    public LoginView getLoginView() {
+        return (LoginView) loginPage;
+    }
+
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats
         searchResultsPage.removeAll(); 
@@ -501,9 +521,16 @@ public class MainView extends JFrame {
    
 
 
-    // Méthode pour changer de page (vue)
+    // Méthode pour cacher le header de la page d'accueil
     public void showPage(String pageName) {
+        if ("LoginPage".equals(pageName)) {
+            getContentPane().remove(headerPanel);
+        } else {
+            getContentPane().add(headerPanel, BorderLayout.NORTH);
+        }
         cardLayout.show(cardPanel, pageName);
+        revalidate();
+        repaint();
     }
     
     
