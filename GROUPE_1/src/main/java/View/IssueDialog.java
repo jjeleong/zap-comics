@@ -17,23 +17,13 @@ public class IssueDialog {
     public void showIssueDetailsInDialog(Issue issue) {
         JDialog issueDialog = new JDialog((JFrame) null, null, true);
         issueDialog.setUndecorated(true);
-        issueDialog.setBackground(new Color(0, 0, 0, 0)); 
+        issueDialog.setBackground(new Color(0, 0, 0, 0));
 
-        JPanel mainPanel = new JPanel();
-        mainPanel.setBackground(Color.BLACK);
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        mainPanel.setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.CENTER;
-
-        // Barre de titre personnalisée
         JPanel titleBar = new JPanel();
         titleBar.setBackground(Color.DARK_GRAY);
         titleBar.setLayout(new BorderLayout());
         titleBar.setPreferredSize(new Dimension(500, 40));
+
         JLabel title = new JLabel("Issue Details", SwingConstants.CENTER);
         title.setForeground(Color.WHITE);
         titleBar.add(title, BorderLayout.CENTER);
@@ -47,7 +37,6 @@ public class IssueDialog {
         closeButton.addActionListener(e -> issueDialog.dispose());
         titleBar.add(closeButton, BorderLayout.EAST);
 
-        // Ajout du drag pour déplacer la fenêtre
         titleBar.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -64,14 +53,19 @@ public class IssueDialog {
                 int xMoved = e.getX() - initialClick.x;
                 int yMoved = e.getY() - initialClick.y;
 
-                int X = thisX + xMoved;
-                int Y = thisY + yMoved;
-                issueDialog.setLocation(X, Y);
+                issueDialog.setLocation(thisX + xMoved, thisY + yMoved);
             }
         });
 
-        // Ajout de la barre de titre au dialogue
-        issueDialog.add(titleBar, BorderLayout.NORTH);
+        JPanel mainPanel = new JPanel();
+        mainPanel.setBackground(Color.BLACK);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        mainPanel.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.CENTER;
 
         JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -127,36 +121,16 @@ public class IssueDialog {
         descriptionScroll.getViewport().setBackground(Color.BLACK);
         descriptionScroll.setBorder(BorderFactory.createEmptyBorder());
 
-        descriptionScroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
-            @Override
-            protected void configureScrollBarColors() {
-                this.thumbColor = Color.GRAY;
-                this.trackColor = Color.DARK_GRAY;
-            }
-
-            protected Dimension getThumbSize() {
-                return new Dimension(8, 30);
-            }
-        });
-
+        descriptionScroll.getVerticalScrollBar().setUI(new DarkScrollBarUI());
         gbc.gridy++;
         mainPanel.add(descriptionScroll, gbc);
 
         JScrollPane scrollPane = new JScrollPane(mainPanel);
         scrollPane.getViewport().setBackground(Color.BLACK);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
-            @Override
-            protected void configureScrollBarColors() {
-                this.thumbColor = Color.GRAY;
-                this.trackColor = Color.DARK_GRAY;
-            }
+        scrollPane.getVerticalScrollBar().setUI(new DarkScrollBarUI());
 
-            protected Dimension getThumbSize() {
-                return new Dimension(8, 30);
-            }
-        });
-
+        issueDialog.add(titleBar, BorderLayout.NORTH);
         issueDialog.add(scrollPane, BorderLayout.CENTER);
         issueDialog.pack();
 
@@ -165,5 +139,34 @@ public class IssueDialog {
         issueDialog.setShape(new RoundRectangle2D.Double(0, 0, issueDialog.getWidth(), issueDialog.getHeight(), 30, 30));
         issueDialog.setLocationRelativeTo(null);
         issueDialog.setVisible(true);
+    }
+
+    private static class DarkScrollBarUI extends BasicScrollBarUI {
+        @Override
+        protected void configureScrollBarColors() {
+            this.thumbColor = Color.GRAY;
+            this.trackColor = Color.DARK_GRAY;
+        }
+
+        protected Dimension getThumbSize() {
+            return new Dimension(8, 30);
+        }
+
+        @Override
+        protected JButton createDecreaseButton(int orientation) {
+            return createCustomButton();
+        }
+
+        @Override
+        protected JButton createIncreaseButton(int orientation) {
+            return createCustomButton();
+        }
+
+        private JButton createCustomButton() {
+            JButton button = new JButton();
+            button.setBackground(Color.DARK_GRAY);
+            button.setBorder(BorderFactory.createEmptyBorder());
+            return button;
+        }
     }
 }
