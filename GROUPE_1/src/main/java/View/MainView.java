@@ -25,6 +25,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 
 import Controller.MainController;
@@ -40,11 +41,12 @@ import Model.Issue;
 public final class MainView extends JFrame {
     // Composants de l'en-tête (Header)
     private JPanel headerPanel;
-    private JButton homeButton;
-    private JButton collectionButton;
+    private Button1 homeButton;
+    private Button1 collectionButton;
     private JTextField searchField;
-    private JButton searchButton;
+    private Button1 searchButton;
     private JLabel logoLabel;
+    private Button1 newButton;
 
     // Composants du pied de page (Footer)
     private JPanel footerPanel;
@@ -100,17 +102,7 @@ public final class MainView extends JFrame {
         setVisible(true);
     }
 
-    /////----- Création de composants graphiques -----/////
-    private JButton createNavButton(String text) {
-        JButton button = new JButton(text);
-        button.setForeground(Color.WHITE);
-        button.setBackground(new Color(18, 18, 18));
-        button.setBorderPainted(false);
-        button.setFocusPainted(false);
-        button.setContentAreaFilled(false);
-        button.setFont(new Font("Arial", Font.PLAIN, 14));
-        return button;
-    }
+    /////----- Création de composants graphiques -----/////   
 
     private JButton createCTAButton(String text) {
         JButton Button = new JButton(text);
@@ -118,7 +110,7 @@ public final class MainView extends JFrame {
         Button.setForeground(Color.WHITE);
         Button.setBackground(new Color(229, 9, 20));
         Button.setBorderPainted(false);
-        Button.setFocusPainted(false);
+        Button.setFocusPainted(true);
         Button.setAlignmentX(Component.LEFT_ALIGNMENT);
         Button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
@@ -192,9 +184,9 @@ public final class MainView extends JFrame {
         tabPanel.setBackground(new Color(18, 18, 18)); // Noir profond
 
         // Création des boutons de navigation
-        homeButton = createNavButton("Home");
-        JButton newButton = createNavButton("News");
-        collectionButton = createNavButton("My Collection");
+        homeButton = new Button1("Home");
+        newButton = new Button1("News");
+        collectionButton = new Button1("My Collection");
 
         tabPanel.add(homeButton);
         tabPanel.add(newButton);
@@ -205,7 +197,7 @@ public final class MainView extends JFrame {
         String[] searchOptions = { "Character", "Title" };
         searchTypeComboBox = createComboBox(searchOptions);
         searchField = new JTextField(20);
-        searchButton = createNavButton("Search");
+        searchButton = new Button1("Search");
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
@@ -384,38 +376,68 @@ public final class MainView extends JFrame {
         footerPanel.add(footerLabel);
     }
 
-    /////----- Méthodes pour gérer l'affichage des pages -----/////
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         // Supprimer les anciens résultats
-        searchResultsPage.removeAll();
-
+        searchResultsPage.removeAll();      
         JPanel resultsPanel = new JPanel();
-        resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS));
+        resultsPanel.setLayout(new GridLayout(0, 3, 20, 20)); // 3 colonnes 
         resultsPanel.setBackground(new Color(18, 18, 18));
+        resultsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
 
-        // Ajouter chaque résultat avec un bouton Action
-        for (int i = 0; i < issueList.size(); i++) {
-            Issue issue = issueList.get(i);
+       
+        for (Issue issue : issueList) {
+            JPanel resultPanel = new JPanel();
+            resultPanel.setBackground(new Color(45, 45, 45));
+            resultPanel.setLayout(new BorderLayout());
+            resultPanel.setPreferredSize(new Dimension(200, 150)); 
+            resultPanel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2)); 
 
-            JPanel resultLinePanel = new JPanel(new BorderLayout());
-            resultLinePanel.setBackground(new Color(18, 18, 18));
-            JLabel resultLabel = new JLabel(issue.getTitle());
-            resultLabel.setForeground(Color.WHITE);
-            JButton actionButton = createCTAButton("Details");
+          
+            JLabel titleLabel = new JLabel(issue.getTitle(), SwingConstants.CENTER);
+            titleLabel.setForeground(Color.WHITE);
+            titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
+            resultPanel.add(titleLabel, BorderLayout.CENTER);
 
-            // Ajouter ActionListener pour chaque bouton
-            actionButton.addActionListener(e -> controller.handleIssueDetails(issue.getId()));
+            
+            resultPanel.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent evt) {
+                    controller.handleIssueDetails(issue.getId());
+                }
 
-            resultLinePanel.add(resultLabel, BorderLayout.CENTER);
-            resultLinePanel.add(actionButton, BorderLayout.EAST);
-            resultsPanel.add(resultLinePanel);
+                @Override
+                public void mouseEntered(java.awt.event.MouseEvent evt) {
+                    resultPanel.setBackground(new Color(60, 60, 60)); 
+                }
+
+                @Override
+                public void mouseExited(java.awt.event.MouseEvent evt) {
+                    resultPanel.setBackground(new Color(45, 45, 45)); 
+                }
+            });
+
+            resultsPanel.add(resultPanel); 
         }
 
-        // Ajouter la barre de défilement et rafraîchir l'affichage
-        searchResultsPage.add(new JScrollPane(resultsPanel), BorderLayout.CENTER);
+       
+        JScrollPane scrollPane = new JScrollPane(resultsPanel);
+        
+        scrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());
+        scrollPane.getHorizontalScrollBar().setUI(new CustomScrollBar());
+
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16); 
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+
+        
+        searchResultsPage.setLayout(new BorderLayout());
+        searchResultsPage.add(scrollPane, BorderLayout.CENTER);
+        
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
     }
+
 
     ///--- Méthode gérant l'affichage des informations détaillées d'un comics ---///
     public void showIssueDetails(Issue issue) {
@@ -478,15 +500,15 @@ public final class MainView extends JFrame {
     }
 
     ///--- Getter ---///
-    public JButton getHomeButton() {
+    public Button1 getHomeButton() {
         return homeButton;
     }
 
-    public JButton getCollectionButton() {
+    public Button1 getCollectionButton() {
         return collectionButton;
     }
 
-    public JButton getSearchButton() {
+    public Button1 getSearchButton() {
         return searchButton;
     }
 
