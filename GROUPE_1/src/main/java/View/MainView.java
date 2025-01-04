@@ -40,11 +40,12 @@ import Model.Issue;
 public final class MainView extends JFrame {
     // Composants de l'en-tête (Header)
     private JPanel headerPanel;
-    private JButton homeButton;
-    private JButton collectionButton;
+    private Button1 homeButton;
+    private Button1 collectionButton;
     private JTextField searchField;
-    private JButton searchButton;
+    private Button1 searchButton;
     private JLabel logoLabel;
+    private Button1 newButton;
 
     // Composants du pied de page (Footer)
     private JPanel footerPanel;
@@ -100,17 +101,7 @@ public final class MainView extends JFrame {
         setVisible(true);
     }
 
-    /////----- Création de composants graphiques -----/////
-    private JButton createNavButton(String text) {
-        JButton button = new JButton(text);
-        button.setForeground(Color.WHITE);
-        button.setBackground(new Color(18, 18, 18));
-        button.setBorderPainted(false);
-        button.setFocusPainted(false);
-        button.setContentAreaFilled(false);
-        button.setFont(new Font("Arial", Font.PLAIN, 14));
-        return button;
-    }
+    /////----- Création de composants graphiques -----/////   
 
     private JButton createCTAButton(String text) {
         JButton Button = new JButton(text);
@@ -118,7 +109,7 @@ public final class MainView extends JFrame {
         Button.setForeground(Color.WHITE);
         Button.setBackground(new Color(229, 9, 20));
         Button.setBorderPainted(false);
-        Button.setFocusPainted(false);
+        Button.setFocusPainted(true);
         Button.setAlignmentX(Component.LEFT_ALIGNMENT);
         Button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
@@ -192,9 +183,9 @@ public final class MainView extends JFrame {
         tabPanel.setBackground(new Color(18, 18, 18)); // Noir profond
 
         // Création des boutons de navigation
-        homeButton = createNavButton("Home");
-        JButton newButton = createNavButton("News");
-        collectionButton = createNavButton("My Collection");
+        homeButton = new Button1("Home");
+        newButton = new Button1("News");
+        collectionButton = new Button1("My Collection");
 
         tabPanel.add(homeButton);
         tabPanel.add(newButton);
@@ -205,7 +196,7 @@ public final class MainView extends JFrame {
         String[] searchOptions = { "Character", "Title" };
         searchTypeComboBox = createComboBox(searchOptions);
         searchField = new JTextField(20);
-        searchButton = createNavButton("Search");
+        searchButton = new Button1("Search");
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
@@ -478,15 +469,15 @@ public final class MainView extends JFrame {
     }
 
     ///--- Getter ---///
-    public JButton getHomeButton() {
+    public Button1 getHomeButton() {
         return homeButton;
     }
 
-    public JButton getCollectionButton() {
+    public Button1 getCollectionButton() {
         return collectionButton;
     }
 
-    public JButton getSearchButton() {
+    public Button1 getSearchButton() {
         return searchButton;
     }
 
