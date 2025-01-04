@@ -188,8 +188,7 @@ public class Api {
     
     
     
-    // Recherche des 10 derniers comics ajoutés dans l'api     
-
+    // Recherche des 10 derniers comics ajoutés dans l'api
     public List<Issue> getLatestComics(int resultLimit) throws Exception {
         List<Issue> issues = new ArrayList<>();
       
@@ -247,9 +246,6 @@ public class Api {
         }
     }
     
-    
-    
-    
     public static void main(String[] args) {
         Api api = new Api();
 
@@ -282,7 +278,7 @@ public class Api {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("An error occurred: " + e.getMessage());
         }
     }
 

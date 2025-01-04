@@ -31,6 +31,9 @@ public class LoginView extends JPanel {
     private JPasswordField passwordField;
     private JButton loginButton;
 
+    /**
+     * Constructeur de la vue de connexion
+     */
     public LoginView() {
         setLayout(new BorderLayout());
 
@@ -198,7 +201,7 @@ public class LoginView extends JPanel {
     }
 
     private JPasswordField createPasswordField() {
-        JPasswordField passwordField = new JPasswordField(20);
+        passwordField = new JPasswordField(20);
         passwordField.setForeground(Color.WHITE);
         passwordField.setBackground(new Color(30, 30, 30));
         passwordField.setCaretColor(Color.WHITE);
@@ -224,10 +227,10 @@ public class LoginView extends JPanel {
         return button;
     }
 
-    // Getters (restent identiques)
+    // Getters
     public JTextField getUsernameField() {
         return usernameField;
-    }
+    } 
 
     public JPasswordField getPasswordField() {
         return passwordField;

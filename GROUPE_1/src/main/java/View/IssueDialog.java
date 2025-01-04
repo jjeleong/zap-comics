@@ -110,7 +110,7 @@ public class IssueDialog {
         } catch (Exception e) {
             imageLabel.setText("Failed to load image");
             imageLabel.setForeground(Color.WHITE);
-            e.printStackTrace();
+            System.err.println("Failed to load image: " + e.getMessage());
         }
         gbc.gridy++;
         mainPanel.add(imageLabel, gbc);
@@ -170,9 +170,9 @@ public class IssueDialog {
             this.trackColor = Color.DARK_GRAY;
         }
 
-        protected Dimension getThumbSize() {
-            return new Dimension(8, 30);
-        }
+        // protected Dimension getThumbSize() {
+        //     return new Dimension(8, 30);
+        // }
 
         @Override
         protected JButton createDecreaseButton(int orientation) {

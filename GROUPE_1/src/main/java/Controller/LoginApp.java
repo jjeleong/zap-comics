@@ -1,10 +1,8 @@
 package Controller;
+import javax.swing.JOptionPane;
+
 import View.LoginView;
 import View.MainView;
-
-import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 /**
  * LoginApp class
@@ -23,12 +21,7 @@ public class LoginApp {
         this.mainView = mainView;
 
         // Ajouter un écouteur d'action pour le bouton de connexion
-        this.loginView.getLoginButton().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleLogin();
-            }
-        });
+        this.loginView.getLoginButton().addActionListener(e -> handleLogin());
     }
     private void handleLogin() {
         String username = loginView.getUsernameField().getText();

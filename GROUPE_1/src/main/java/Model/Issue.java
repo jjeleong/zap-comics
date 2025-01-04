@@ -25,7 +25,8 @@ public class Issue {
         this.issueNumber = issueNumber;
         this.deck = deck;
     }
-    // Getters
+    
+    ///--- Getters ---///
     public String getId() {
         return id;
     }
@@ -54,7 +55,7 @@ public class Issue {
         return deck;
     }
 
-    // Setters 
+    ///--- Setters ---///
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
