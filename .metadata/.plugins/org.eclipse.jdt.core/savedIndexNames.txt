@@ -1,6 +1,0 @@
-INDEX VERSION 1.134+C:\Users\Jean Jedidia\Documents\2ème_année_ingénieur\Semestre7\info1\.metadata\.plugins\org.eclipse.jdt.core
-1964083679.index
-3687995435.index
-975269004.index
-3709903224.index
-1865797976.index
