@@ -181,6 +181,48 @@ public class Api {
 
         return issue;
     }
+    
+    
+    
+    // Recherche des 10 derniers comics ajoutés dans l'api     
+
+    public List<Issue> getLatestComics(int resultLimit) throws Exception {
+        List<Issue> issues = new ArrayList<>();
+      
+        String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
+                     "&format=json" +
+                     "&limit=" + resultLimit +
+                     "&sort=date_added:desc";  
+
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                                         .uri(new URI(url))
+                                         .GET()
+                                         .build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 200) {
+            JSONObject jsonResponse = new JSONObject(response.body());
+            JSONArray results = jsonResponse.getJSONArray("results");
+
+            for (int i = 0; i < results.length(); i++) {
+                JSONObject issueJson = results.getJSONObject(i);
+                String issueId = issueJson.optString("id", "Unknown ID");
+                String issueTitle = issueJson.optString("name", "Unknown Comic");
+                String issueDeck = issueJson.optString("deck", "No summary available");
+
+                int issueNumber = issueJson.optInt("issue_number", 0);
+                LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
+
+                issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
+            }
+        } else {
+            throw new ApiException("HTTP Error: " + response.statusCode());
+        }
+
+        return issues;
+    }
+
 
     private LocalDate parseDate(String dateString) {
         if (dateString == null || dateString.isEmpty()) {
@@ -200,6 +242,9 @@ public class Api {
             super(message);
         }
     }
+    
+    
+    
     
     public static void main(String[] args) {
         Api api = new Api();
@@ -225,8 +270,17 @@ public class Api {
             Issue detailedIssue = api.searchIssueById(issueId);
             System.out.println(detailedIssue);
 
+            // Test getLatestComics
+            System.out.println("\nTesting getLatestComics...");
+            List<Issue> latestComics = api.getLatestComics(10);  
+            for (Issue issue : latestComics) {
+                System.out.println(issue);
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
+    
 }
