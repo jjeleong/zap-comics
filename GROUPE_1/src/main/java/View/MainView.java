@@ -26,6 +26,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 
 import Controller.MainController;
@@ -117,43 +118,7 @@ public final class MainView extends JFrame {
         return Button;
     }
 
-    private JComboBox<String> createComboBox(String[] searchOptions) {
-        searchTypeComboBox = new JComboBox<>(searchOptions);
-
-        // Set basic properties
-        searchTypeComboBox.setBackground(new Color(229, 9, 20));
-        searchTypeComboBox.setForeground(Color.BLACK);
-        searchTypeComboBox.setFont(new Font("Arial", Font.PLAIN, 14));
-        ;
-
-        // Custom renderer for items
-        searchTypeComboBox.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value,
-                    int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-
-                setBackground(isSelected ? new Color(229, 9, 20) : new Color(18, 18, 18));
-                setForeground(Color.WHITE);
-                setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-
-                return this;
-            }
-        });
-
-        // Remove default button border
-        searchTypeComboBox.setUI(new BasicComboBoxUI() {
-            @Override
-            protected JButton createArrowButton() {
-                JButton button = new JButton();
-                button.setBackground(new Color(18, 18, 18));
-                button.setBorder(BorderFactory.createEmptyBorder());
-                return button;
-            }
-        });
-
-        return searchTypeComboBox;
-    }
+ 
 
     /////----- Configuration de l'en-tête (Header) -----/////
     private void setupHeader() {
@@ -195,8 +160,20 @@ public final class MainView extends JFrame {
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18)); // Noir profond
         String[] searchOptions = { "Character", "Title" };
-        searchTypeComboBox = createComboBox(searchOptions);
+        ComboBoxPerso customComboBox = new ComboBoxPerso();
+        searchTypeComboBox = customComboBox.createComboBox(searchOptions); 
+
+   
         searchField = new JTextField(20);
+        searchField.setBackground(new Color(50, 50, 50)); 
+        searchField.setForeground(Color.WHITE);
+        searchField.setCaretColor(Color.WHITE);
+        searchField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10)); 
+        searchField.setFont(new Font("Arial", Font.PLAIN, 14));       
+        searchField.setPreferredSize(new Dimension(searchField.getPreferredSize().width, 25));
+ 
+
+        
         searchButton = new Button1("Search");
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
@@ -210,21 +187,17 @@ public final class MainView extends JFrame {
     /////----- Configuration des pages -----///// 
     private void setupPages() {
         ///--- Page d'accueil (HomePage) ---///
-        JPanel homePage = new JPanel();
+        JPanel homePage = new JPanel();        
         homePage.setLayout(new BoxLayout(homePage, BoxLayout.Y_AXIS));
         homePage.setBackground(new Color(18, 18, 18));
 
         // Création des sections
-        JPanel marvelBanner = createMarvelBannerSection();
-        JPanel collectionSection = createCollectionSection();
-        JPanel recommendedSection = createRecommendedSection();
+        JPanel marvelBanner = createMarvelBannerSection();      
 
         // Ajout des sections avec espacement
         homePage.add(marvelBanner);
-        homePage.add(Box.createVerticalStrut(40));
-        homePage.add(collectionSection);
-        homePage.add(Box.createVerticalStrut(40));
-        homePage.add(recommendedSection);
+        homePage.add(Box.createVerticalStrut(40));       
+  
 
         ///--- Page de collection ---///
         collectionPage = new JPanel();
@@ -304,36 +277,7 @@ public final class MainView extends JFrame {
 
         return bannerSection;
     }
-
-    private JPanel createCollectionSection() {
-        JPanel section = new JPanel();
-        section.setBackground(new Color(18, 18, 18));
-        section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
-        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
-        section.setMaximumSize(new Dimension(1200, 400));
-
-        // Titre de la section
-        JLabel titleLabel = new JLabel("My collection");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setForeground(Color.WHITE);
-        section.add(titleLabel);
-        section.add(Box.createVerticalStrut(20));
-
-        // Grid pour les couvertures de comics
-        JPanel grid = new JPanel(new GridLayout(1, 6, 10, 0));
-        grid.setBackground(new Color(18, 18, 18));
-
-        // Ajout des couvertures de comics
-        String[] covers = { "ben-reilly.jpg", "ewoks.jpg", "conquest.jpg", "deadpool.jpg", "wolverine.jpg",
-                "spider-man.jpg" };
-        for (String cover : covers) {
-            JPanel coverPanel = createCoverPanel("src/resources/" + cover);
-            grid.add(coverPanel);
-        }
-
-        section.add(grid);
-        return section;
-    }
+  
 
     private JPanel createCoverPanel(String imagePath) {
         JPanel panel = new JPanel();
@@ -347,21 +291,7 @@ public final class MainView extends JFrame {
         return panel;
     }
 
-    private JPanel createRecommendedSection() {
-        JPanel section = new JPanel();
-        section.setBackground(new Color(18, 18, 18));
-        section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
-        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
 
-        JLabel titleLabel = new JLabel("Recommended for you");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setForeground(Color.WHITE);
-        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        section.add(titleLabel);
-
-        return section;
-    }
 
     /////----- Configuration du pied de page (Footer) -----/////
     private void setupFooter() {
