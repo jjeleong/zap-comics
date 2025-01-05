@@ -1,6 +1,7 @@
 package Controller;
 
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -57,54 +58,39 @@ public class MainBDD {
             */
         //    User user = new User("Jean");
         //    user.addUser();
-            
-
-
-            // Ajouter des genres
+           /* 
+            // Créer deux genres
             Genre action = new Genre("Action");
-            action.addGenre();
-            
+            action.addGenre();  // Ajouter le genre "Action"
+            System.out.println("ID du genre Action : " + action.getId());
+
             Genre aventure = new Genre("Aventure");
-            aventure.addGenre();
+            aventure.addGenre();  // Ajouter le genre "Aventure"
             
-            Genre scienceFiction = new Genre("Science-Fiction");
-            scienceFiction.addGenre();
+            List<Integer> genres = List.of(action.getId(), aventure.getId()); // Associe les genres Action et Aventure
+            System.out.println("ID des genres du film : " + genres);
+            Comic spiderman = new Comic("Spider-Man", "Sam Raimi", Date.valueOf("2002-05-03"), genres);
+            spiderman.addComic(conn); // Connexion existante passée en paramètre
+*/
+ 
 
-            // Ajouter des films Spider-Man avec plusieurs genres
-            List<Integer> spiderman1Genres = Arrays.asList(action.getId(), aventure.getId());
-            Comic spiderman1 = new Comic("Spider-Man 1", "Sam Raimi", Date.valueOf("2002-05-03"), spiderman1Genres);
-            spiderman1.addComic(conn);
-
-            List<Integer> spiderman2Genres = Arrays.asList(action.getId(), aventure.getId());
-            Comic spiderman2 = new Comic("Spider-Man 2", "Sam Raimi", Date.valueOf("2004-06-30"), spiderman2Genres);
-            spiderman2.addComic(conn);
-
-            List<Integer> spiderman3Genres = Arrays.asList(action.getId(), aventure.getId());
-            Comic spiderman3 = new Comic("Spider-Man 3", "Sam Raimi", Date.valueOf("2007-05-04"), spiderman3Genres);
-            spiderman3.addComic(conn);
-
-            List<Integer> spiderman4Genres = Arrays.asList(action.getId(), scienceFiction.getId());
-            Comic spiderman4 = new Comic("The Amazing Spider-Man 4", "Marc Webb", Date.valueOf("2012-07-03"), spiderman4Genres);
-            spiderman4.addComic(conn);
-
-            List<Integer> spiderman5Genres = Arrays.asList(action.getId(), scienceFiction.getId());
-            Comic spiderman5 = new Comic("The Amazing Spider-Man 5", "Marc Webb", Date.valueOf("2014-05-02"), spiderman5Genres);
-            spiderman5.addComic(conn);
-
-            // Créer les utilisateurs
+            // 1. Créer un utilisateur
             User jean = new User("Jean");
-            jean.addUser();
-            User matheo = new User("Mathéo");
-            matheo.addUser();
+            jean.addUser();  // Ajouter l'utilisateur
+            int jeanId = jean.getId();  // Récupérer l'ID de l'utilisateur
 
-            // Créer les collections
-            Collection jeanCollection = new Collection("Spider-Man Collection 1-3", jean.getId(), (List<Integer>) conn);
-            jeanCollection.addCollection();
-            jeanCollection.addComicsToCollection(conn);
+            // 2. Créer un genre
+            Genre action = new Genre("Action");
+            action.addGenre();  // Ajouter le genre
 
-            Collection matheoCollection = new Collection("Spider-Man Collection 4-5", matheo.getId(), (List<Integer>) conn);
-            matheoCollection.addCollection();
-            matheoCollection.addComicsToCollection(conn);
+            // 3. Créer un film (comic)
+            Comic spiderman1 = new Comic("Spider-Man 1", "Sam Raimi", Date.valueOf("2002-05-03"), List.of(action.getId()));
+            spiderman1.addComic(conn);  // Ajouter le film
+
+            // 4. Créer une collection pour l'utilisateur
+            // Mettre le film (Spider-Man 1) dans la collection
+            Collection jeanCollection = new Collection("Jean's Collection of Action Comics", jeanId, List.of(spiderman1.getId()));
+            jeanCollection.addCollection();  // Ajouter la collection
 
             
 
@@ -161,8 +147,8 @@ public class MainBDD {
             stmt.executeUpdate(createGenreTable);
             stmt.executeUpdate(createComicsTable);
             stmt.executeUpdate(createUsersTable);
-            stmt.executeUpdate(createUserComicsTable);
             stmt.executeUpdate(createComicsGenresTable);
+            stmt.executeUpdate(createUserComicsTable);
             stmt.executeUpdate(createCollectionTable);  // Création de la table collection
             stmt.executeUpdate(createCollectionComicsTable);  // Création de la table collection_comics
 

@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class Genre {
     private int id;
@@ -41,31 +42,37 @@ public class Genre {
 
     // Méthode pour ajouter un genre dans la base de données
     public void addGenre() {
-        // Vérification si le genre existe déjà
-        String checkQuery = "SELECT COUNT(*) FROM genre WHERE name = ?";
-        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
-             PreparedStatement checkStmt = conn.prepareStatement(checkQuery)) {
-            checkStmt.setString(1, this.name);
-            ResultSet rs = checkStmt.executeQuery();
-            if (rs.next() && rs.getInt(1) > 0) {
-                System.out.println("Le genre '" + this.name + "' existe déjà.");
-                return;  // Si le genre existe déjà, ne pas insérer
+        String checkQuery = "SELECT id FROM genre WHERE name = ?";
+        String insertQuery = "INSERT INTO genre (name) VALUES (?)";
+
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            // Vérification si le genre existe déjà
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkQuery)) {
+                checkStmt.setString(1, this.name);
+                ResultSet rs = checkStmt.executeQuery();
+                if (rs.next()) {
+                    this.id = rs.getInt("id"); // Récupérer l'ID du genre existant
+                    System.out.println("Le genre '" + this.name + "' existe déjà avec ID : " + this.id);
+                    return; // Ne pas insérer si le genre existe déjà
+                }
+            }
+
+            // Si le genre n'existe pas, on peut l'ajouter
+            try (PreparedStatement stmt = conn.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS)) {
+                stmt.setString(1, this.name);
+                stmt.executeUpdate();
+                ResultSet rs = stmt.getGeneratedKeys();
+                if (rs.next()) {
+                    this.id = rs.getInt(1); // Récupérer l'ID généré
+                    System.out.println("Genre '" + this.name + "' ajouté avec succès avec ID : " + this.id);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        // Si le genre n'existe pas, on peut l'ajouter
-        String query = "INSERT INTO genre (name) VALUES (?)";
-        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, this.name);
-            stmt.executeUpdate();
-            System.out.println("Genre '" + this.name + "' ajouté avec succès.");
-        } catch (SQLException e) {
+            System.err.println("Erreur lors de l'ajout ou de la vérification du genre : " + this.name);
             e.printStackTrace();
         }
     }
+
 
 
     @Override

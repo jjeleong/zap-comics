@@ -30,7 +30,7 @@ public class Collection {
             }
 
             // Ajouter les comics associés à cette collection dans la table de jointure
-            addComicsToCollection(conn);
+            addComicsToCollection(conn, comicIds);
 
             System.out.println("Collection ajoutée avec succès.");
         } catch (SQLException e) {
@@ -38,19 +38,21 @@ public class Collection {
         }
     }
 
-     // Méthode pour ajouter les comics associés à la collection dans la table de jointure
-    public void addComicsToCollection(Connection conn) {
-        String query = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(query)) {
-            for (int comicId : comicIds) {
-                stmt.setInt(1, this.id);  // ID de la collection
-                stmt.setInt(2, comicId);  // ID du comic
-                stmt.addBatch();  // Ajouter à un batch pour l'exécution en masse
+    // Méthode pour ajouter les comics associés à la collection dans la table de jointure
+    public void addComicsToCollection(Connection conn, List<Integer> comicIds) {
+        if (comicIds != null && !comicIds.isEmpty()) {
+            String query = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(query)) {
+                for (int comicId : comicIds) {
+                    stmt.setInt(1, this.id);  // ID de la collection
+                    stmt.setInt(2, comicId);  // ID du comic
+                    stmt.addBatch();  // Ajouter à un batch
+                }
+                stmt.executeBatch();  // Exécuter le batch
+                System.out.println("Comics ajoutés à la collection.");
+            } catch (SQLException e) {
+                e.printStackTrace();
             }
-            stmt.executeBatch();  // Exécution de toutes les insertions
-            System.out.println("Comics ajoutés à la collection avec succès.");
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
     }
 
