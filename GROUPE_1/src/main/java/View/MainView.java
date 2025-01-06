@@ -7,6 +7,9 @@ import javax.swing.border.AbstractBorder;
 
 import Controller.MainController;
 import Model.Issue;
+import View.Buttons.Button1;
+import View.Sections.*;
+import View.Utilities.*;
 
 public final class MainView extends JFrame {
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;

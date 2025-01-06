@@ -27,6 +27,10 @@ public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "1a582c946b0b328eea2d5389e530355572e95a27";
 
+    private static final HttpClient client = HttpClient.newBuilder()
+        .executor(java.util.concurrent.Executors.newFixedThreadPool(10))
+        .build();
+
     // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
     public List<Issue> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
         List<Issue> issues = new ArrayList<>();
@@ -38,7 +42,6 @@ public class Api {
                                     "&resources=character" +
                                     "&limit=1";
 
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest requestCharacter = HttpRequest.newBuilder()
                                                   .uri(new URI(urlCharacterSearch))
                                                   .GET()
@@ -110,7 +113,6 @@ public class Api {
                      "&filter=name:" + encodedTitle + 
                      "&limit=" + resultLimit;
 
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
                                          .GET()
@@ -145,7 +147,6 @@ public class Api {
 
         String url = API_BASE_URL + "/issue/4000-" + issueId + "/?api_key=" + API_KEY + "&format=json";
 
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
                                          .GET()
@@ -200,8 +201,6 @@ public class Api {
                      "&format=json" +
                      "&limit=" + resultLimit +
                      "&sort=date_added:desc";  
-
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
                                          .GET()

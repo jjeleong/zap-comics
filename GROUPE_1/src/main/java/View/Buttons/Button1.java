@@ -1,4 +1,4 @@
-package View;
+package View.Buttons;
 
 import javax.swing.*;
 import java.awt.*;
