@@ -162,7 +162,7 @@ public class MainController {
      */
     private void updateLastComicsSection(List<Issue> latestComics) {
         // Find the LastComicsSection in the view and update it with the new comics
-        LastComicsSection lastComicsSection = view.getLastComicsSection();
+        View.LastComicsSection lastComicsSection = view.getLastComicsSection();
         if (lastComicsSection != null) {
         	lastComicsSection.update(latestComics, view.getMainPanel());
 
