@@ -26,7 +26,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 
 import Controller.MainController;
@@ -118,7 +117,43 @@ public final class MainView extends JFrame {
         return Button;
     }
 
- 
+    private JComboBox<String> createComboBox(String[] searchOptions) {
+        searchTypeComboBox = new JComboBox<>(searchOptions);
+
+        // Set basic properties
+        searchTypeComboBox.setBackground(new Color(229, 9, 20));
+        searchTypeComboBox.setForeground(Color.BLACK);
+        searchTypeComboBox.setFont(new Font("Arial", Font.PLAIN, 14));
+        ;
+
+        // Custom renderer for items
+        searchTypeComboBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+
+                setBackground(isSelected ? new Color(229, 9, 20) : new Color(18, 18, 18));
+                setForeground(Color.WHITE);
+                setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+                return this;
+            }
+        });
+
+        // Remove default button border
+        searchTypeComboBox.setUI(new BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                JButton button = new JButton();
+                button.setBackground(new Color(18, 18, 18));
+                button.setBorder(BorderFactory.createEmptyBorder());
+                return button;
+            }
+        });
+
+        return searchTypeComboBox;
+    }
 
     /////----- Configuration de l'en-tête (Header) -----/////
     private void setupHeader() {
@@ -160,20 +195,8 @@ public final class MainView extends JFrame {
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18)); // Noir profond
         String[] searchOptions = { "Character", "Title" };
-        ComboBoxPerso customComboBox = new ComboBoxPerso();
-        searchTypeComboBox = customComboBox.createComboBox(searchOptions); 
-
-   
+        searchTypeComboBox = createComboBox(searchOptions);
         searchField = new JTextField(20);
-        searchField.setBackground(new Color(50, 50, 50)); 
-        searchField.setForeground(Color.WHITE);
-        searchField.setCaretColor(Color.WHITE);
-        searchField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10)); 
-        searchField.setFont(new Font("Arial", Font.PLAIN, 14));       
-        searchField.setPreferredSize(new Dimension(searchField.getPreferredSize().width, 25));
- 
-
-        
         searchButton = new Button1("Search");
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
@@ -187,17 +210,36 @@ public final class MainView extends JFrame {
     /////----- Configuration des pages -----///// 
     private void setupPages() {
         ///--- Page d'accueil (HomePage) ---///
-        JPanel homePage = new JPanel();        
-        homePage.setLayout(new BoxLayout(homePage, BoxLayout.Y_AXIS));
-        homePage.setBackground(new Color(18, 18, 18));
+        JPanel homePageContent = new JPanel();
+        homePageContent.setLayout(new BoxLayout(homePageContent, BoxLayout.Y_AXIS));
+        homePageContent.setBackground(new Color(18, 18, 18));
 
         // Création des sections
-        JPanel marvelBanner = createMarvelBannerSection();      
+        JPanel marvelBanner = createMarvelBannerSection();
+        JPanel collectionSection = createCollectionSection();
+        JPanel recommendedSection = createRecommendedSection();
+        JPanel lastComicsSection = createLastComicsSection();
 
         // Ajout des sections avec espacement
-        homePage.add(marvelBanner);
-        homePage.add(Box.createVerticalStrut(40));       
-  
+        homePageContent.add(marvelBanner);
+        homePageContent.add(Box.createVerticalStrut(40));
+        homePageContent.add(collectionSection);
+        homePageContent.add(Box.createVerticalStrut(40));
+        homePageContent.add(recommendedSection);
+        homePageContent.add(Box.createVerticalStrut(40));
+        homePageContent.add(lastComicsSection);
+
+        // Encapsulation dans un JScrollPane
+        JScrollPane homePageScrollPane = new JScrollPane(homePageContent);
+        homePageScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        homePageScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        homePageScrollPane.getVerticalScrollBar().setUnitIncrement(16); 
+        homePageScrollPane.setBorder(BorderFactory.createEmptyBorder());
+        homePageScrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());
+        homePageScrollPane.getHorizontalScrollBar().setUI(new CustomScrollBar());
+
+        // Ajout de la page d'accueil avec le JScrollPane
+        cardPanel.add(homePageScrollPane, "HomePage");
 
         ///--- Page de collection ---///
         collectionPage = new JPanel();
@@ -208,12 +250,12 @@ public final class MainView extends JFrame {
         searchResultsPage = new JPanel(new BorderLayout());
         searchResultsPage.add(new JLabel("Search Results"), BorderLayout.NORTH);
 
-        // Ajouter les pages au panel avec CardLayout
-        cardPanel.add(homePage, "HomePage");
+        // Ajouter les autres pages au panel avec CardLayout
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(loginPage, "LoginPage");
     }
+
 
     ///--- Configuration des sections de la page d'accueil ---///
     private JPanel createMarvelBannerSection() {
@@ -277,7 +319,36 @@ public final class MainView extends JFrame {
 
         return bannerSection;
     }
-  
+
+    private JPanel createCollectionSection() {
+        JPanel section = new JPanel();
+        section.setBackground(new Color(18, 18, 18));
+        section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
+        section.setMaximumSize(new Dimension(1200, 400));
+
+        // Titre de la section
+        JLabel titleLabel = new JLabel("My collection");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(Color.WHITE);
+        section.add(titleLabel);
+        section.add(Box.createVerticalStrut(20));
+
+        // Grid pour les couvertures de comics
+        JPanel grid = new JPanel(new GridLayout(1, 6, 10, 0));
+        grid.setBackground(new Color(18, 18, 18));
+
+        // Ajout des couvertures de comics
+        String[] covers = { "ben-reilly.jpg", "ewoks.jpg", "conquest.jpg", "deadpool.jpg", "wolverine.jpg",
+                "spider-man.jpg" };
+        for (String cover : covers) {
+            JPanel coverPanel = createCoverPanel("src/resources/" + cover);
+            grid.add(coverPanel);
+        }
+
+        section.add(grid);
+        return section;
+    }
 
     private JPanel createCoverPanel(String imagePath) {
         JPanel panel = new JPanel();
@@ -289,6 +360,90 @@ public final class MainView extends JFrame {
 
         panel.add(coverLabel);
         return panel;
+    }
+
+    private JPanel createRecommendedSection() {
+        JPanel section = new JPanel();
+        section.setBackground(new Color(18, 18, 18));
+        section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
+
+        JLabel titleLabel = new JLabel("Recommended for you");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        section.add(titleLabel);
+
+        return section;
+    }
+  ///--- Création de la section des derniers comics ---///
+    private JPanel createLastComicsSection() {
+        JPanel section = new JPanel();
+        section.setBackground(new Color(18, 18, 18));
+        section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
+        section.setName("LastComicsSection"); 
+
+        JLabel titleLabel = new JLabel("Last 10 Comics");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        section.add(titleLabel);
+        section.add(Box.createVerticalStrut(20));
+
+        JPanel grid = new JPanel(new GridLayout(1, 10, 10, 0));
+        grid.setBackground(new Color(18, 18, 18));
+        grid.setName("LastComicsGrid"); 
+
+        section.add(grid);
+        return section;
+    }
+
+    public void updateLastComicsSection(List<Issue> lastComics) {       
+        Component component = cardPanel.getComponent(0);
+
+        JPanel homePage;
+        if (component instanceof JScrollPane) {            
+            JScrollPane scrollPane = (JScrollPane) component;
+            Component view = scrollPane.getViewport().getView();
+            if (view instanceof JPanel) {
+                homePage = (JPanel) view;
+            } else {
+                throw new IllegalStateException("Le contenu du JScrollPane n'est pas un JPanel.");
+            }
+        } else {
+            throw new IllegalStateException("Le premier composant de cardPanel n'est pas un JScrollPane.");
+        }
+       
+        JPanel lastComicsSection = null;
+        for (Component comp : homePage.getComponents()) {
+            if (comp instanceof JPanel && "LastComicsSection".equals(((JPanel) comp).getName())) {
+                lastComicsSection = (JPanel) comp;
+                break;
+            }
+        }
+
+        if (lastComicsSection != null) {        
+            JPanel grid = null;
+            for (Component comp : lastComicsSection.getComponents()) {
+                if (comp instanceof JPanel && "LastComicsGrid".equals(((JPanel) comp).getName())) {
+                    grid = (JPanel) comp;
+                    break;
+                }
+            }
+
+            if (grid != null) {                
+                grid.removeAll();
+                for (Issue comic : lastComics) {
+                    JPanel coverPanel = createCoverPanel(comic.getImageUrl());
+                    grid.add(coverPanel);
+                }              
+                grid.revalidate();
+                grid.repaint();
+            }
+        }
     }
 
 

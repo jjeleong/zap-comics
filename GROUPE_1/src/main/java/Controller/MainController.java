@@ -2,6 +2,7 @@ package Controller;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -59,6 +60,8 @@ public class MainController {
                 handleReadNow("162967");
             }
         });
+        
+        loadLatestComics();
     }
 
     private void handleSearch() {
@@ -131,4 +134,15 @@ public class MainController {
             }
         });
     }
+    
+    public void loadLatestComics() {
+        List<Issue> latestComics = new ArrayList<>(); 
+        try {
+            latestComics = api.getLatestComics(10); 
+        } catch (Exception e) {
+            e.printStackTrace(); 
+        }
+        view.updateLastComicsSection(latestComics); 
+    }
+
 }
