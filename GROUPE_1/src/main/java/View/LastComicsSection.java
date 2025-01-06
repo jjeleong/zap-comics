@@ -14,7 +14,7 @@ public class LastComicsSection {
         JPanel section = new JPanel();
         section.setBackground(new Color(18, 18, 18));       
         section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
-        section.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
+        section.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
         section.setName("LastComicsSection"); 
 
@@ -36,7 +36,7 @@ public class LastComicsSection {
         return section;
     }
 
-    // Updates the Last Comics Section with the given list of comics
+    // Updates the Last Comics Section 
     public void update(List<Issue> lastComics, JPanel homePage) {
         JPanel lastComicsSection = null;
         // Iterate through the homePage components to find the Last Comics section

@@ -13,10 +13,10 @@ public class CollectionSection {
     public JPanel createCollectionSection() {
         JPanel section = new JPanel();
         section.setBackground(new Color(18, 18, 18));       
-        section.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));  // Add white border
+        section.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));  
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
-        section.setPreferredSize(new Dimension(1200, 400)); // Fixed size for each section
-        section.setName("CollectionSection");  // Set the section name
+        section.setPreferredSize(new Dimension(1200, 400)); 
+        section.setName("CollectionSection");  
 
         // Title label
         JLabel titleLabel = new JLabel("My Collection");
@@ -27,14 +27,14 @@ public class CollectionSection {
         section.add(Box.createVerticalStrut(20));
 
         // Create the grid for comic covers (with 10 columns)
-        JPanel grid = new JPanel(new GridLayout(1, 10, 10, 0)); // Grid with 10 comics
+        JPanel grid = new JPanel(new GridLayout(1, 10, 10, 0)); 
         grid.setBackground(new Color(18, 18, 18));
-        grid.setName("CollectionGrid"); // Set grid name
+        grid.setName("CollectionGrid"); 
 
-        // Empty list of collection comics (no comics for now)
+      
         List<Issue> collectionComics = getCollectionComics();
 
-        // Add the comics to the grid (empty for now)
+       
         for (Issue comic : collectionComics) {
             JPanel coverPanel = createCoverPanel(comic.getImageUrl());
             grid.add(coverPanel);
@@ -57,7 +57,7 @@ public class CollectionSection {
         return panel;
     }
 
-    // Simulated method to get an empty list of collection comics (no comics for now)
+   
     private List<Issue> getCollectionComics() {
         // Return an empty list for now
         return Collections.emptyList();
