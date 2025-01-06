@@ -12,8 +12,9 @@ public class LastComicsSection {
     // Creates the Last Comics Section
     public JPanel createLastComicsSection() {
         JPanel section = new JPanel();
-        section.setBackground(new Color(18, 18, 18));
+        section.setBackground(new Color(18, 18, 18));       
         section.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        section.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
         section.setName("LastComicsSection"); 
 
@@ -31,6 +32,7 @@ public class LastComicsSection {
         grid.setName("LastComicsGrid"); 
 
         section.add(grid);
+        section.setPreferredSize(new Dimension(200, 400));
         return section;
     }
 
