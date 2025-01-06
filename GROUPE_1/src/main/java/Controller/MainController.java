@@ -11,8 +11,9 @@ import javax.swing.JOptionPane;
 import Model.Api;
 import Model.Issue;
 import Model.SearchModel;
-import View.IssueDialog;
 import View.MainView;
+import View.Sections.LastComicsSection;
+import View.Utilities.IssueDialog;
 
 /**
  * MainController class

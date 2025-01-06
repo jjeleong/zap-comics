@@ -30,6 +30,9 @@ import javax.swing.plaf.basic.BasicComboBoxUI;
 
 import Controller.MainController;
 import Model.Issue;
+import View.Buttons.Button1;
+import View.Sections.*;
+import View.Utilities.*;
 
 /**
  * MainView class
