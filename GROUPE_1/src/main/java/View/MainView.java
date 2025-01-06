@@ -10,7 +10,7 @@ public final class MainView extends JFrame {
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
     private Button1 homeButton, collectionButton, newButton, searchButton;
     private JTextField searchField;
-    private JComboBox<String> searchTypeComboBox;
+    private JComboBox<String> searchTypeComboBox;     
     private JLabel logoLabel, footerLabel;
     private CardLayout cardLayout;
     private LastComicsSection lastComicsSection;
@@ -68,6 +68,9 @@ public final class MainView extends JFrame {
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
         searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
+        //searchTypeComboBox = new JComboBox<>(new String[] { "Character", "Title" });
+      
+        
         searchField = new JTextField(20);
         searchButton = new Button1("Search");
         searchPanel.add(searchTypeComboBox);

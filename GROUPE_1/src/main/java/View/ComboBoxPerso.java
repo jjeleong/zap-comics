@@ -28,21 +28,31 @@ public class ComboBoxPerso {
         });
 
         searchTypeComboBox.setUI(new BasicComboBoxUI() {
-            @Override
-            protected JButton createArrowButton() {
-                return new JButton() {
-                    @Override
-                    public void paintComponent(Graphics g) {
-                        super.paintComponent(g);
-                        g.setColor(Color.BLACK);
-                        g.fillRect(0, 0, getWidth(), getHeight());
-                        g.setColor(Color.GRAY);
-                        int[] xPoints = {getWidth() / 2 - 5, getWidth() / 2 + 5, getWidth() / 2};
-                        int[] yPoints = {getHeight() / 2 - 3, getHeight() / 2 - 3, getHeight() / 2 + 3};
-                        g.fillPolygon(xPoints, yPoints, 3);
-                    }
-                };
-            }
+        	@Override
+        	protected JButton createArrowButton() {
+        	    return new JButton() {
+        	        @Override
+        	        public void paintComponent(Graphics g) {
+        	            super.paintComponent(g);
+
+        	            // Dessiner l'arrière-plan
+        	            g.setColor(Color.BLACK);
+        	            g.fillRect(0, 0, getWidth(), getHeight());
+
+        	            // Dessiner la flèche
+        	            g.setColor(Color.GRAY);
+        	            int[] xPoints = {getWidth() / 2 - 5, getWidth() / 2 + 5, getWidth() / 2};
+        	            int[] yPoints = {getHeight() / 2 - 3, getHeight() / 2 - 3, getHeight() / 2 + 3};
+        	            g.fillPolygon(xPoints, yPoints, 3);
+        	        }
+
+        	        @Override
+        	        public Dimension getPreferredSize() {
+        	            return new Dimension(20, 20); 
+        	        }
+        	    };
+        	}
+
         });
 
         return searchTypeComboBox;
