@@ -3,6 +3,8 @@ package View;
 import java.awt.*;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.border.AbstractBorder;
+
 import Controller.MainController;
 import Model.Issue;
 
@@ -168,13 +170,11 @@ public final class MainView extends JFrame {
         revalidate();
         repaint();
     }
-
-    // Méthode pour actualiser les résultats de recherche
+// Méthode pour afficher les résultats de recherche 
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
-        // Supprimer les anciens résultats
         searchResultsPage.removeAll();      
         JPanel resultsPanel = new JPanel();
-        resultsPanel.setLayout(new GridLayout(0, 3, 20, 20)); // 3 colonnes 
+        resultsPanel.setLayout(new GridLayout(0, 4, 20, 20)); 
         resultsPanel.setBackground(new Color(18, 18, 18));
         resultsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
 
@@ -182,13 +182,15 @@ public final class MainView extends JFrame {
             JPanel resultPanel = new JPanel();
             resultPanel.setBackground(new Color(45, 45, 45));
             resultPanel.setLayout(new BorderLayout());
-            resultPanel.setPreferredSize(new Dimension(200, 150)); 
-            resultPanel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2)); 
+            resultPanel.setPreferredSize(new Dimension(150, 250)); 
+            resultPanel.setBorder(new RoundedBorder(Color.DARK_GRAY, 20, 2)); 
 
+            // Titre centré en haut
             JLabel titleLabel = new JLabel(issue.getTitle(), SwingConstants.CENTER);
             titleLabel.setForeground(Color.WHITE);
             titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
-            resultPanel.add(titleLabel, BorderLayout.CENTER);
+            titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0)); 
+            resultPanel.add(titleLabel, BorderLayout.NORTH);
 
             resultPanel.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
@@ -224,6 +226,34 @@ public final class MainView extends JFrame {
         
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
+    }
+
+    static class RoundedBorder extends AbstractBorder {
+        private final Color color;
+        private final int radius;
+        private final int thickness;
+
+        public RoundedBorder(Color color, int radius, int thickness) {
+            this.color = color;
+            this.radius = radius;
+            this.thickness = thickness;
+        }
+
+        public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.setStroke(new BasicStroke(thickness));
+            g2.drawRoundRect(x + thickness / 2, y + thickness / 2, width - thickness, height - thickness, radius, radius);
+        }
+
+        public Insets getBorderInsets(Component c) {
+            return new Insets(thickness + radius / 2, thickness + radius / 2, thickness + radius / 2, thickness + radius / 2);
+        }
+
+        public boolean isBorderOpaque() {
+            return false;
+        }
     }
 
     // Getters pour accéder aux composants
