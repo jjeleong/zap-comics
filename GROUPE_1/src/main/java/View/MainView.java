@@ -1,15 +1,45 @@
 package View;
 
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.util.List;
-import javax.swing.*;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.AbstractBorder;
 
 import Controller.MainController;
 import Model.Issue;
 import View.Buttons.Button1;
-import View.Sections.*;
-import View.Utilities.*;
+import View.Sections.CollectionSection;
+import View.Sections.LastComicsSection;
+import View.Sections.MarvelBannerSection;
+import View.Sections.RecommendedSection;
+import View.Utilities.CustomScrollBar;
+import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;

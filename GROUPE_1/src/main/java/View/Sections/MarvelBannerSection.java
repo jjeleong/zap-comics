@@ -1,10 +1,8 @@
 package View.Sections;
 
 import javax.swing.*;
-
-import View.Buttons.CTAButton;
-
 import java.awt.*;
+import View.Buttons.CTAButton;
 
 public class MarvelBannerSection {
 

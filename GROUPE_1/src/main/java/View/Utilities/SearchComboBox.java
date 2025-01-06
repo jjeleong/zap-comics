@@ -1,8 +1,18 @@
 package View.Utilities;
 
-import javax.swing.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JList;
 import javax.swing.plaf.basic.BasicComboBoxUI;
-import java.awt.*;
 
 public class SearchComboBox extends JComboBox<String> {
 
