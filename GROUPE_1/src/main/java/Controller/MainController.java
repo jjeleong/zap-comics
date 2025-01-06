@@ -2,6 +2,7 @@ package Controller;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,12 +55,15 @@ public class MainController {
         });
 
         // Ajouter un ActionListener au bouton "READ NOW"
-        this.view.getReadNowButton().addActionListener(new ActionListener() {
+        this.view.getMarvelBannerSection().getReadNowButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 handleReadNow("162967");
             }
         });
+        
+        // Load the latest comics when the controller is initialized
+        loadLatestComics();
     }
 
     private void handleSearch() {
@@ -131,5 +135,39 @@ public class MainController {
                         JOptionPane.ERROR_MESSAGE);
             }
         });
+    }
+
+    /**
+     * Loads the latest comics and updates the LastComicsSection in the view.
+     */
+    public void loadLatestComics() {
+        List<Issue> latestComics = new ArrayList<>();
+        
+        // Fetch the latest comics using the API
+        try {
+            latestComics = api.getLatestComics(10); // Get the latest 10 comics
+        } catch (Exception e) {
+            e.printStackTrace(); 
+            JOptionPane.showMessageDialog(view, "Failed to load the latest comics.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+
+        // Update the view (LastComicsSection) with the fetched comics
+        updateLastComicsSection(latestComics);
+    }
+
+    /**
+     * Updates the LastComicsSection with the fetched comics.
+     * 
+     * @param latestComics the list of latest comics to be displayed.
+     */
+    private void updateLastComicsSection(List<Issue> latestComics) {
+        // Find the LastComicsSection in the view and update it with the new comics
+        LastComicsSection lastComicsSection = view.getLastComicsSection();
+        if (lastComicsSection != null) {
+        	lastComicsSection.update(latestComics, view.getMainPanel());
+
+        } else {
+            JOptionPane.showMessageDialog(view, "Last Comics section not found.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }
