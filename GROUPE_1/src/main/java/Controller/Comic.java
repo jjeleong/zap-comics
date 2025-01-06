@@ -20,6 +20,10 @@ public class Comic {
             System.out.println("Les informations du comic sont incomplètes.");
             return;
         }
+        if (isComicExists(conn)) {
+            System.out.println("Le comic existe déjà dans la base de données.");
+            return;
+        }
 
         String query = "INSERT INTO comics (title, date_of_release) VALUES (?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
@@ -42,4 +46,21 @@ public class Comic {
     public int getId() {
         return id;
     }
+    
+    public boolean isComicExists(Connection conn) {
+        String query = "SELECT COUNT(*) FROM comics WHERE title = ? AND date_of_release = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, this.title);
+            stmt.setDate(2, this.dateOfRelease);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0; // Retourne true si un doublon existe
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    
 }
