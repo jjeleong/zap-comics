@@ -19,7 +19,7 @@ public class Collection {
     // Méthode pour ajouter une collection à la base de données
     public void addCollection() {
         String query = "INSERT INTO collection (name, user_id) VALUES (?, ?)";
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:C:/Users/hunt3/OneDrive/Bureau/s7/bdd_projet", "sa", "");
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
              PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, name);
             stmt.setInt(2, userId);

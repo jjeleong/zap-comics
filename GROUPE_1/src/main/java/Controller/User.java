@@ -7,7 +7,7 @@ public class User {
     private String username;
 
     // Informations de connexion pour H2
-    private static final String URL = "jdbc:h2:C:/Users/hunt3/OneDrive/Bureau/s7/bdd_projet";  // URL H2 (mode fichier)
+    private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;";  // URL H2 (mode fichier)
     private static final String USER = "sa";  // Utilisateur par défaut pour H2
     private static final String PASSWORD = "";  // Mot de passe vide pour H2
 

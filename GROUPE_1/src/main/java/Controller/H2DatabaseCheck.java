@@ -5,7 +5,7 @@ import java.sql.*;
 public class H2DatabaseCheck {
     public static void main(String[] args) {
         // Informations de connexion
-        String url = "jdbc:h2:C:/Users/hunt3/OneDrive/Bureau/s7/bdd_projet";  // H2 en mode fichier
+        String url = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;";
         String user = "sa";             // Utilisateur par défaut pour H2
         String password = "";           // Mot de passe vide par défaut pour H2
 

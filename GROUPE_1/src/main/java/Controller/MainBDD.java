@@ -7,21 +7,24 @@ import org.h2.tools.Server;
 
 public class MainBDD {
     // Informations de connexion pour H2
-    private static final String URL = "jdbc:h2:C:/Users/hunt3/OneDrive/Bureau/s7/bdd_projet";  // URL H2 (mode fichier)
+    private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;";  // URL H2 (mode fichier)
     private static final String USER = "sa";  // Utilisateur par défaut pour H2
     private static final String PASSWORD = "";  // Mot de passe vide pour H2
 
     // Méthode principale
     public static void main(String[] args) {
         try {
-            // Démarrer le serveur H2
-            Server h2Server = Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082");
-            h2Server.start();
-            System.out.println("H2 Web Console démarrée à l'adresse http://localhost:8082");
-        } catch (Exception e) {
+            // Démarrer le serveur H2 en mode TCP
+        	Server h2ServerTcp = Server.createTcpServer("-tcp", "-tcpAllowOthers", "-tcpPort", "9092").start();
+        	Server h2ServerWeb = Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082").start();
+        	System.out.println("Serveur H2 démarré aux adresses suivantes :");
+        	System.out.println("TCP: jdbc:h2:tcp://localhost:9092/~/bdd_projet");
+        	System.out.println("Web: http://localhost:8082");
+
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
-
         // Test de connexion à la base de données H2
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             System.out.println("Connexion à la base de données H2 réussie !");
@@ -50,10 +53,11 @@ public class MainBDD {
 
     // création des tables :
     private static void createTables(Connection conn) {
-        String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "title VARCHAR(255) NOT NULL, "
-                + "date_of_release DATE)";
+    	String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
+    	        + "id INT AUTO_INCREMENT PRIMARY KEY, "
+    	        + "title VARCHAR(255) NOT NULL UNIQUE, "
+    	        + "date_of_release DATE)";
+
 
         String createUsersTable = "CREATE TABLE IF NOT EXISTS users ("
                 + "id INT AUTO_INCREMENT PRIMARY KEY, "
