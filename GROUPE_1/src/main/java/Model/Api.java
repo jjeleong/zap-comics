@@ -79,6 +79,10 @@ public class Api {
                                     int issueNumber = issueJson.optInt("issue_number", 0);
                                     LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
                                     String issueDeck = issueJson.optString("deck", "No summary available");
+                                    
+                                    JSONObject imageObject = issueJson.optJSONObject("image");
+                                    String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
+
 
                                     issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
                                 }
