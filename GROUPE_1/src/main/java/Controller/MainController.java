@@ -8,6 +8,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 import Model.Api;
 import Model.Issue;
@@ -81,15 +82,30 @@ public class MainController {
                         ? api.searchIssuesWithCharacterAppearance(searchText, 20)
                         : api.searchByTitle(searchText, 20).get();
 
-                // Mise à jour de la vue avec les résultats
-                view.updateSearchResults("", issues, this);
-                view.showPage("SearchResultsPage");
+                //  Afficher les résultats sans images
+                SwingUtilities.invokeLater(() -> {
+                    view.updateSearchResults("", issues, this);
+                    view.showPage("SearchResultsPage");
+                });
+
+                if ("Character".equals(searchType)) {
+                    //  Charger les images en parallèle
+                    api.addImageUrlsToIssues(issues).get();
+                   
+                    SwingUtilities.invokeLater(() -> view.updateSearchResults("", issues, this));
+                }
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(view, "Error during API request: " + e.getMessage(), "Error",
-                        JOptionPane.ERROR_MESSAGE);
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
+                        view,
+                        "Error during API request: " + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                ));
             }
         });
     }
+
+
 
     // Handles the display of the information of one comic in particular
     public void handleIssueDetails(String issueId) {
