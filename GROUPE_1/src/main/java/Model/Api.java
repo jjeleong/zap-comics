@@ -127,7 +127,7 @@ public class Api {
     
     
 
-    /*
+    
     public CompletableFuture<List<Issue>> searchByTitle(String title, int resultLimit) {
         return CompletableFuture.supplyAsync(() -> {
             try {
@@ -168,10 +168,10 @@ public class Api {
             }
         }, executor);
     }
-*/
 
 
-    // Recherche par titre
+
+    /*
        public List<Issue> searchByTitle(String title, int resultLimit) throws Exception {
            List<Issue> issues = new ArrayList<>();
 
@@ -216,6 +216,7 @@ public class Api {
 
            return issues;
        }
+       */
 
     
     
@@ -436,7 +437,7 @@ public class Api {
 
             // Test searchByTitle
             System.out.println("\nTesting searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("Batman", 5);
+            List<Issue> titleIssues = api.searchByTitle("Batman", 5).get();
             for (Issue issue : titleIssues) {
                 System.out.println(issue);
             }

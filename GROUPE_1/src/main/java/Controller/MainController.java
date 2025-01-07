@@ -80,7 +80,7 @@ public class MainController {
             try {
                 List<Issue> issues = "Character".equals(searchType)
                         ? api.searchIssuesWithCharacterAppearance(searchText, 20)
-                        : api.searchByTitle(searchText, 20);
+                        : api.searchByTitle(searchText, 20).get();
 
                 //  Afficher les résultats sans images
                 SwingUtilities.invokeLater(() -> {
