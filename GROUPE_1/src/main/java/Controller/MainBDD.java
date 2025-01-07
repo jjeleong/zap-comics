@@ -78,6 +78,8 @@ public class MainBDD {
             
             Collection anneCollection2 = new Collection("Anne's Second Collection", anneId, List.of(batmanId, ironmanId));
             anneCollection2.addCollection(); // Ajouter la deuxième collection d'Anne
+
+*			removeComicFromCollection
 */
             User admin = new User("admin", "test");
             admin.addUser(); 
@@ -113,6 +115,9 @@ public class MainBDD {
             // Création des collections pour Jean
             Collection jeanCollection1 = new Collection("Jean's First Collection", jeanId, List.of(spidermanId, batmanId));
             jeanCollection1.addCollection(); // Ajouter la première collection de Jean
+            
+          //  System.out.println("Collection initiale de Jean : " + jeanCollection1.getId());
+          //  jeanCollection1.removeComicFromCollection(spiderman1.getId());
             
             Collection jeanCollection2 = new Collection("Jean's Second Collection", jeanId, List.of(ironmanId, hulkId));
             jeanCollection2.addCollection(); // Ajouter la deuxième collection de Jean
