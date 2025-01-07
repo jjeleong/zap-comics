@@ -29,10 +29,10 @@ public class MainBDD {
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             System.out.println("Connexion à la base de données H2 réussie !");
            // Code de test de la BDD -> création de 2 utilisateurs, 5 comics et 2 collections liées aux users
-            /*
+          
             // Création des tables si elles n'existent pas
             createTables(conn);
-
+            /*
             // Création des utilisateurs
             User jean = new User("Jean");
             jean.addUser(); // Ajouter l'utilisateur Jean
@@ -79,7 +79,11 @@ public class MainBDD {
             Collection anneCollection2 = new Collection("Anne's Second Collection", anneId, List.of(batmanId, ironmanId));
             anneCollection2.addCollection(); // Ajouter la deuxième collection d'Anne
 */
-            
+            User admin = new User("admin", "test");
+            admin.addUser(); 
+
+            User testUser = new User("test", "test");
+            testUser.addUser(); 
 
             
             System.out.println("Données de test générées avec succès !");
@@ -99,7 +103,8 @@ public class MainBDD {
 
         String createUsersTable = "CREATE TABLE IF NOT EXISTS users ("
                 + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "username VARCHAR(255) NOT NULL)";
+                + "username VARCHAR(255) NOT NULL,"
+                + "password VARCHAR(255) NOT NULL)";
 
         // Table collection
         String createCollectionTable = "CREATE TABLE IF NOT EXISTS collection ("

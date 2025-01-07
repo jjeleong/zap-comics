@@ -1,6 +1,6 @@
 package Controller;
-import javax.swing.JOptionPane;
 
+import javax.swing.JOptionPane;
 import View.LoginView;
 import View.MainView;
 
@@ -23,15 +23,17 @@ public class LoginApp {
         // Ajouter un écouteur d'action pour le bouton de connexion
         this.loginView.getLoginButton().addActionListener(e -> handleLogin());
     }
+
     private void handleLogin() {
         String username = loginView.getUsernameField().getText();
         String password = new String(loginView.getPasswordField().getPassword());
 
-        // Vérifiez les informations d'identification
-        if ("admin".equals(username) && "password".equals(password)) {
+        // Utilisation de la méthode authenticateUser pour vérifier les informations dans la BDD
+        if (User.authenticateUser(username, password)) {
             // Naviguer vers la page d'accueil après la connexion réussie
             mainView.showPage("HomePage");
         } else {
+            // Afficher un message d'erreur si les informations sont incorrectes
             JOptionPane.showMessageDialog(loginView, "Identifiant ou mot de passe incorrect.", "Erreur", JOptionPane.ERROR_MESSAGE);
         }
     }
