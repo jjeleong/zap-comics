@@ -79,7 +79,7 @@ public class MainController {
             try {
                 List<Issue> issues = "Character".equals(searchType)
                         ? api.searchIssuesWithCharacterAppearance(searchText, 20)
-                        : api.searchByTitle(searchText, 20);
+                        : api.searchByTitle(searchText, 20).get();
 
                 // Mise à jour de la vue avec les résultats
                 view.updateSearchResults("", issues, this);

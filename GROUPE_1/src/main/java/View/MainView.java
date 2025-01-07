@@ -16,8 +16,10 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.net.URL;
 import java.util.List;
 
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ImageIcon;
@@ -203,7 +205,8 @@ public final class MainView extends JFrame {
         revalidate();
         repaint();
     }
-// Méthode pour afficher les résultats de recherche 
+
+    // Méthode pour afficher les résultats de recherche 
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         searchResultsPage.removeAll();      
         JPanel resultsPanel = new JPanel();
@@ -216,7 +219,36 @@ public final class MainView extends JFrame {
             resultPanel.setBackground(new Color(45, 45, 45));
             resultPanel.setLayout(new BorderLayout());
             resultPanel.setPreferredSize(new Dimension(150, 250)); 
-            resultPanel.setBorder(new RoundedBorder(Color.DARK_GRAY, 20, 2)); 
+            resultPanel.setBorder(new RoundedBorder(Color.DARK_GRAY, 20, 2));
+            
+            // Add image panel
+            JPanel imagePanel = new JPanel();
+            imagePanel.setBackground(new Color(45, 45, 45));
+            imagePanel.setPreferredSize(new Dimension(150, 180));
+        
+            try {
+                String imageUrl = issue.getImageUrl();
+                if (imageUrl != null && !imageUrl.isEmpty()) {
+                    URL url = new URL(imageUrl);
+                    Image image = ImageIO.read(url);
+                    if (image != null) {
+                        Image scaledImage = image.getScaledInstance(140, 170, Image.SCALE_SMOOTH);
+                        JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
+                        imagePanel.add(imageLabel);
+                    }
+                } else {
+                    // Display placeholder
+                    JLabel noImage = new JLabel("Image not available");
+                    noImage.setForeground(Color.WHITE);
+                    imagePanel.add(noImage);
+                }
+            } catch (Exception e) {
+                JLabel errorLabel = new JLabel("Error loading image");
+                errorLabel.setForeground(Color.WHITE);
+                imagePanel.add(errorLabel);
+            }
+
+            resultPanel.add(imagePanel, BorderLayout.CENTER);
 
             // Titre centré en haut
             JLabel titleLabel = new JLabel(issue.getTitle(), SwingConstants.CENTER);
