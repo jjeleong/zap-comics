@@ -25,18 +25,31 @@ public class User {
 
     // Méthode pour ajouter un utilisateur dans la base de données
     public void addUser() {
-        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());  // Hachage du mot de passe
+        // Hachage du mot de passe
+        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+        
+        // Requête d'insertion dans la base de données
         String query = "INSERT INTO users (username, password) VALUES (?, ?)";
+        
         try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, username);
-            stmt.setString(2, hashedPassword);  // Stockage du mot de passe haché
-            stmt.executeUpdate();
-            System.out.println("Utilisateur ajouté avec succès : " + username);
+             PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+            
+            stmt.setString(1, username);  // Set le nom d'utilisateur
+            stmt.setString(2, hashedPassword);  // Set le mot de passe haché
+            
+            stmt.executeUpdate();  // Exécution de la requête
+            
+            // Récupération de l'ID généré automatiquement par la base de données
+            ResultSet rs = stmt.getGeneratedKeys();
+            if (rs.next()) {
+                this.id = rs.getInt(1);  // Assigner l'ID généré à l'objet User
+                System.out.println("Utilisateur ajouté avec succès : " + username + " (ID: " + this.id + ")");
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
+
 
     // Getter pour l'ID de l'utilisateur
     public int getId() {

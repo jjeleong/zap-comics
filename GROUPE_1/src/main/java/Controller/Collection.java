@@ -77,4 +77,28 @@ public class Collection {
     public int getId() {
         return id;
     }
+    
+    public void removeComicFromCollection(int comicId) {
+        String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
+        
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            
+            // Assurez-vous que la collection_id est déjà définie dans la classe
+            stmt.setInt(1, this.id);  // L'ID de la collection
+            stmt.setInt(2, comicId);  // L'ID du comic à supprimer
+            
+            // Exécuter la suppression
+            int rowsAffected = stmt.executeUpdate();
+            
+            if (rowsAffected > 0) {
+                System.out.println("Le comic a été supprimé de la collection.");
+            } else {
+                System.out.println("Aucun comic trouvé avec cet ID dans la collection.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
 }

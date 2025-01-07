@@ -81,10 +81,48 @@ public class MainBDD {
 */
             User admin = new User("admin", "test");
             admin.addUser(); 
+            int jeanId = admin.getId();
 
             User testUser = new User("test", "test");
             testUser.addUser(); 
+            int anneId = testUser.getId();
 
+            // Création des comics
+            Comic spiderman1 = new Comic("Spider-Man 1", Date.valueOf("2002-05-03"));
+            spiderman1.addComic(conn);
+
+            Comic batman1 = new Comic("Batman 1", Date.valueOf("2005-06-15"));
+            batman1.addComic(conn);
+
+            Comic ironman1 = new Comic("Iron-Man 1", Date.valueOf("2008-05-02"));
+            ironman1.addComic(conn);
+
+            Comic hulk1 = new Comic("Hulk 1", Date.valueOf("2003-06-20"));
+            hulk1.addComic(conn);
+
+            Comic thor1 = new Comic("Thor 1", Date.valueOf("2011-05-06"));
+            thor1.addComic(conn);
+
+            // Récupérer les IDs des comics
+            int spidermanId = spiderman1.getId();
+            int batmanId = batman1.getId();
+            int ironmanId = ironman1.getId();
+            int hulkId = hulk1.getId();
+            int thorId = thor1.getId();
+
+            // Création des collections pour Jean
+            Collection jeanCollection1 = new Collection("Jean's First Collection", jeanId, List.of(spidermanId, batmanId));
+            jeanCollection1.addCollection(); // Ajouter la première collection de Jean
+            
+            Collection jeanCollection2 = new Collection("Jean's Second Collection", jeanId, List.of(ironmanId, hulkId));
+            jeanCollection2.addCollection(); // Ajouter la deuxième collection de Jean
+
+            // Création des collections pour Anne
+            Collection anneCollection1 = new Collection("Anne's First Collection", anneId, List.of(thorId, spidermanId));
+            anneCollection1.addCollection(); // Ajouter la première collection d'Anne
+            
+            Collection anneCollection2 = new Collection("Anne's Second Collection", anneId, List.of(batmanId, ironmanId));
+            anneCollection2.addCollection(); // Ajouter la deuxième collection d'Anne
             
             System.out.println("Données de test générées avec succès !");
         } catch (Exception e) {
