@@ -6,10 +6,15 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,9 +32,25 @@ public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "1a582c946b0b328eea2d5389e530355572e95a27";
 
-    private static final HttpClient client = HttpClient.newBuilder()
-        .executor(java.util.concurrent.Executors.newFixedThreadPool(10))
-        .build();
+    private final ExecutorService executor = Executors.newFixedThreadPool(20);
+    private final HttpClient client = HttpClient.newBuilder()
+            .executor(executor)
+            .build();
+
+    private CompletableFuture<HttpResponse<String>> makeAsyncRequest(String url) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(new URI(url))
+                    .timeout(Duration.ofSeconds(10))
+                    .GET()
+                    .build();
+            return client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            CompletableFuture<HttpResponse<String>> future = new CompletableFuture<>();
+            future.completeExceptionally(e);
+            return future;
+        }
+    }
 
     // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
     public List<Issue> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
@@ -104,45 +125,45 @@ public class Api {
     }
 
     // Recherche par titre
-    public List<Issue> searchByTitle(String title, int resultLimit) throws Exception {
-        List<Issue> issues = new ArrayList<>();
+    public CompletableFuture<List<Issue>> searchByTitle(String title, int resultLimit) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                List<Issue> issues = new ArrayList<>();
+                String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
+                String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
+                            "&format=json" +
+                            "&filter=name:" + encodedTitle + 
+                            "&limit=" + resultLimit;
 
-        String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
-        String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
-                     "&format=json" +
-                     "&filter=name:" + encodedTitle + 
-                     "&limit=" + resultLimit;
+                HttpResponse<String> response = makeAsyncRequest(url).join();
 
-        HttpRequest request = HttpRequest.newBuilder()
-                                         .uri(new URI(url))
-                                         .GET()
-                                         .build();
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() == 200) {
+                    JSONObject jsonResponse = new JSONObject(response.body());
+                    JSONArray results = jsonResponse.getJSONArray("results");
 
-        if (response.statusCode() == 200) {
-            JSONObject jsonResponse = new JSONObject(response.body());
-            JSONArray results = jsonResponse.getJSONArray("results");
+                    for (int i = 0; i < results.length(); i++) {
+                        JSONObject issueJson = results.getJSONObject(i);
+                        String issueId = issueJson.optString("id", "Unknown ID");
+                        String issueTitle = issueJson.optString("name", "Unknown Comic");
+                        String issueDeck = issueJson.optString("deck", "No summary available");
+                        String issueImageUrl = issueJson.optJSONObject("image") != null 
+                                ? issueJson.getJSONObject("image").optString("original_url", "No image available")
+                                : "";
 
-            for (int i = 0; i < results.length(); i++) {
-                JSONObject issueJson = results.getJSONObject(i);
-                String issueId = issueJson.optString("id", "Unknown ID");
-                String issueTitle = issueJson.optString("name", "Unknown Comic");
-                String issueDeck = issueJson.optString("deck", "No summary available");
-                String issueImageUrl = issueJson.optJSONObject("image") != null
-                        ? issueJson.getJSONObject("image").optString("original_url", "")
-                        : "";
+                        int issueNumber = issueJson.optInt("issue_number", 0);
+                        LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-
-                int issueNumber = issueJson.optInt("issue_number", 0);
-                LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
-
-                issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueNumber, issueDeck));
+                        issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueNumber, issueDeck));
+                    }
+                    
+                    return issues;
+                } else {
+                    throw new ApiException("HTTP Error: " + response.statusCode());
+                }
+            } catch (Exception e) {
+                throw new CompletionException(e);
             }
-        } else {
-            throw new ApiException("HTTP Error: " + response.statusCode());
-        }
-
-        return issues;
+        }, executor);
     }
 
     // Recherche des informations détaillées d'une issue
@@ -155,6 +176,7 @@ public class Api {
                                          .uri(new URI(url))
                                          .GET()
                                          .build();
+
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
@@ -266,7 +288,7 @@ public class Api {
 
             // Test searchByTitle
             System.out.println("\nTesting searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("Batman", 5);
+            List<Issue> titleIssues = api.searchByTitle("Batman", 5).get();
             for (Issue issue : titleIssues) {
                 System.out.println(issue);
             }
