@@ -41,6 +41,7 @@ import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.CustomScrollBar;
+import View.Utilities.RoundedPanel;
 import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
@@ -206,56 +207,40 @@ public final class MainView extends JFrame {
         repaint();
     }
 
-    // Méthode pour afficher les résultats de recherche 
+ // Méthode pour afficher les résultats de recherche 
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
-        searchResultsPage.removeAll();      
+        searchResultsPage.removeAll();
         JPanel resultsPanel = new JPanel();
         resultsPanel.setLayout(new GridLayout(0, 4, 20, 20)); 
         resultsPanel.setBackground(new Color(18, 18, 18));
         resultsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
 
         for (Issue issue : issueList) {
-            JPanel resultPanel = new JPanel();
-            resultPanel.setBackground(new Color(45, 45, 45));
+            RoundedPanel resultPanel = new RoundedPanel(40, new Color(45, 45, 45));
             resultPanel.setLayout(new BorderLayout());
             resultPanel.setPreferredSize(new Dimension(150, 250)); 
-            resultPanel.setBorder(new RoundedBorder(Color.DARK_GRAY, 20, 2));
-            
-            // Add image panel
-            JPanel imagePanel = new JPanel();
-            imagePanel.setBackground(new Color(45, 45, 45));
-            imagePanel.setPreferredSize(new Dimension(150, 180));
-        
-            try {
-                String imageUrl = issue.getImageUrl();
-                if (imageUrl != null && !imageUrl.isEmpty()) {
-                    URL url = new URL(imageUrl);
-                    Image image = ImageIO.read(url);
-                    if (image != null) {
-                        Image scaledImage = image.getScaledInstance(140, 170, Image.SCALE_SMOOTH);
-                        JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
-                        imagePanel.add(imageLabel);
-                    }
-                } else {
-                    // Display placeholder
-                    JLabel noImage = new JLabel("Image not available");
-                    noImage.setForeground(Color.WHITE);
-                    imagePanel.add(noImage);
-                }
-            } catch (Exception e) {
-                JLabel errorLabel = new JLabel("Error loading image");
-                errorLabel.setForeground(Color.WHITE);
-                imagePanel.add(errorLabel);
-            }
+            resultPanel.setBorder(new RoundedBorder(Color.DARK_GRAY, 40, 2)); 
 
-            resultPanel.add(imagePanel, BorderLayout.CENTER);
-
-            // Titre centré en haut
+            //Titre 
             JLabel titleLabel = new JLabel(issue.getTitle(), SwingConstants.CENTER);
             titleLabel.setForeground(Color.WHITE);
             titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
             titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0)); 
             resultPanel.add(titleLabel, BorderLayout.NORTH);
+
+            // Image
+            try {
+                String imageUrl = issue.getImageUrl();
+                if (imageUrl != null && !imageUrl.isEmpty()) {
+                    ImageIcon imageIcon = new ImageIcon(new java.net.URL(imageUrl));
+                    Image scaledImage = imageIcon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
+                    JLabel imageLabel = new JLabel(new ImageIcon(scaledImage), SwingConstants.CENTER);
+                    imageLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+                    resultPanel.add(imageLabel, BorderLayout.CENTER);
+                }
+            } catch (Exception e) {
+                System.err.println("Error loading image for issue: " + issue.getTitle() + " - " + e.getMessage());
+            }
 
             resultPanel.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
@@ -274,7 +259,7 @@ public final class MainView extends JFrame {
                 }
             });
 
-            resultsPanel.add(resultPanel); 
+            resultsPanel.add(resultPanel);
         }
 
         JScrollPane scrollPane = new JScrollPane(resultsPanel);
@@ -292,6 +277,7 @@ public final class MainView extends JFrame {
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
     }
+
 
     static class RoundedBorder extends AbstractBorder {
         private final Color color;
