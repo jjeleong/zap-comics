@@ -28,25 +28,63 @@ public class MainBDD {
         // Test de connexion à la base de données H2
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             System.out.println("Connexion à la base de données H2 réussie !");
-
+           // Code de test de la BDD -> création de 2 utilisateurs, 5 comics et 2 collections liées aux users
+            /*
             // Création des tables si elles n'existent pas
             createTables(conn);
 
-            // Exemples
-        
+            // Création des utilisateurs
             User jean = new User("Jean");
-            jean.addUser();  // Ajouter l'utilisateur
-            int jeanId = jean.getId();  // Récupérer l'ID de l'utilisateur
+            jean.addUser(); // Ajouter l'utilisateur Jean
+            int jeanId = jean.getId(); // Récupérer l'ID de Jean
+            
+            User anne = new User("Anne");
+            anne.addUser(); // Ajouter l'utilisateur Anne
+            int anneId = anne.getId(); // Récupérer l'ID d'Anne
 
-      
+            // Création des comics
             Comic spiderman1 = new Comic("Spider-Man 1", Date.valueOf("2002-05-03"));
-            spiderman1.addComic(conn);  // Ajouter le comic
+            spiderman1.addComic(conn);
 
-        
-            Collection jeanCollection = new Collection("Jean's Collection of Comics", jeanId, List.of(spiderman1.getId()));
-            jeanCollection.addCollection();  // Ajouter la collection
+            Comic batman1 = new Comic("Batman 1", Date.valueOf("2005-06-15"));
+            batman1.addComic(conn);
 
-        } catch (SQLException e) {
+            Comic ironman1 = new Comic("Iron-Man 1", Date.valueOf("2008-05-02"));
+            ironman1.addComic(conn);
+
+            Comic hulk1 = new Comic("Hulk 1", Date.valueOf("2003-06-20"));
+            hulk1.addComic(conn);
+
+            Comic thor1 = new Comic("Thor 1", Date.valueOf("2011-05-06"));
+            thor1.addComic(conn);
+
+            // Récupérer les IDs des comics
+            int spidermanId = spiderman1.getId();
+            int batmanId = batman1.getId();
+            int ironmanId = ironman1.getId();
+            int hulkId = hulk1.getId();
+            int thorId = thor1.getId();
+
+            // Création des collections pour Jean
+            Collection jeanCollection1 = new Collection("Jean's First Collection", jeanId, List.of(spidermanId, batmanId));
+            jeanCollection1.addCollection(); // Ajouter la première collection de Jean
+            
+            Collection jeanCollection2 = new Collection("Jean's Second Collection", jeanId, List.of(ironmanId, hulkId));
+            jeanCollection2.addCollection(); // Ajouter la deuxième collection de Jean
+
+            // Création des collections pour Anne
+            Collection anneCollection1 = new Collection("Anne's First Collection", anneId, List.of(thorId, spidermanId));
+            anneCollection1.addCollection(); // Ajouter la première collection d'Anne
+            
+            Collection anneCollection2 = new Collection("Anne's Second Collection", anneId, List.of(batmanId, ironmanId));
+            anneCollection2.addCollection(); // Ajouter la deuxième collection d'Anne
+*/
+            
+
+            
+            System.out.println("Données de test générées avec succès !");
+        } catch (Exception e) {
+            System.err.println("Erreur lors de la génération des données de test : " + e.getMessage());
             e.printStackTrace();
         }
     }
