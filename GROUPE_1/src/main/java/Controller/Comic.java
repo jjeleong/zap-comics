@@ -13,6 +13,25 @@ public class Comic {
         this.title = title;
         this.dateOfRelease = dateOfRelease;
     }
+    public double getAverageRating() {
+        String query = "SELECT AVG(rating) AS average_rating FROM ratings WHERE comic_id = ?";
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, this.id);  // ID du comic
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                // Récupérer la moyenne des notes
+                return rs.getDouble("average_rating");
+            } else {
+                return 0.0;  // Aucun rating trouvé, retourner 0
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0.0;
+    }
 
     // Méthode pour ajouter un comic à la base de données
     public void addComic(Connection conn) {

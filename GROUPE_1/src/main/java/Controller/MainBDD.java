@@ -124,6 +124,14 @@ public class MainBDD {
             Collection anneCollection2 = new Collection("Anne's Second Collection", anneId, List.of(batmanId, ironmanId));
             anneCollection2.addCollection(); // Ajouter la deuxième collection d'Anne
             
+            Rating rating = new Rating();
+            rating.addRating(admin.getId(), ironman1.getId(), 4);  // Jean donne une note de 4
+            rating.addRating(testUser.getId(), ironman1.getId(), 2);  // Jean donne une note de 4
+
+            // Afficher la note moyenne du comic
+            double averageRating = ironman1.getAverageRating();
+            System.out.println("La note moyenne de Spider-Man est : " + averageRating);
+            
             System.out.println("Données de test générées avec succès !");
         } catch (Exception e) {
             System.err.println("Erreur lors de la génération des données de test : " + e.getMessage());
@@ -133,6 +141,7 @@ public class MainBDD {
 
     // création des tables :
     private static void createTables(Connection conn) {
+
     	String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
     	        + "id INT AUTO_INCREMENT PRIMARY KEY, "
     	        + "title VARCHAR(255) NOT NULL UNIQUE, "
@@ -158,12 +167,21 @@ public class MainBDD {
                 + "PRIMARY KEY (collection_id, comic_id), "
                 + "FOREIGN KEY (collection_id) REFERENCES collection(id), "
                 + "FOREIGN KEY (comic_id) REFERENCES comics(id))";
+        
+        String createRatingsTable = "CREATE TABLE IF NOT EXISTS ratings (" +
+                "id INT PRIMARY KEY AUTO_INCREMENT, " +
+                "user_id INT, " +
+                "comic_id INT, " +
+                "rating INT, " +
+                "FOREIGN KEY (user_id) REFERENCES users(id), " +
+                "FOREIGN KEY (comic_id) REFERENCES comics(id))";
 
         try (Statement stmt = conn.createStatement()) {
             stmt.executeUpdate(createComicsTable);
             stmt.executeUpdate(createUsersTable);
             stmt.executeUpdate(createCollectionTable);  
             stmt.executeUpdate(createCollectionComicsTable);  
+            stmt.executeUpdate(createRatingsTable);  
             System.out.println("Tables créées avec succès.");
         } catch (SQLException e) {
             e.printStackTrace();
