@@ -1,4 +1,4 @@
-package Controller;
+package Controller.BDD;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

@@ -1,6 +1,8 @@
 package Controller;
 
 import javax.swing.JOptionPane;
+
+import Controller.BDD.User;
 import View.LoginView;
 import View.MainView;
 

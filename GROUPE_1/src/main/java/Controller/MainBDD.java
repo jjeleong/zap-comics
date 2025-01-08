@@ -5,6 +5,11 @@ import java.util.List;
 
 import org.h2.tools.Server;
 
+import Controller.BDD.Collection;
+import Controller.BDD.Comic;
+import Controller.BDD.Rating;
+import Controller.BDD.User;
+
 public class MainBDD {
     // Informations de connexion pour H2
     private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;";  // URL H2 (mode fichier)
