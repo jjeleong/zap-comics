@@ -35,6 +35,7 @@ import javax.swing.border.AbstractBorder;
 
 import Controller.MainController;
 import Model.Issue;
+import Model.SearchModel;
 import View.Buttons.Button1;
 import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
@@ -56,7 +57,10 @@ public final class MainView extends JFrame {
     private CollectionSection collectionSection;
     private RecommendedSection recommendedSection;
 
+
     public MainView() {
+    	
+    
         // Initialisation de la fenêtre principale
         setTitle("ZapComics");
         setSize(1200, 800);
@@ -355,4 +359,5 @@ public final class MainView extends JFrame {
     public JPanel getMainPanel() {
         return mainPanel;
     }
+    
 }

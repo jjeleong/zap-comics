@@ -152,16 +152,20 @@ public class MainController {
             }
         });
     }
+    
+    
+    
+    
 
     /**
      * Loads the latest comics and updates the LastComicsSection in the view.
      */
-    public void loadLatestComics() {
+   public void loadLatestComics() {
         List<Issue> latestComics = new ArrayList<>();
         
         // Fetch the latest comics using the API
         try {
-            latestComics = api.getLatestComics(10); // Get the latest 10 comics
+            latestComics = api.getLatestComics(10); 
         } catch (Exception e) {
             e.printStackTrace(); 
             JOptionPane.showMessageDialog(view, "Failed to load the latest comics.", "Error", JOptionPane.ERROR_MESSAGE);

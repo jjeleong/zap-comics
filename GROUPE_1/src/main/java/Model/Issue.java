@@ -1,5 +1,11 @@
 package Model;
 
+import javax.swing.*;
+
+import View.Utilities.RoundedPanel;
+
+import java.awt.*;
+import java.net.URL;
 import java.time.LocalDate;
 
 /**
@@ -85,5 +91,77 @@ public class Issue {
                ", Date: " + date +
                ", Issue Number: " + issueNumber +
                ", Deck: " + deck;
+    }
+
+    /**
+     * Create a JPanel with the title and image.
+     */
+    public JPanel createThumbnail() {
+        RoundedPanel thumbnail = new RoundedPanel(40,Color.DARK_GRAY);
+        thumbnail.setLayout(new BorderLayout());
+        thumbnail.setPreferredSize(new Dimension(150, 250));
+        thumbnail.setBackground(new Color(45, 45, 45));
+        
+        // Title 
+        JLabel titleLabel = new JLabel(this.title, SwingConstants.CENTER);
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+        thumbnail.add(titleLabel, BorderLayout.NORTH);
+
+        // Image 
+        try {
+            if (this.imageUrl != null && !this.imageUrl.isEmpty()) {
+                ImageIcon imageIcon = new ImageIcon(new URL(this.imageUrl));
+                Image scaledImage = imageIcon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
+                JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
+                imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
+                thumbnail.add(imageLabel, BorderLayout.CENTER);
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading image: " + e.getMessage());
+            JLabel errorLabel = new JLabel("No Image", SwingConstants.CENTER);
+            errorLabel.setForeground(Color.RED);
+            thumbnail.add(errorLabel, BorderLayout.CENTER);
+        }
+
+        return thumbnail;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Issue Thumbnails Test");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setLayout(new FlowLayout());
+            frame.getContentPane().setBackground(new Color(18, 18, 18));
+
+            // Example issues
+            Issue issue1 = new Issue(
+                "1",
+                "Amazing Spider-Man #1",
+                "https://comicvine.gamespot.com/a/uploads/original/0/4/623-796-667-1-batman.jpg",
+                "The first issue of Amazing Spider-Man",
+                LocalDate.of(1963, 3, 1),
+                1,
+                "The start of Spider-Man's adventures."
+            );
+
+            Issue issue2 = new Issue(
+                "2",
+                "Batman #1",
+                "",
+                "The first issue of Batman",
+                LocalDate.of(1940, 4, 1),
+                1,
+                "The first appearance of Batman."
+            );
+
+            frame.add(issue1.createThumbnail());
+            frame.add(issue2.createThumbnail());
+
+            frame.pack();
+            frame.setSize(400, 300);
+            frame.setVisible(true);
+        });
     }
 }
