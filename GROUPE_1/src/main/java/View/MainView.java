@@ -47,6 +47,8 @@ public final class MainView extends JFrame {
     private Button1 searchButton;
     private JLabel logoLabel;
     private Button1 newButton;
+    private JButton logoutButton;
+
 
     // Composants du pied de page (Footer)
     private JPanel footerPanel;
@@ -82,7 +84,8 @@ public final class MainView extends JFrame {
         // Initialisation du layout principal
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
-        loginPage = new LoginView();
+        loginPage = new LoginView();   
+        cardPanel.add(loginPage, "LoginPage");
 
         // Initialiser les pages
         setupHeader();
@@ -201,6 +204,14 @@ public final class MainView extends JFrame {
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
+        
+        //------------------------------------
+        logoutButton = createCTAButton("Logout");
+        logoutButton.setPreferredSize(new Dimension(100, 40));
+        searchPanel.add(logoutButton); // Ajout du bouton au panneau de recherche
+        logoutButton.addActionListener(e -> handleLogout());
+        //-------------------------------------------
+        
 
         headerPanel.add(logoLabel, BorderLayout.WEST);
         headerPanel.add(tabPanel, BorderLayout.CENTER);
@@ -527,4 +538,15 @@ public final class MainView extends JFrame {
     public JComboBox<String> getSearchTypeComboBox() {
         return searchTypeComboBox;
     }
+
+    public JButton getLogoutButton() {
+        return logoutButton;
+    }
+    
+    private void handleLogout() {
+        ((LoginView) loginPage).resetFields(); // Réinitialise les champs
+        showPage("LoginPage"); // Affiche la page de connexion
+    }
+
+
 }
