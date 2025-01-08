@@ -15,6 +15,7 @@ import Model.Issue;
 import Model.SearchModel;
 import View.MainView;
 import View.Sections.LastComicsSection;
+import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
 
 /**
@@ -65,6 +66,7 @@ public class MainController {
         
         // Load the latest comics when the controller is initialized
         loadLatestComics();
+        handleSearchWithFilters("Spider-Man","","","",10);
     }
 
     private void handleSearch() {
@@ -189,5 +191,34 @@ public class MainController {
         } else {
             JOptionPane.showMessageDialog(view, "Last Comics section not found.", "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+    
+    
+    
+    public void handleSearchWithFilters(String query,String character,String story_arc, String team,int limit) {
+        executor.submit(() -> {
+            try {
+                // Fetch recommended comics based on filters
+                List<Issue> recommendedComics = api.searchWithFilters(query,character,story_arc,team,10).get();
+
+                if (recommendedComics != null && !recommendedComics.isEmpty()) {
+                    // Update the RecommendedSection in the view
+                    SwingUtilities.invokeLater(() -> {
+                        RecommendedSection recommendedSection = view.getRecommendedSection();
+                        if (recommendedSection != null) {
+                            recommendedSection.update(recommendedComics, view.getMainPanel(), this);
+                        } else {
+                            JOptionPane.showMessageDialog(view, "Recommended section not found.", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    });
+                } else {
+                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
+                            view, "No recommended comics found for the given filters.", "Information", JOptionPane.INFORMATION_MESSAGE));
+                }
+            } catch (Exception e) {
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
+                        view, "Error fetching recommended comics: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE));
+            }
+        });
     }
 }

@@ -9,6 +9,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.net.URL;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Issue class
@@ -23,6 +24,11 @@ public class Issue {
     private LocalDate date; 
     private int issueNumber; 
     private String deck; 
+    private List<String> teamCredits;
+    private List<String> characterCredits;
+    private List<String> storyArcCredits;
+    
+    //Constructeurs
 
     public Issue(String id, String title, String imageUrl, String description, LocalDate date, int issueNumber, String deck) {
         this.id = id;
@@ -33,6 +39,22 @@ public class Issue {
         this.issueNumber = issueNumber;
         this.deck = deck;
     }
+    
+
+    public Issue(String id, String title, String imageUrl, String description, LocalDate date, int issueNumber, String deck, 
+                 List<String> teamCredits, List<String> characterCredits, List<String> storyArcCredits) {
+        this.id = id;
+        this.title = title;
+        this.imageUrl = imageUrl;
+        this.description = description;
+        this.date = date;
+        this.issueNumber = issueNumber;
+        this.deck = deck;
+        this.teamCredits = teamCredits;
+        this.characterCredits = characterCredits;
+        this.storyArcCredits = storyArcCredits;
+    }
+    
 
     ///--- Getters ---///
     public String getId() {
@@ -82,6 +104,17 @@ public class Issue {
 
     public void setDeck(String deck) {
         this.deck = deck;
+    }
+    public List<String> getTeamCredits() {
+        return teamCredits;
+    }
+
+    public List<String> getCharacterCredits() {
+        return characterCredits;
+    }
+
+    public List<String> getStoryArcCredits() {
+        return storyArcCredits;
     }
 
     @Override
@@ -144,8 +177,7 @@ public class Issue {
            
 
             @Override
-            public void mouseClicked(MouseEvent e) {
-                // Lorsque l'on clique sur la vignette, appeler handleIssueDetails
+            public void mouseClicked(MouseEvent e) {                
                 controller.handleIssueDetails(id);
             }
         });
@@ -156,3 +188,6 @@ public class Issue {
  
     
 }
+
+
+
