@@ -35,13 +35,11 @@ public class MainBDD {
         // Test de connexion à la base de données H2
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             System.out.println("Connexion à la base de données H2 réussie !");
-           // Code de test de la BDD -> création de 2 utilisateurs, 5 comics et 2 collections liées aux users
+            // Code de test de la BDD -> création de 2 utilisateurs, 5 comics et 2 collections liées aux users
           
             // Création des tables si elles n'existent pas
             createTables(conn);
-            /*
-           
-*/
+          
             User admin = new User("admin", "test");
             admin.addUser(); 
             int jeanId = admin.getId();
@@ -77,8 +75,8 @@ public class MainBDD {
             Collection jeanCollection1 = new Collection("Jean's First Collection", jeanId, List.of(spidermanId, batmanId));
             jeanCollection1.addCollection(); // Ajouter la première collection de Jean
             
-          //  System.out.println("Collection initiale de Jean : " + jeanCollection1.getId());
-          //  jeanCollection1.removeComicFromCollection(spiderman1.getId());
+            //  System.out.println("Collection initiale de Jean : " + jeanCollection1.getId());
+            //  jeanCollection1.removeComicFromCollection(spiderman1.getId());
             
             Collection jeanCollection2 = new Collection("Jean's Second Collection", jeanId, List.of(ironmanId, hulkId));
             jeanCollection2.addCollection(); // Ajouter la deuxième collection de Jean
