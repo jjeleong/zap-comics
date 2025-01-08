@@ -498,7 +498,7 @@ public class Api {
         Api api = new Api();
 
         try {
-        	/*
+        	
             // Test searchIssuesWithCharacterAppearance
             System.out.println("Testing searchIssuesWithCharacterAppearance...");
             List<Issue> characterIssues = api.searchIssuesWithCharacterAppearance("Spider-Man", 5);
@@ -508,7 +508,7 @@ public class Api {
 
             // Test searchByTitle
             System.out.println("\nTesting searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("Batman", 5).get();
+            List<Issue> titleIssues = api.searchByTitle("When the e", 5).get();
             for (Issue issue : titleIssues) {
                 System.out.println(issue);
             }
@@ -530,7 +530,7 @@ public class Api {
             
             System.out.println("\nTesting searchWithPreferences...");
             
-            */
+            
 
          // Appel à la méthode qui renvoie une liste d'issues en fonction des préférences de recherche
          List<Issue> preferences = api.searchWithFilters("Nick Fury","Spider-Man", "", "",10).get();

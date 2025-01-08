@@ -19,6 +19,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
 import javax.swing.border.AbstractBorder;
 
 import Controller.MainController;
@@ -29,6 +30,7 @@ public class RecommendedSection {
 
     public JPanel createRecommendedSection() {
         JPanel section = new JPanel();
+        section.setPreferredSize((new Dimension(1200, 300)));
         section.setBackground(new Color(18, 18, 18));
         section.setBorder(new RoundedBorder(new Color(64, 64, 64), 20, 2));
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
@@ -60,6 +62,8 @@ public class RecommendedSection {
         return section;
     }
 
+ 
+
     public void update(List<Issue> recommendedComics, JPanel homePage, MainController controller) {
         JPanel recommendedSection = null;
 
@@ -84,16 +88,39 @@ public class RecommendedSection {
             if (grid != null) {
                 grid.removeAll();
 
-                for (Issue comic : recommendedComics) {
-                    JPanel coverPanel = comic.createThumbnail(controller);
-                    grid.add(coverPanel);
-                }
+                // Création du SwingWorker pour charger les comics en arrière-plan
+                JPanel finalGrid = grid;
+                new SwingWorker<Void, JPanel>() {
+                    @Override
+                    protected Void doInBackground() throws Exception {
+                        // Chargement des vignettes en arrière-plan
+                        for (Issue comic : recommendedComics) {
+                            JPanel coverPanel = comic.createThumbnail(controller);
+                            publish(coverPanel); 
+                        }
+                        return null;
+                    }
 
-                grid.revalidate();
-                grid.repaint();
+                    @Override
+                    protected void process(List<JPanel> chunks) {
+                        // Met à jour l'interface utilisateur avec les vignettes chargées
+                        for (JPanel coverPanel : chunks) {
+                            finalGrid.add(coverPanel);
+                            finalGrid.revalidate(); 
+                            finalGrid.repaint();
+                        }
+                    }
+
+                    @Override
+                    protected void done() {
+                     
+                        System.out.println("Tous les comics sont chargés !");
+                    }
+                }.execute(); 
             }
         }
     }
+
 
     static class RoundedBorder extends AbstractBorder {
         private final Color color;

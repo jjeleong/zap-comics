@@ -60,7 +60,7 @@ public class MainController {
         this.view.getMarvelBannerSection().getReadNowButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                handleReadNow("162967");
+                handleReadNow("31450");
             }
         });
         
