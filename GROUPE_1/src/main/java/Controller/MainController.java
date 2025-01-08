@@ -2,17 +2,20 @@ package Controller;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 import Model.Api;
 import Model.Issue;
 import Model.SearchModel;
-import View.IssueDialog;
 import View.MainView;
+import View.Sections.LastComicsSection;
+import View.Utilities.IssueDialog;
 
 /**
  * MainController class
@@ -53,12 +56,15 @@ public class MainController {
         });
 
         // Ajouter un ActionListener au bouton "READ NOW"
-        this.view.getReadNowButton().addActionListener(new ActionListener() {
+        this.view.getMarvelBannerSection().getReadNowButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 handleReadNow("162967");
             }
         });
+        
+        // Load the latest comics when the controller is initialized
+        loadLatestComics();
     }
 
     private void handleSearch() {
@@ -74,17 +80,32 @@ public class MainController {
             try {
                 List<Issue> issues = "Character".equals(searchType)
                         ? api.searchIssuesWithCharacterAppearance(searchText, 20)
-                        : api.searchByTitle(searchText, 20);
+                        : api.searchByTitle(searchText, 20).get();
 
-                // Mise à jour de la vue avec les résultats
-                view.updateSearchResults("", issues, this);
-                view.showPage("SearchResultsPage");
+                //  Afficher les résultats sans images
+                SwingUtilities.invokeLater(() -> {
+                    view.updateSearchResults("", issues, this);
+                    view.showPage("SearchResultsPage");
+                });
+
+                if ("Character".equals(searchType)) {
+                    //  Charger les images en parallèle
+                    api.addImageUrlsToIssues(issues).get();
+                   
+                    SwingUtilities.invokeLater(() -> view.updateSearchResults("", issues, this));
+                }
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(view, "Error during API request: " + e.getMessage(), "Error",
-                        JOptionPane.ERROR_MESSAGE);
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
+                        view,
+                        "Error during API request: " + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                ));
             }
         });
     }
+
+
 
     // Handles the display of the information of one comic in particular
     public void handleIssueDetails(String issueId) {
@@ -130,5 +151,43 @@ public class MainController {
                         JOptionPane.ERROR_MESSAGE);
             }
         });
+    }
+    
+    
+    
+    
+
+    /**
+     * Loads the latest comics and updates the LastComicsSection in the view.
+     */
+   public void loadLatestComics() {
+        List<Issue> latestComics = new ArrayList<>();
+        
+        // Fetch the latest comics using the API
+        try {
+            latestComics = api.getLatestComics(10); 
+        } catch (Exception e) {
+            e.printStackTrace(); 
+            JOptionPane.showMessageDialog(view, "Failed to load the latest comics.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+
+        // Update the view (LastComicsSection) with the fetched comics
+        updateLastComicsSection(latestComics);
+    }
+
+    /**
+     * Updates the LastComicsSection with the fetched comics.
+     * 
+     * @param latestComics the list of latest comics to be displayed.
+     */
+    private void updateLastComicsSection(List<Issue> latestComics) {
+        // Find the LastComicsSection in the view and update it with the new comics
+        LastComicsSection lastComicsSection = view.getLastComicsSection();
+        if (lastComicsSection != null) {
+        	lastComicsSection.update(latestComics, view.getMainPanel(),this);
+
+        } else {
+            JOptionPane.showMessageDialog(view, "Last Comics section not found.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

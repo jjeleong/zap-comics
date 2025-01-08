@@ -6,10 +6,16 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,6 +33,26 @@ public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "1a582c946b0b328eea2d5389e530355572e95a27";
 
+    private final ExecutorService executor = Executors.newFixedThreadPool(20);
+    private final HttpClient client = HttpClient.newBuilder()
+            .executor(executor)
+            .build();
+
+    private CompletableFuture<HttpResponse<String>> makeAsyncRequest(String url) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(new URI(url))
+                    .timeout(Duration.ofSeconds(10))
+                    .GET()
+                    .build();
+            return client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            CompletableFuture<HttpResponse<String>> future = new CompletableFuture<>();
+            future.completeExceptionally(e);
+            return future;
+        }
+    }
+
     // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
     public List<Issue> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
         List<Issue> issues = new ArrayList<>();
@@ -38,7 +64,6 @@ public class Api {
                                     "&resources=character" +
                                     "&limit=1";
 
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest requestCharacter = HttpRequest.newBuilder()
                                                   .uri(new URI(urlCharacterSearch))
                                                   .GET()
@@ -79,6 +104,10 @@ public class Api {
                                     int issueNumber = issueJson.optInt("issue_number", 0);
                                     LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
                                     String issueDeck = issueJson.optString("deck", "No summary available");
+                                    
+                                    JSONObject imageObject = issueJson.optJSONObject("image");
+                                    String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
+
 
                                     issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
                                 }
@@ -95,45 +124,196 @@ public class Api {
 
         return issues;
     }
+    
+    
 
-    // Recherche par titre
-    public List<Issue> searchByTitle(String title, int resultLimit) throws Exception {
-        List<Issue> issues = new ArrayList<>();
+    
+    public CompletableFuture<List<Issue>> searchByTitle(String title, int resultLimit) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                List<Issue> issues = new ArrayList<>();
+                String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
+                String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
+                            "&format=json" +
+                            "&filter=name:" + encodedTitle + 
+                            "&limit=" + resultLimit;
 
-        String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
-        String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
-                     "&format=json" +
-                     "&filter=name:" + encodedTitle + 
-                     "&limit=" + resultLimit;
+                HttpResponse<String> response = makeAsyncRequest(url).join();
 
-        HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder()
-                                         .uri(new URI(url))
-                                         .GET()
-                                         .build();
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() == 200) {
+                    JSONObject jsonResponse = new JSONObject(response.body());
+                    JSONArray results = jsonResponse.getJSONArray("results");
 
-        if (response.statusCode() == 200) {
-            JSONObject jsonResponse = new JSONObject(response.body());
-            JSONArray results = jsonResponse.getJSONArray("results");
+                    for (int i = 0; i < results.length(); i++) {
+                        JSONObject issueJson = results.getJSONObject(i);
+                        String issueId = issueJson.optString("id", "Unknown ID");
+                        String issueTitle = issueJson.optString("name", "Unknown Comic");
+                        String issueDeck = issueJson.optString("deck", "No summary available");
+                        String issueImageUrl = issueJson.optJSONObject("image") != null 
+                                ? issueJson.getJSONObject("image").optString("original_url", "No image available")
+                                : "";
 
-            for (int i = 0; i < results.length(); i++) {
-                JSONObject issueJson = results.getJSONObject(i);
-                String issueId = issueJson.optString("id", "Unknown ID");
-                String issueTitle = issueJson.optString("name", "Unknown Comic");
-                String issueDeck = issueJson.optString("deck", "No summary available");
+                        int issueNumber = issueJson.optInt("issue_number", 0);
+                        LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-                int issueNumber = issueJson.optInt("issue_number", 0);
-                LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
-
-                issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
+                        issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueNumber, issueDeck));
+                    }
+                    
+                    return issues;
+                } else {
+                    throw new ApiException("HTTP Error: " + response.statusCode());
+                }
+            } catch (Exception e) {
+                throw new CompletionException(e);
             }
-        } else {
-            throw new ApiException("HTTP Error: " + response.statusCode());
+        }, executor);
+    }
+
+
+
+    /*
+       public List<Issue> searchByTitle(String title, int resultLimit) throws Exception {
+           List<Issue> issues = new ArrayList<>();
+
+           String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
+           String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
+                        "&format=json" +
+                        "&filter=name:" + encodedTitle + 
+                        "&limit=" + resultLimit;
+
+           HttpClient client = HttpClient.newHttpClient();
+           HttpRequest request = HttpRequest.newBuilder()
+                                            .uri(new URI(url))
+                                            .GET()
+                                            .build();
+           HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+           if (response.statusCode() == 200) {
+               JSONObject jsonResponse = new JSONObject(response.body());
+               JSONArray results = jsonResponse.getJSONArray("results");
+
+               for (int i = 0; i < results.length(); i++) {
+                   JSONObject issueJson = results.getJSONObject(i);
+                   String issueId = issueJson.optString("id", "Unknown ID");
+                   String issueTitle = issueJson.optString("name", "Unknown Comic");
+                   String issueDeck = issueJson.optString("deck", "No summary available");
+
+                   int issueNumber = issueJson.optInt("issue_number", 0);
+                   LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
+
+                   // Ajouter le champ image
+                   String imageUrl = null;
+                   if (issueJson.has("image")) {
+                       JSONObject imageObject = issueJson.getJSONObject("image");
+                       imageUrl = imageObject.optString("original_url", null);
+                   }
+
+                   issues.add(new Issue(issueId, issueTitle, imageUrl, issueDeck, issueDate, issueNumber, issueDeck));
+               }
+           } else {
+               throw new ApiException("HTTP Error: " + response.statusCode());
+           }
+
+           return issues;
+       }
+       */
+
+    
+    
+    /*Méthode pour ajouter l'URL de l'image aux objets Issue (on est obligé de l'appeler pour
+    la méthode qui recherche les issues dans lesquelles sont apparus des personnages car elle 
+    ne parmet pas de retourner les url des images). */
+    
+   /* public void addImageUrlsToIssues(List<Issue> issues) throws Exception {
+        int threadCount = 20; 
+        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
+
+        List<Future<Void>> futures = new ArrayList<>();
+
+        for (Issue issue : issues) {
+            futures.add(executor.submit(() -> {
+                try {
+                    String issueId = issue.getId();
+                    String url = API_BASE_URL + "/issue/4000-" + issueId + "/?api_key=" + API_KEY + "&format=json";
+
+                    HttpClient client = HttpClient.newHttpClient();
+                    HttpRequest request = HttpRequest.newBuilder()
+                                                     .uri(new URI(url))
+                                                     .GET()
+                                                     .build();
+                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+                    if (response.statusCode() == 200) {
+                        JSONObject jsonResponse = new JSONObject(response.body());
+                        JSONObject result = jsonResponse.optJSONObject("results");
+
+                        if (result != null && result.has("image")) {
+                            JSONObject imageObject = result.getJSONObject("image");
+                            String imageUrl = imageObject.optString("original_url", "No Image URL");
+                            issue.setImageUrl(imageUrl); 
+                        }
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error fetching image for issue " + issue.getId() + ": " + e.getMessage());
+                }
+                return null; 
+            }));
         }
 
-        return issues;
+      
+        for (Future<Void> future : futures) {
+            try {
+                future.get(); 
+            } catch (Exception e) {
+                System.err.println("Error in task: " + e.getMessage());
+            }
+        }
+
+        executor.shutdown();
     }
+
+  */
+
+    public CompletableFuture<Void> addImageUrlsToIssues(List<Issue> issues) {
+        // Liste pour stocker tous les CompletableFuture
+        List<CompletableFuture<Void>> futures = issues.stream()
+            .map(issue -> CompletableFuture.runAsync(() -> {
+                try {
+                    // Construire l'URL pour l'image de chaque issue
+                    String issueId = issue.getId();
+                    String url = API_BASE_URL + "/issue/4000-" + issueId + "/?api_key=" + API_KEY + "&format=json";
+
+                    // Effectuer la requête HTTP asynchrone
+                    HttpClient client = HttpClient.newHttpClient();
+                    HttpRequest request = HttpRequest.newBuilder()
+                                                     .uri(new URI(url))
+                                                     .GET()
+                                                     .build();
+                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+                    // Si la réponse est correcte (status 200)
+                    if (response.statusCode() == 200) {
+                        JSONObject jsonResponse = new JSONObject(response.body());
+                        JSONObject result = jsonResponse.optJSONObject("results");
+
+                        // Si le résultat contient une image
+                        if (result != null && result.has("image")) {
+                            JSONObject imageObject = result.getJSONObject("image");
+                            String imageUrl = imageObject.optString("original_url", "No Image URL");
+                            issue.setImageUrl(imageUrl);  // Mettre à jour l'issue avec l'URL de l'image
+                        }
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error fetching image for issue " + issue.getId() + ": " + e.getMessage());
+                }
+            }))
+            .toList();  // Convertir le Stream en liste de CompletableFuture
+
+        // Retourner un CompletableFuture qui attend que toutes les tâches soient terminées
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+    }
+
+
 
     // Recherche des informations détaillées d'une issue
     public Issue searchIssueById(String issueId) throws Exception {
@@ -141,11 +321,11 @@ public class Api {
 
         String url = API_BASE_URL + "/issue/4000-" + issueId + "/?api_key=" + API_KEY + "&format=json";
 
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
                                          .GET()
                                          .build();
+
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
@@ -196,8 +376,6 @@ public class Api {
                      "&format=json" +
                      "&limit=" + resultLimit +
                      "&sort=date_added:desc";  
-
-        HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                                          .uri(new URI(url))
                                          .GET()
@@ -213,11 +391,14 @@ public class Api {
                 String issueId = issueJson.optString("id", "Unknown ID");
                 String issueTitle = issueJson.optString("name", "Unknown Comic");
                 String issueDeck = issueJson.optString("deck", "No summary available");
+                String issueImageUrl = issueJson.optJSONObject("image") != null
+                        ? issueJson.getJSONObject("image").optString("original_url", "")
+                        : "";
 
                 int issueNumber = issueJson.optInt("issue_number", 0);
                 LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-                issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
+                issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueNumber, issueDeck));
             }
         } else {
             throw new ApiException("HTTP Error: " + response.statusCode());
@@ -259,7 +440,7 @@ public class Api {
 
             // Test searchByTitle
             System.out.println("\nTesting searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("Batman", 5);
+            List<Issue> titleIssues = api.searchByTitle("Batman", 5).get();
             for (Issue issue : titleIssues) {
                 System.out.println(issue);
             }

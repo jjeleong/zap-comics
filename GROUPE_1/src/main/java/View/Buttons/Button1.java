@@ -1,9 +1,12 @@
-package View;
+package View.Buttons;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.FlowLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
 
 // Classe permettant de personnaliser le bouton originel JButton
 
