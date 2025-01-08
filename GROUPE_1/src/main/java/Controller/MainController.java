@@ -66,7 +66,7 @@ public class MainController {
         
         // Load the latest comics when the controller is initialized
         loadLatestComics();
-        handleSearchWithFilters("Spider-Man","","","",10);
+        handleSearchWithFilters("Avengers","","","Avengers",10);
     }
 
     private void handleSearch() {

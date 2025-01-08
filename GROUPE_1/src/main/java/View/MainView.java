@@ -146,21 +146,22 @@ public final class MainView extends JFrame {
 
         gbc.gridy++;
         mainPanel.add(Box.createVerticalStrut(40), gbc);
+        
+        gbc.gridy++;
+        mainPanel.add(recommendedSection.createRecommendedSection(), gbc);      
 
         gbc.gridy++;
-        mainPanel.add(collectionSection.createCollectionSection(), gbc);
+        mainPanel.add(Box.createVerticalStrut(40), gbc);     
 
-        gbc.gridy++;
-        mainPanel.add(Box.createVerticalStrut(40), gbc);
-
-        gbc.gridy++;
-        mainPanel.add(recommendedSection.createRecommendedSection(), gbc);
-
-        gbc.gridy++;
-        mainPanel.add(Box.createVerticalStrut(40), gbc);
-
+      
         gbc.gridy++;
         mainPanel.add(lastComicsSection.createLastComicsSection(), gbc);
+        gbc.gridy++;
+        mainPanel.add(Box.createVerticalStrut(40), gbc);
+
+        
+        gbc.gridy++;
+        mainPanel.add(collectionSection.createCollectionSection(), gbc);
 
         // Encapsuler dans un JScrollPane
         JScrollPane homePageScrollPane = new JScrollPane(mainPanel);
