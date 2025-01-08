@@ -49,18 +49,6 @@ public final class MainView extends JFrame {
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
     private Button1 homeButton, collectionButton, newButton, searchButton;
     private JTextField searchField;
-    private Button1 searchButton;
-    private JLabel logoLabel;
-    private Button1 newButton;
-    private JButton logoutButton;
-
-
-    // Composants du pied de page (Footer)
-    private JPanel footerPanel;
-    private JLabel footerLabel;
-
-    // Zone centrale et gestion des pages
-    private JPanel cardPanel;
     private JComboBox<String> searchTypeComboBox;     
     private JLabel logoLabel, footerLabel;
     private CardLayout cardLayout;
@@ -95,82 +83,6 @@ public final class MainView extends JFrame {
         mainPanel.setBackground(new Color(18, 18, 18));
 
         // Configuration de l'en-tête (Header)
-        loginPage = new LoginView();   
-        cardPanel.add(loginPage, "LoginPage");
-
-        // Initialiser les pages
-        setupHeader();
-        setupPages();
-        setupFooter();
-
-        // Ajouter les zones à la fenêtre principale
-        getContentPane().setLayout(new BorderLayout());
-        getContentPane().add(headerPanel, BorderLayout.NORTH);
-        getContentPane().add(cardPanel, BorderLayout.CENTER);
-        getContentPane().add(footerPanel, BorderLayout.SOUTH);
-
-        // Afficher la page de connexion par défaut
-        showPage("LoginPage");
-
-        // Afficher la fenêtre
-        setVisible(true);
-    }
-
-    /////----- Création de composants graphiques -----/////   
-
-    private JButton createCTAButton(String text) {
-        JButton Button = new JButton(text);
-        Button.setFont(new Font("Arial", Font.BOLD, 14));
-        Button.setForeground(Color.WHITE);
-        Button.setBackground(new Color(229, 9, 20));
-        Button.setBorderPainted(false);
-        Button.setFocusPainted(true);
-        Button.setAlignmentX(Component.LEFT_ALIGNMENT);
-        Button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-
-        return Button;
-    }
-
-    private JComboBox<String> createComboBox(String[] searchOptions) {
-        searchTypeComboBox = new JComboBox<>(searchOptions);
-
-        // Set basic properties
-        searchTypeComboBox.setBackground(new Color(229, 9, 20));
-        searchTypeComboBox.setForeground(Color.BLACK);
-        searchTypeComboBox.setFont(new Font("Arial", Font.PLAIN, 14));
-        ;
-
-        // Custom renderer for items
-        searchTypeComboBox.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value,
-                    int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-
-                setBackground(isSelected ? new Color(229, 9, 20) : new Color(18, 18, 18));
-                setForeground(Color.WHITE);
-                setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-
-                return this;
-            }
-        });
-
-        // Remove default button border
-        searchTypeComboBox.setUI(new BasicComboBoxUI() {
-            @Override
-            protected JButton createArrowButton() {
-                JButton button = new JButton();
-                button.setBackground(new Color(18, 18, 18));
-                button.setBorder(BorderFactory.createEmptyBorder());
-                return button;
-            }
-        });
-
-        return searchTypeComboBox;
-    }
-
-    /////----- Configuration de l'en-tête (Header) -----/////
-    private void setupHeader() {
         headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(new Color(18, 18, 18));
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
@@ -206,14 +118,6 @@ public final class MainView extends JFrame {
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
-        
-        //------------------------------------
-        logoutButton = createCTAButton("Logout");
-        logoutButton.setPreferredSize(new Dimension(100, 40));
-        searchPanel.add(logoutButton); // Ajout du bouton au panneau de recherche
-        logoutButton.addActionListener(e -> handleLogout());
-        //-------------------------------------------
-        
 
         headerPanel.add(logoLabel, BorderLayout.WEST);
         headerPanel.add(tabPanel, BorderLayout.CENTER);
@@ -456,15 +360,4 @@ public final class MainView extends JFrame {
         return mainPanel;
     }
     
-
-    public JButton getLogoutButton() {
-        return logoutButton;
-    }
-    
-    private void handleLogout() {
-        ((LoginView) loginPage).resetFields(); // Réinitialise les champs
-        showPage("LoginPage"); // Affiche la page de connexion
-    }
-
-
 }
