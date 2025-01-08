@@ -184,7 +184,7 @@ public class MainController {
         // Find the LastComicsSection in the view and update it with the new comics
         LastComicsSection lastComicsSection = view.getLastComicsSection();
         if (lastComicsSection != null) {
-        	lastComicsSection.update(latestComics, view.getMainPanel());
+        	lastComicsSection.update(latestComics, view.getMainPanel(),this);
 
         } else {
             JOptionPane.showMessageDialog(view, "Last Comics section not found.", "Error", JOptionPane.ERROR_MESSAGE);

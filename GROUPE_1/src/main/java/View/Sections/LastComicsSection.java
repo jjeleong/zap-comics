@@ -20,6 +20,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 import javax.swing.border.AbstractBorder;
 
+import Controller.MainController;
 import Model.Issue;
 import View.Utilities.CustomScrollBar;
 
@@ -62,7 +63,7 @@ public class LastComicsSection {
         return section;
     }
 
-    public void update(List<Issue> lastComics, JPanel homePage) {
+    public void update(List<Issue> lastComics, JPanel homePage,MainController controller) {
         JPanel lastComicsSection = null;
 
         for (Component comp : homePage.getComponents()) {
@@ -88,7 +89,7 @@ public class LastComicsSection {
 
               
                 for (Issue comic : lastComics) {
-                    JPanel coverPanel = comic.createThumbnail();  
+                    JPanel coverPanel = comic.createThumbnail(controller);  
                     grid.add(coverPanel);
                 }
 

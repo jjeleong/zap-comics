@@ -2,9 +2,11 @@ package Model;
 
 import javax.swing.*;
 
+import Controller.MainController;
 import View.Utilities.RoundedPanel;
 
 import java.awt.*;
+import java.awt.event.*;
 import java.net.URL;
 import java.time.LocalDate;
 
@@ -31,7 +33,7 @@ public class Issue {
         this.issueNumber = issueNumber;
         this.deck = deck;
     }
-    
+
     ///--- Getters ---///
     public String getId() {
         return id;
@@ -96,20 +98,21 @@ public class Issue {
     /**
      * Create a JPanel with the title and image.
      */
-    public JPanel createThumbnail() {
-        RoundedPanel thumbnail = new RoundedPanel(40,Color.DARK_GRAY);
+    public JPanel createThumbnail(MainController controller) {
+        // Création du panneau de vignettes avec bord arrondi
+        RoundedPanel thumbnail = new RoundedPanel(40, Color.DARK_GRAY);
         thumbnail.setLayout(new BorderLayout());
         thumbnail.setPreferredSize(new Dimension(150, 250));
         thumbnail.setBackground(new Color(45, 45, 45));
         
-        // Title 
+        // Titre
         JLabel titleLabel = new JLabel(this.title, SwingConstants.CENTER);
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
         thumbnail.add(titleLabel, BorderLayout.NORTH);
 
-        // Image 
+        // Image
         try {
             if (this.imageUrl != null && !this.imageUrl.isEmpty()) {
                 ImageIcon imageIcon = new ImageIcon(new URL(this.imageUrl));
@@ -125,43 +128,31 @@ public class Issue {
             thumbnail.add(errorLabel, BorderLayout.CENTER);
         }
 
+       
+        thumbnail.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                
+                thumbnail.setBackground(new Color(60, 60, 60));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+            
+                thumbnail.setBackground(new Color(45, 45, 45));
+            }
+           
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                // Lorsque l'on clique sur la vignette, appeler handleIssueDetails
+                controller.handleIssueDetails(id);
+            }
+        });
+
         return thumbnail;
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Issue Thumbnails Test");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setLayout(new FlowLayout());
-            frame.getContentPane().setBackground(new Color(18, 18, 18));
-
-            // Example issues
-            Issue issue1 = new Issue(
-                "1",
-                "Amazing Spider-Man #1",
-                "https://comicvine.gamespot.com/a/uploads/original/0/4/623-796-667-1-batman.jpg",
-                "The first issue of Amazing Spider-Man",
-                LocalDate.of(1963, 3, 1),
-                1,
-                "The start of Spider-Man's adventures."
-            );
-
-            Issue issue2 = new Issue(
-                "2",
-                "Batman #1",
-                "",
-                "The first issue of Batman",
-                LocalDate.of(1940, 4, 1),
-                1,
-                "The first appearance of Batman."
-            );
-
-            frame.add(issue1.createThumbnail());
-            frame.add(issue2.createThumbnail());
-
-            frame.pack();
-            frame.setSize(400, 300);
-            frame.setVisible(true);
-        });
-    }
+ 
+    
 }
