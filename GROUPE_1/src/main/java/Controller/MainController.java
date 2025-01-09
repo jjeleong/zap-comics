@@ -11,6 +11,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import Model.Api;
+import Model.ExtractImageURL;
 import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
@@ -84,6 +85,7 @@ public class MainController {
         String searchText = view.getSearchText();
         String searchType = (String) view.getSearchTypeComboBox().getSelectedItem();
 
+        // Vérification des entrées utilisateur
         if (searchText == null || searchText.trim().isEmpty()) {
             JOptionPane.showMessageDialog(view, "Please enter a search term.", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
@@ -91,19 +93,35 @@ public class MainController {
 
         executor.submit(() -> {
             try {
-                
-                List<Issue> issues = "Character".equals(searchType)
-                        ? api.searchIssuesWithCharacterAppearance(searchText, 20)
-                        : api.searchByTitle(searchText, 20).get();
+                List<Issue> issues;
+             
+
+                // Recherche selon le type
+                if ("Character".equals(searchType)) {
+                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);                     
+                    api.addImageUrlsToIssues(issues).get();
+                   /*
+                    // Extraction et mise à jour des URLs d'images directement pour chaque issue
+                    for (Issue issue : issues) {
+                        // Appel de la méthode pour extraire l'URL de l'image
+                        String imageUrl = ExtractImageURL.extractImageFromPage(issue.getURL());  // Utilisez l'URL spécifique de l'issue
+                        issue.setImageUrl(imageUrl);  // Met à jour directement l'URL d'image de l'issue
+                    }
+                    */
+                    
+                   
+              
+                    
+                } else {
+                    issues = api.searchByTitle(searchText, 20).get();
+                }
                
-                api.addImageUrlsToIssues(issues).get();
-         
                 SwingUtilities.invokeLater(() -> {
-                    view.updateSearchResults("", issues, this);
+                    view.updateSearchResults(searchText, issues, this);
                     view.showPage("SearchResultsPage");
                 });
 
-            } catch (Exception e) {
+            } catch (Exception e) {                
                 SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                         view,
                         "Error during API request: " + e.getMessage(),

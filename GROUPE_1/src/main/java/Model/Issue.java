@@ -27,8 +27,20 @@ public class Issue {
     private List<String> teamCredits;
     private List<String> characterCredits;
     private List<String> storyArcCredits;
+    private String site_url;
     
     //Constructeurs
+
+    public Issue(String id, String title, String imageUrl, String description, LocalDate date, int issueNumber, String deck,String site_url) {
+        this.id = id;
+        this.title = title;
+        this.imageUrl = imageUrl;
+        this.description = description;
+        this.date = date;
+        this.issueNumber = issueNumber;
+        this.deck = deck;
+        this.site_url=site_url;
+    }
 
     public Issue(String id, String title, String imageUrl, String description, LocalDate date, int issueNumber, String deck) {
         this.id = id;
@@ -38,6 +50,7 @@ public class Issue {
         this.date = date;
         this.issueNumber = issueNumber;
         this.deck = deck;
+     
     }
     
 
@@ -53,6 +66,7 @@ public class Issue {
         this.teamCredits = teamCredits;
         this.characterCredits = characterCredits;
         this.storyArcCredits = storyArcCredits;
+        
     }
     
 
@@ -84,7 +98,11 @@ public class Issue {
     public String getDeck() {
         return deck;
     }
+    public String getURL() {
+    	return site_url;
+    }
 
+    
     ///--- Setters ---///
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
@@ -116,6 +134,7 @@ public class Issue {
     public List<String> getStoryArcCredits() {
         return storyArcCredits;
     }
+   
 
     @Override
     public String toString() {
