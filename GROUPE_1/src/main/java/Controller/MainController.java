@@ -91,22 +91,18 @@ public class MainController {
 
         executor.submit(() -> {
             try {
+                
                 List<Issue> issues = "Character".equals(searchType)
                         ? api.searchIssuesWithCharacterAppearance(searchText, 20)
                         : api.searchByTitle(searchText, 20).get();
-
-                //  Afficher les résultats sans images
+               
+                api.addImageUrlsToIssues(issues).get();
+         
                 SwingUtilities.invokeLater(() -> {
                     view.updateSearchResults("", issues, this);
                     view.showPage("SearchResultsPage");
                 });
 
-                if ("Character".equals(searchType)) {
-                    //  Charger les images en parallèle
-                    api.addImageUrlsToIssues(issues).get();
-                   
-                    SwingUtilities.invokeLater(() -> view.updateSearchResults("", issues, this));
-                }
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                         view,

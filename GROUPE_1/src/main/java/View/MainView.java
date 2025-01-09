@@ -29,6 +29,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.border.AbstractBorder;
 
 import Controller.MainController;
@@ -213,76 +215,56 @@ public final class MainView extends JFrame {
         repaint();
     }
 
-    // Méthode pour afficher les résultats de recherche 
+ // Méthode pour afficher les résultats de recherche
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         searchResultsPage.removeAll();
+       
         JPanel resultsPanel = new JPanel();
-        resultsPanel.setLayout(new GridLayout(0, 4, 20, 20)); 
+        resultsPanel.setLayout(new GridLayout(0, 4, 20, 20));
         resultsPanel.setBackground(new Color(18, 18, 18));
         resultsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
 
-        for (Issue issue : issueList) {
-            RoundedPanel resultPanel = new RoundedPanel(40, new Color(45, 45, 45));
-            resultPanel.setLayout(new BorderLayout());
-            resultPanel.setPreferredSize(new Dimension(150, 250)); 
-            resultPanel.setBorder(new RoundedBorder(Color.DARK_GRAY, 40, 2)); 
-
-            //Titre 
-            JLabel titleLabel = new JLabel(issue.getTitle(), SwingConstants.CENTER);
-            titleLabel.setForeground(Color.WHITE);
-            titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
-            titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0)); 
-            resultPanel.add(titleLabel, BorderLayout.NORTH);
-
-            // Image
-            try {
-                String imageUrl = issue.getImageUrl();
-                if (imageUrl != null && !imageUrl.isEmpty()) {
-                    ImageIcon imageIcon = new ImageIcon(new java.net.URL(imageUrl));
-                    Image scaledImage = imageIcon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
-                    JLabel imageLabel = new JLabel(new ImageIcon(scaledImage), SwingConstants.CENTER);
-                    imageLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-                    resultPanel.add(imageLabel, BorderLayout.CENTER);
-                }
-            } catch (Exception e) {
-                System.err.println("Error loading image for issue: " + issue.getTitle() + " - " + e.getMessage());
-            }
-
-            resultPanel.addMouseListener(new java.awt.event.MouseAdapter() {
-                @Override
-                public void mouseClicked(java.awt.event.MouseEvent evt) {
-                    controller.handleIssueDetails(issue.getId());
-                }
-
-                @Override
-                public void mouseEntered(java.awt.event.MouseEvent evt) {
-                    resultPanel.setBackground(new Color(60, 60, 60)); 
-                }
-
-                @Override
-                public void mouseExited(java.awt.event.MouseEvent evt) {
-                    resultPanel.setBackground(new Color(45, 45, 45)); 
-                }
-            });
-
-            resultsPanel.add(resultPanel);
-        }
-
+     
         JScrollPane scrollPane = new JScrollPane(resultsPanel);
         scrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());
         scrollPane.getHorizontalScrollBar().setUI(new CustomScrollBar());
-
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16); 
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
 
         searchResultsPage.setLayout(new BorderLayout());
         searchResultsPage.add(scrollPane, BorderLayout.CENTER);
-        
+
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
+
+        new SwingWorker<Void, JPanel>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                for (Issue issue : issueList) {                    
+                    JPanel resultPanel = issue.createThumbnail(controller);
+                    publish(resultPanel); 
+                }
+                return null;
+            }
+
+            @Override
+            protected void process(List<JPanel> chunks) {
+                for (JPanel resultPanel : chunks) {
+                    resultsPanel.add(resultPanel);
+                    resultsPanel.revalidate();
+                    resultsPanel.repaint();
+                }
+            }
+
+            @Override
+            protected void done() {
+                System.out.println("Tous les résultats de recherche ont été chargés !");
+            }
+        }.execute();
     }
+
 
 
     static class RoundedBorder extends AbstractBorder {
