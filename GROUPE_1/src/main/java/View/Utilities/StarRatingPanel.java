@@ -6,13 +6,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class StarRatingPanel extends JPanel {
-    private int rating = 0;
-    private int hoverRating = 0;
+    private int currentRating = 0;
     private final int starCount = 5;
     private final ImageIcon emptyStar;
     private final ImageIcon filledStar;
     private final JLabel[] stars;
     private RatingCallback callback;
+    private ImageIcon resizedEmptyStarIcon;
+    private ImageIcon resizedFilledStarIcon;
 
     public interface RatingCallback {
         void onRatingSelected(int rating);
@@ -31,14 +32,14 @@ public class StarRatingPanel extends JPanel {
         Image emptyImg = emptyStar.getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH);
         Image filledImg = filledStar.getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH);
         
-        ImageIcon resizedEmptyStar = new ImageIcon(emptyImg);
-        ImageIcon resizedFilledStar = new ImageIcon(filledImg);
+        resizedEmptyStarIcon = new ImageIcon(emptyImg);
+        resizedFilledStarIcon = new ImageIcon(filledImg);
 
         stars = new JLabel[starCount];
         
         for (int i = 0; i < starCount; i++) {
             final int starIndex = i + 1;
-            stars[i] = new JLabel(resizedEmptyStar);
+            stars[i] = new JLabel(resizedEmptyStarIcon);
             stars[i].addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
@@ -62,32 +63,20 @@ public class StarRatingPanel extends JPanel {
         }
     }
 
-    public void StarRatingPanel1(RatingCallback callback2) {
-		// TODO Auto-generated constructor stub
-	}
-
-	private void setRating(int rating) {
-        this.rating = rating;
-        updateStars();
-    }
-
-    private void setHoverRating(int rating) {
-        this.hoverRating = rating;
-        updateStars();
-    }
-
-    private void updateStars() {
-        int activeRating = hoverRating > 0 ? hoverRating : rating;
+	private void setHoverRating(int rating) {
         for (int i = 0; i < starCount; i++) {
-            if (i < activeRating) {
-                stars[i].setIcon(filledStar);
-            } else {
-                stars[i].setIcon(emptyStar);
-            }
+            stars[i].setIcon(i < rating ? resizedFilledStarIcon : resizedEmptyStarIcon);
+        }
+    }
+
+    private void setRating(int rating) {
+        currentRating = rating;
+        for (int i = 0; i < starCount; i++) {
+            stars[i].setIcon(i < rating ? resizedFilledStarIcon : resizedEmptyStarIcon);
         }
     }
 
     public int getRating() {
-        return rating;
+        return currentRating;
     }
 }
