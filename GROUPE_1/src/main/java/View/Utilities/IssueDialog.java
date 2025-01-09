@@ -127,10 +127,10 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(dateLabel, gbc);
 
-        JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
+       /* JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
         deckLabel.setForeground(Color.WHITE);
         gbc.gridy++;
-        mainPanel.add(deckLabel, gbc);
+        mainPanel.add(deckLabel, gbc);*/
 
         JTextArea descriptionArea = new JTextArea(issue.getDescription());
         descriptionArea.setWrapStyleWord(true);
