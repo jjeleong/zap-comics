@@ -36,6 +36,7 @@ import javax.swing.border.AbstractBorder;
 import Controller.MainController;
 import Model.Issue;
 import View.Buttons.Button1;
+import View.Sections.CollectionPage;
 import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
@@ -182,6 +183,8 @@ public final class MainView extends JFrame {
         collectionPage = new JPanel();
         collectionPage.setBackground(new Color(18, 18, 18));
         collectionPage.add(new JLabel("Welcome to My Collection Page!"), BorderLayout.CENTER);
+        collectionPage = new CollectionPage(); // Nouvelle instance de CollectionPage
+        cardPanel.add(collectionPage, "CollectionPage");
 
         searchResultsPage = new JPanel(new BorderLayout());
         searchResultsPage.add(new JLabel("Search Results"), BorderLayout.NORTH);
