@@ -12,18 +12,22 @@ public class RatingPanel extends JPanel {
     private JLabel[] stars;
     private int userId;
     private int comicId;
-    
+
     public RatingPanel(int userId, int comicId) {
         this.userId = userId;
         this.comicId = comicId;
-        setLayout(new FlowLayout(FlowLayout.LEFT));
-        setBackground(new Color(45, 45, 45));
         
+        // Utilisation d'un espacement plus petit entre les étoiles
+        setLayout(new FlowLayout(FlowLayout.LEFT, 2, 0)); // espacement horizontal réduit
+        setBackground(new Color(45, 45, 45));
+
         stars = new JLabel[maxStars];
         for (int i = 0; i < maxStars; i++) {
             stars[i] = new JLabel("☆");
             stars[i].setForeground(Color.YELLOW);
-            stars[i].setFont(new Font("Dialog", Font.PLAIN, 20));
+            
+            // Réduction de la taille de la police
+            stars[i].setFont(new Font("Dialog", Font.PLAIN, 16)); // Taille de police réduite
             final int starIndex = i;
             
             stars[i].addMouseListener(new MouseAdapter() {
@@ -32,12 +36,12 @@ public class RatingPanel extends JPanel {
                     setRating(starIndex + 1);
                     saveRating();
                 }
-                
+
                 @Override
                 public void mouseEntered(MouseEvent e) {
                     updateStars(starIndex + 1);
                 }
-                
+
                 @Override
                 public void mouseExited(MouseEvent e) {
                     updateStars(currentRating);
@@ -46,18 +50,18 @@ public class RatingPanel extends JPanel {
             add(stars[i]);
         }
     }
-    
+
     private void updateStars(int rating) {
         for (int i = 0; i < maxStars; i++) {
             stars[i].setText(i < rating ? "★" : "☆");
         }
     }
-    
+
     private void setRating(int rating) {
         currentRating = rating;
         updateStars(rating);
     }
-    
+
     private void saveRating() {
         Rating ratingController = new Rating();
         ratingController.addRating(userId, comicId, currentRating);
