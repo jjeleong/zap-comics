@@ -98,13 +98,16 @@ public class MainController {
 
                 // Recherche selon le type
                 if ("Character".equals(searchType)) {
-                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);  
+                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);                     
+                    api.addImageUrlsToIssues(issues).get();
+                   /*
                     // Extraction et mise à jour des URLs d'images directement pour chaque issue
                     for (Issue issue : issues) {
                         // Appel de la méthode pour extraire l'URL de l'image
                         String imageUrl = ExtractImageURL.extractImageFromPage(issue.getURL());  // Utilisez l'URL spécifique de l'issue
                         issue.setImageUrl(imageUrl);  // Met à jour directement l'URL d'image de l'issue
                     }
+                    */
                     
                    
               
