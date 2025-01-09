@@ -3,6 +3,7 @@ package View.Utilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Image;
@@ -20,13 +21,16 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 
+import Controller.BDD.Rating;
 import Model.Issue;
+
 
 /**
  * IssueDialog class
@@ -35,6 +39,11 @@ import Model.Issue;
  */
 public class IssueDialog {
     private Point initialClick;
+    private final Rating ratingManager;
+    
+    public IssueDialog() {
+        this.ratingManager = new Rating();
+    }
 
     public void showIssueDetailsInDialog(Issue issue) {
         JDialog issueDialog = new JDialog((JFrame) null, null, true);
@@ -161,6 +170,44 @@ public class IssueDialog {
         issueDialog.setShape(new RoundRectangle2D.Double(0, 0, issueDialog.getWidth(), issueDialog.getHeight(), 30, 30));
         issueDialog.setLocationRelativeTo(null);
         issueDialog.setVisible(true);
+        
+     // Ajout du panneau de notation
+        JPanel ratingPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        ratingPanel.setBackground(Color.BLACK);
+        JLabel ratingLabel = new JLabel("Rate this comic: ");
+        ratingLabel.setForeground(Color.WHITE);
+        
+        StarRatingPanel starRating = new StarRatingPanel(rating -> {
+            int currentUserId = 0;
+			ratingManager.addRating(currentUserId, Integer.parseInt(issue.getId()), rating);
+            JOptionPane.showMessageDialog(null, 
+                "Thank you for rating this comic!", 
+                "Rating Submitted", 
+                JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        ratingPanel.add(ratingLabel);
+        ratingPanel.add(starRating);
+
+        // Ajout du bouton d'ajout à la collection
+        JButton addToCollectionButton = new JButton("Add to My Collection");
+        addToCollectionButton.setBackground(new Color(70, 130, 180));
+        addToCollectionButton.setForeground(Color.WHITE);
+        addToCollectionButton.setFocusPainted(false);
+        addToCollectionButton.addActionListener(e -> {
+            // TODO: Implémenter l'ajout à la collection
+            JOptionPane.showMessageDialog(null, 
+                "Comic added to your collection!", 
+                "Success", 
+                JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        gbc.gridy++;
+        mainPanel.add(ratingPanel, gbc);
+        
+        gbc.gridy++;
+        mainPanel.add(addToCollectionButton, gbc);
+
     }
 
     private static class DarkScrollBarUI extends BasicScrollBarUI {
