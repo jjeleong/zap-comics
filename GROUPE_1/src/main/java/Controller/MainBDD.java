@@ -39,7 +39,7 @@ public class MainBDD {
           
             // Création des tables si elles n'existent pas
             createTables(conn);
-          
+  /*        
             User admin = new User("admin", "test");
             admin.addUser(); 
             int jeanId = admin.getId();
@@ -97,6 +97,7 @@ public class MainBDD {
             System.out.println("La note moyenne de Spider-Man est : " + averageRating);
             
             System.out.println("Données de test générées avec succès !");
+            */
         } catch (Exception e) {
             System.err.println("Erreur lors de la génération des données de test : " + e.getMessage());
             e.printStackTrace();
@@ -106,10 +107,15 @@ public class MainBDD {
     // création des tables :
     private static void createTables(Connection conn) {
 
-    	String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
-    	        + "id INT AUTO_INCREMENT PRIMARY KEY, "
-    	        + "title VARCHAR(255) NOT NULL UNIQUE, "
-    	        + "date_of_release DATE)";
+    	String createComicsTable = "CREATE TABLE IF NOT EXISTS comics (" +
+                "id INT PRIMARY KEY, " +
+                "title VARCHAR(255) NOT NULL UNIQUE, " +
+                "date_of_release DATE, " +
+                "image_url VARCHAR(255), " +
+                "description TEXT, " +
+                "issue_number INT, " +
+                "deck TEXT" +
+                ");";
 
 
         String createUsersTable = "CREATE TABLE IF NOT EXISTS users ("
