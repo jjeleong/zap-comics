@@ -13,6 +13,7 @@ import javax.swing.SwingUtilities;
 import Model.Api;
 import Model.Issue;
 import Model.SearchModel;
+import View.LoginView;
 import View.MainView;
 import View.Sections.LastComicsSection;
 import View.Utilities.IssueDialog;
@@ -27,13 +28,15 @@ public class MainController {
     private MainView view;
     private Api api;
     private ExecutorService executor = Executors.newFixedThreadPool(3);
+    private LoginView loginView;
 
     public MainController(SearchModel model, MainView view) {
         this.model = model;
         this.view = view;
         this.api = new Api();
+        this.loginView = view.getLoginView();
 
-        // Listeners for the search and navigation buttons
+        // Listeners for the search, navigation, collection and logout buttons
         this.view.getSearchButton().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -52,6 +55,14 @@ public class MainController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 view.showPage("MyCollectionPage");
+            }
+        });
+
+        this.view.getLogoutButton().addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                loginView.resetFields();
+                view.showPage("LoginPage");
             }
         });
 
@@ -152,16 +163,20 @@ public class MainController {
             }
         });
     }
+    
+    
+    
+    
 
     /**
      * Loads the latest comics and updates the LastComicsSection in the view.
      */
-    public void loadLatestComics() {
+   public void loadLatestComics() {
         List<Issue> latestComics = new ArrayList<>();
         
         // Fetch the latest comics using the API
         try {
-            latestComics = api.getLatestComics(10); // Get the latest 10 comics
+            latestComics = api.getLatestComics(10); 
         } catch (Exception e) {
             e.printStackTrace(); 
             JOptionPane.showMessageDialog(view, "Failed to load the latest comics.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -180,7 +195,7 @@ public class MainController {
         // Find the LastComicsSection in the view and update it with the new comics
         LastComicsSection lastComicsSection = view.getLastComicsSection();
         if (lastComicsSection != null) {
-        	lastComicsSection.update(latestComics, view.getMainPanel());
+        	lastComicsSection.update(latestComics, view.getMainPanel(),this);
 
         } else {
             JOptionPane.showMessageDialog(view, "Last Comics section not found.", "Error", JOptionPane.ERROR_MESSAGE);

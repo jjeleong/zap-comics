@@ -391,11 +391,14 @@ public class Api {
                 String issueId = issueJson.optString("id", "Unknown ID");
                 String issueTitle = issueJson.optString("name", "Unknown Comic");
                 String issueDeck = issueJson.optString("deck", "No summary available");
+                String issueImageUrl = issueJson.optJSONObject("image") != null
+                        ? issueJson.getJSONObject("image").optString("original_url", "")
+                        : "";
 
                 int issueNumber = issueJson.optInt("issue_number", 0);
                 LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-                issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
+                issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueNumber, issueDeck));
             }
         } else {
             throw new ApiException("HTTP Error: " + response.statusCode());

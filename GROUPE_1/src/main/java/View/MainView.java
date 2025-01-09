@@ -16,10 +16,8 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
-import java.net.URL;
 import java.util.List;
 
-import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ImageIcon;
@@ -46,7 +44,7 @@ import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
-    private Button1 homeButton, collectionButton, newButton, searchButton;
+    private Button1 homeButton, collectionButton, newButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;     
     private JLabel logoLabel, footerLabel;
@@ -56,7 +54,10 @@ public final class MainView extends JFrame {
     private CollectionSection collectionSection;
     private RecommendedSection recommendedSection;
 
+
     public MainView() {
+    	
+    
         // Initialisation de la fenêtre principale
         setTitle("ZapComics");
         setSize(1200, 800);
@@ -107,6 +108,9 @@ public final class MainView extends JFrame {
         searchPanel.setBackground(new Color(18, 18, 18));
         searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
         //searchTypeComboBox = new JComboBox<>(new String[] { "Character", "Title" });
+
+        // Bouton de déconnexion
+        logoutButton = new Button1("Logout");
       
         
         searchField = new JTextField(20);
@@ -114,6 +118,7 @@ public final class MainView extends JFrame {
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
+        searchPanel.add(logoutButton);
 
         headerPanel.add(logoLabel, BorderLayout.WEST);
         headerPanel.add(tabPanel, BorderLayout.CENTER);
@@ -207,7 +212,7 @@ public final class MainView extends JFrame {
         repaint();
     }
 
- // Méthode pour afficher les résultats de recherche 
+    // Méthode pour afficher les résultats de recherche 
     public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
         searchResultsPage.removeAll();
         JPanel resultsPanel = new JPanel();
@@ -328,6 +333,10 @@ public final class MainView extends JFrame {
         return new JButton("Read Now");
     }
 
+    public JButton getLogoutButton() {
+        return logoutButton;
+    }
+
     public LoginView getLoginView() {
         return (LoginView) loginPage;
     }
@@ -355,4 +364,5 @@ public final class MainView extends JFrame {
     public JPanel getMainPanel() {
         return mainPanel;
     }
+    
 }
