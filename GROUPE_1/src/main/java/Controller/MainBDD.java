@@ -42,12 +42,12 @@ public class MainBDD {
   /*        
             User admin = new User("admin", "test");
             admin.addUser(); 
-            int jeanId = admin.getId();
+            int adminId = admin.getId();
 
             User testUser = new User("test", "test");
             testUser.addUser(); 
-            int anneId = testUser.getId();
-
+            int testId = testUser.getId();
+/*
             // Création des comics
             Comic spiderman1 = new Comic("Spider-Man 1", Date.valueOf("2002-05-03"));
             spiderman1.addComic(conn);
@@ -95,7 +95,7 @@ public class MainBDD {
             // Afficher la note moyenne du comic
             double averageRating = ironman1.getAverageRating();
             System.out.println("La note moyenne de Spider-Man est : " + averageRating);
-            
+    */        
             System.out.println("Données de test générées avec succès !");
             */
         } catch (Exception e) {
@@ -170,7 +170,23 @@ public class MainBDD {
 
             try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
                 System.out.println("Connexion à la base de données H2 réussie !");
+
+                // Créer les tables si elles n'existent pas
                 createTables(conn);
+
+                // Vérifier et créer les utilisateurs tests si nécessaire
+                if (!doesUserExist(conn, "admin")) {
+                    User admin = new User("admin", "test");
+                    admin.addUser();
+                    System.out.println("Utilisateur 'admin' créé.");
+                }
+
+                if (!doesUserExist(conn, "test")) {
+                    User testUser = new User("test", "test");
+                    testUser.addUser();
+                    System.out.println("Utilisateur 'test' créé.");
+                }
+
             } catch (SQLException e) {
                 System.err.println("Erreur lors de la connexion ou initialisation des données : " + e.getMessage());
                 e.printStackTrace();
@@ -179,6 +195,22 @@ public class MainBDD {
             System.err.println("Erreur lors du démarrage du serveur H2 : " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    private boolean doesUserExist(Connection conn, String username) {
+        String query = "SELECT COUNT(*) FROM users WHERE username = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la vérification de l'existence de l'utilisateur : " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
     }
    
     public static String getUrl() {
