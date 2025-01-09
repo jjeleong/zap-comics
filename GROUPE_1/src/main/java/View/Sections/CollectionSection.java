@@ -1,12 +1,9 @@
 package View.Sections;
 
 import java.awt.BasicStroke;
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -21,19 +18,14 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.border.AbstractBorder;
 
 import Model.Issue;
-import View.Buttons.Button1;
 
 public class CollectionSection {
-    private JPanel headerPanel;
-    private Button1 modifyButton;
-    private Button1 addButton;
-    private boolean isEditMode = false;
 
     public JPanel createCollectionSection() {
         JPanel section = new JPanel();
@@ -46,75 +38,26 @@ public class CollectionSection {
         section.setPreferredSize(new Dimension(1200, 400));
         section.setName("CollectionSection");
 
-       // JLabel titleLabel = new JLabel("My Collection");
-        //titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        //titleLabel.setForeground(Color.WHITE);
-        //titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
-        //section.add(titleLabel);
-        //section.add(Box.createVerticalStrut(20));
-
-        headerPanel = createHeaderPanel();
-        section.add(headerPanel);
-        section.add(Box.createVerticalStrut(20));
-
-        //JPanel grid = new JPanel(new GridLayout(1, 10, 10, 0));
-        //grid.setBackground(new Color(18, 18, 18));
-        //grid.setName("CollectionGrid");
-
-       // List<Issue> collectionComics = getCollectionComics();
-
-        //for (Issue comic : collectionComics) {
-        //    JPanel coverPanel = createCoverPanel(comic.getImageUrl());
-        //    grid.add(coverPanel);
-        //}
-        JPanel grid = createComicsGrid();
-        section.add(grid);
-        return section;
-    }
-
-    private JPanel createHeaderPanel() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(new Color(18, 18, 18));
-
-        // Title
-        JLabel titleLabel = new JLabel("Ma Collection");
+        JLabel titleLabel = new JLabel("My Collection");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
-        
-        // Buttons panel
-        JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonsPanel.setBackground(new Color(18, 18, 18));
+        titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        section.add(titleLabel);
+        section.add(Box.createVerticalStrut(20));
 
-        // Add button
-        addButton = new Button1("+");
-        addButton.setPreferredSize(new Dimension(40, 40));
-        
-        // Modify button
-        modifyButton = new Button1("Modifier");
-        modifyButton.addActionListener(e -> toggleEditMode());
-
-        buttonsPanel.add(addButton);
-        buttonsPanel.add(Box.createHorizontalStrut(10));
-        buttonsPanel.add(modifyButton);
-
-        header.add(titleLabel, BorderLayout.WEST);
-        header.add(buttonsPanel, BorderLayout.EAST);
-
-        return header;
-    }
-
-    private JPanel createComicsGrid() {
-        JPanel grid = new JPanel(new GridLayout(0, 5, 10, 10));
+        JPanel grid = new JPanel(new GridLayout(1, 10, 10, 0));
         grid.setBackground(new Color(18, 18, 18));
         grid.setName("CollectionGrid");
 
         List<Issue> collectionComics = getCollectionComics();
+
         for (Issue comic : collectionComics) {
             JPanel coverPanel = createCoverPanel(comic.getImageUrl());
             grid.add(coverPanel);
         }
 
-        return grid;
+        section.add(grid);
+        return section;
     }
 
     private JPanel createCoverPanel(String imagePath) {
@@ -129,61 +72,12 @@ public class CollectionSection {
         Image scaledImage = coverIcon.getImage().getScaledInstance(150, 225, Image.SCALE_SMOOTH);
         JLabel coverLabel = new JLabel(new ImageIcon(scaledImage));
 
-        // Checkbox for selection (initially invisible)
-        JCheckBox selectBox = new JCheckBox();
-        selectBox.setBackground(new Color(18, 18, 18));
-        selectBox.setVisible(false);
-
-        panel.add(coverLabel, BorderLayout.CENTER);
-        panel.add(selectBox, BorderLayout.NORTH);
+        panel.add(coverLabel);
         return panel;
-    }
-
-    private void toggleEditMode() {
-        isEditMode = !isEditMode;
-        modifyButton.setText(isEditMode ? "Supprimer" : "Modifier");
-        
-        // Toggle checkboxes visibility
-        Component[] components = getComicsGrid().getComponents();
-        for (Component comp : components) {
-            if (comp instanceof JPanel) {
-                Component[] subComps = ((JPanel) comp).getComponents();
-                for (Component subComp : subComps) {
-                    if (subComp instanceof JCheckBox) {
-                        subComp.setVisible(isEditMode);
-                    }
-                }
-            }
-        }
-    }
-    
-    private JPanel getComicsGrid() {
-        Component[] components = getParentSection().getComponents();
-        for (Component comp : components) {
-            if (comp instanceof JPanel && "CollectionGrid".equals(comp.getName())) {
-                return (JPanel) comp;
-            }
-        }
-        return null;
-    }
-    private JPanel getParentSection() {
-        Container parent = headerPanel.getParent();
-        while (parent != null && !"CollectionSection".equals(parent.getName())) {
-            parent = parent.getParent();
-        }
-        return (JPanel) parent;
     }
 
     private List<Issue> getCollectionComics() {
         return Collections.emptyList();
-    }
-
-    public Button1 getAddButton() {
-        return addButton;
-    }
-
-    public Button1 getModifyButton() {
-        return modifyButton;
     }
 
     static class RoundedBorder extends AbstractBorder {
@@ -213,7 +107,7 @@ public class CollectionSection {
 
         @Override
         public boolean isBorderOpaque() {
-            return false;
-        }
+        return false;
     }
+}
 }
