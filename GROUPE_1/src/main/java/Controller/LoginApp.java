@@ -17,6 +17,7 @@ import View.MainView;
 public class LoginApp {
     private LoginView loginView;
     private MainView mainView;
+    private int userId;
 
     public LoginApp(LoginView loginView, MainView mainView) {
         this.loginView = loginView;
@@ -30,13 +31,18 @@ public class LoginApp {
         String username = loginView.getUsernameField().getText();
         String password = new String(loginView.getPasswordField().getPassword());
 
-        // Utilisation de la méthode authenticateUser pour vérifier les informations dans la BDD
-        if (User.authenticateUser(username, password)) {
+        // Utilisation de la nouvelle méthode pour récupérer l'ID de l'utilisateur
+        int userId = User.authenticateUserAndGetId(username, password);
+
+        if (userId != -1) {
+        	this.userId = userId;
             // Naviguer vers la page d'accueil après la connexion réussie
+            JOptionPane.showMessageDialog(loginView, "Connexion réussie ! ID de l'utilisateur : " + userId, "Succès", JOptionPane.INFORMATION_MESSAGE);
             mainView.showPage("HomePage");
         } else {
             // Afficher un message d'erreur si les informations sont incorrectes
             JOptionPane.showMessageDialog(loginView, "Identifiant ou mot de passe incorrect.", "Erreur", JOptionPane.ERROR_MESSAGE);
         }
     }
+
 }
