@@ -27,9 +27,3 @@ public class MainApp {
     }
 }
 
-
-/*
-// Pour arrêter le serveur quand on quitte :
-Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-    mainBDD.stopDatabase();
-*/

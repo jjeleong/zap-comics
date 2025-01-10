@@ -35,7 +35,7 @@ import org.jsoup.select.Elements;
  */
 public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
-    private static final String API_KEY = "1a582c946b0b328eea2d5389e530355572e95a27";
+    private static final String API_KEY = "505c68346738cb1294219f7950e0aa8f0cb15667";
 
     private final ExecutorService executor = Executors.newFixedThreadPool(20);
     private final HttpClient client = HttpClient.newBuilder()
