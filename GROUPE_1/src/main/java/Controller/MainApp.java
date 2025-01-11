@@ -1,5 +1,7 @@
 package Controller;
 
+import javax.swing.JPanel;
+
 import Model.SearchModel;
 import View.MainView;
 
@@ -21,8 +23,22 @@ public class MainApp {
 
         MainController controller = new MainController(model, mainView);
 
+        // Configurer la mise à jour automatique de la collection
+        setupCollectionUpdates(mainView);
+
         // Afficher la fenêtre principale
         mainView.setVisible(true);
+    }
+
+    private static void setupCollectionUpdates(MainView mainView) {
+        // Mettre à jour la collection toutes les 30 secondes
+        javax.swing.Timer timer = new javax.swing.Timer(30000, e -> {
+            JPanel collectionSection = mainView.findCollectionSection();
+            if (collectionSection != null) {
+                mainView.getCollectionSection().updateMyCollectionSection(collectionSection);
+            }
+        });
+        timer.start();
     }
 }
 
