@@ -130,10 +130,9 @@ public class CollectionPage extends JPanel {
         panel.add(checkBoxPanel, BorderLayout.NORTH);
         panel.add(coverPlaceholder, BorderLayout.CENTER);
         return panel;
-    }
+        }
 
-
-    private void promptForCollection() {
+        private void promptForCollection() {
         String collectionName = JOptionPane.showInputDialog(
             this,
             "Enter collection name:",
@@ -144,17 +143,22 @@ public class CollectionPage extends JPanel {
         if (collectionName != null && !collectionName.trim().isEmpty()) {
             addCollection(collectionName.trim());
         }
-    }
+        }
 
-    private void addCollection(String collectionName) {
+        private void addCollection(String collectionName) {
         if (!collections.contains(collectionName)) {
             collections.add(collectionName);
+
+            // Panel contenant la collection et le bouton "Supprimer"
+            JPanel collectionPanel = new JPanel(new BorderLayout());
+            collectionPanel.setBackground(new Color(18, 18, 18));
+            collectionPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
             // Créer le bouton de collection
             JButton collectionButton = new JButton(collectionName);
             collectionButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-            collectionButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
             collectionButton.setBackground(new Color(18, 18, 18));
+            collectionButton.setFont(new Font("Arial", Font.BOLD, 16));
             collectionButton.setForeground(Color.WHITE);
             collectionButton.setBorderPainted(false);
             collectionButton.setFocusPainted(false);
@@ -162,9 +166,27 @@ public class CollectionPage extends JPanel {
             // Action lors du clic sur une collection
             collectionButton.addActionListener(e -> selectCollection(collectionName));
             
+            // Bouton "Delete"
+            if (!collectionName.equals("Ma collection")) {
+                JButton deleteButton = new JButton("X");
+                deleteButton.setBackground(new Color(255, 69, 58)); // Rouge
+                deleteButton.setForeground(Color.WHITE);
+                deleteButton.setFocusPainted(false);
+                deleteButton.setBorderPainted(false);
+                deleteButton.setFont(new Font("Arial", Font.BOLD, 12));
+                deleteButton.setPreferredSize(new Dimension(25, 25));
+                deleteButton.setMargin(new Insets(0, 0, 0, 0));
+                // Action pour supprimer la collection
+                deleteButton.addActionListener(e -> deleteCollection(collectionName, collectionPanel));    
+                collectionPanel.add(deleteButton, BorderLayout.EAST);    
+            }
+
+            // Ajout des boutons au panel
+            collectionPanel.add(collectionButton, BorderLayout.CENTER);
+
             // Ajouter un espacement entre les collections
             collectionListPanel.add(Box.createVerticalStrut(10));
-            collectionListPanel.add(collectionButton);
+            collectionListPanel.add(collectionPanel);
             
             // Sélectionner la nouvelle collection
             selectCollection(collectionName);
@@ -172,7 +194,35 @@ public class CollectionPage extends JPanel {
             revalidate();
             repaint();
         }
+        }
+
+    private void deleteCollection(String collectionName, JPanel collectionPanel) {
+        int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to delete the collection \"" + collectionName + "\"?",
+            "Confirm Delete",
+            JOptionPane.YES_NO_OPTION
+        );
+    
+        if (confirm == JOptionPane.YES_OPTION) {
+            collections.remove(collectionName);
+            collectionListPanel.remove(collectionPanel);
+    
+            // Si la collection supprimée est la collection sélectionnée
+            if (collectionName.equals(selectedCollection)) {
+                selectedCollection = null;
+                selectedCollectionPanel.removeAll();
+                JLabel defaultLabel = new JLabel("No collection selected");
+                defaultLabel.setForeground(Color.WHITE);
+                defaultLabel.setHorizontalAlignment(SwingConstants.CENTER);
+                selectedCollectionPanel.add(defaultLabel, BorderLayout.CENTER);
+            }
+    
+            revalidate();
+            repaint();
+        }
     }
+    
 
     private void toggleEditMode() {
         isEditMode = !isEditMode;
