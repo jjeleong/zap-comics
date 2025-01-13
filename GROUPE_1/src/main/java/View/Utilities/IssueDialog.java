@@ -14,6 +14,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.net.URL;
+import java.util.Arrays;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -198,6 +199,9 @@ public class IssueDialog {
                 int comicId = Integer.parseInt(issue.getId());
 
                 // Assume collectionId is obtained or predefined
+                Collection userCollection = new Collection("My Collection", currentUserId, Arrays.asList(comicId));
+                userCollection.addCollection();
+
                 int collectionId = 1; // Remplacez par l'ID de la collection appropriée
 
                 // Associate the comic with the user in the database

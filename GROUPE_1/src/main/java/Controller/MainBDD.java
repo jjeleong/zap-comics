@@ -112,7 +112,7 @@ public class MainBDD {
         String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
                 + "id INT PRIMARY KEY, "
                 + "title VARCHAR(255) NOT NULL UNIQUE, "
-                + "date_of_release DATE, "
+                + "release_date DATE, "
                 + "image_url VARCHAR(255), "
                 + "description TEXT, "
                 + "issue_number INT, "

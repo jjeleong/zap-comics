@@ -1,11 +1,18 @@
 package Controller.BDD;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Comic {
+
     private int id;
     private String title;
     private LocalDate dateOfRelease;
@@ -19,12 +26,12 @@ public class Comic {
 
     // Constructeurs
     public Comic(String title, LocalDate dateOfRelease, String imageUrl, String description, int issueNumber, String deck) {
-        this.title = title;
-        this.dateOfRelease = dateOfRelease;
-        this.imageUrl = imageUrl;
-        this.description = description;
+        this.title = title != null ? title : "Unknown Title";
+        this.dateOfRelease = dateOfRelease != null ? dateOfRelease : LocalDate.now();
+        this.imageUrl = imageUrl != null ? imageUrl : "No Image";
+        this.description = description != null ? description : "No Description";
         this.issueNumber = issueNumber;
-        this.deck = deck;
+        this.deck = deck != null ? deck : "No Deck";
         this.teamCredits = new ArrayList<>();
         this.characterCredits = new ArrayList<>();
         this.storyArcCredits = new ArrayList<>();
@@ -106,7 +113,7 @@ public class Comic {
     // Méthode pour ajouter un comic à la base de données
     public void addComic(Connection conn) {
         String query = "INSERT INTO comics (title, date_of_release, image_url, description, issue_number, deck) "
-                     + "VALUES (?, ?, ?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, title);
             stmt.setDate(2, Date.valueOf(dateOfRelease));
@@ -145,8 +152,7 @@ public class Comic {
     // Méthode pour récupérer les notes moyennes d'un comic
     public double getAverageRating() {
         String query = "SELECT AVG(rating) AS average_rating FROM ratings WHERE comic_id = ?";
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-             PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setInt(1, this.id); // ID du comic
             ResultSet rs = stmt.executeQuery();
@@ -164,8 +170,8 @@ public class Comic {
 
     @Override
     public String toString() {
-        return "Comic [id=" + id + ", title=" + title + ", dateOfRelease=" + dateOfRelease 
-                + ", imageUrl=" + imageUrl + ", description=" + description 
+        return "Comic [id=" + id + ", title=" + title + ", dateOfRelease=" + dateOfRelease
+                + ", imageUrl=" + imageUrl + ", description=" + description
                 + ", issueNumber=" + issueNumber + ", deck=" + deck + "]";
     }
 }
