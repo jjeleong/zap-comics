@@ -1,23 +1,46 @@
 package View.Utilities;
 
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.net.URL;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 
+import Controller.BDD.Collection;
+import Controller.BDD.ComicDAO;
 import Controller.BDD.Rating;
 import Model.Issue;
 
 /**
  * IssueDialog class
- * 
- * Classe pour afficher les détails d'un comics dans une boîte de dialogue personnalisée
+ *
+ * Classe pour afficher les détails d'un comics dans une boîte de dialogue
+ * personnalisée
  */
 public class IssueDialog {
+
     private Point initialClick;
     private final Rating ratingManager;
 
@@ -161,11 +184,36 @@ public class IssueDialog {
         addToCollectionButton.setBackground(new Color(70, 130, 180));
         addToCollectionButton.setForeground(Color.WHITE);
         addToCollectionButton.setFocusPainted(false);
+        // ...existing code...
+
         addToCollectionButton.addActionListener(e -> {
-            JOptionPane.showMessageDialog(null,
-                    "Comic added to your collection!",
-                    "Success",
-                    JOptionPane.INFORMATION_MESSAGE);
+            try {
+                // Utilisez l'ID de l'utilisateur stocké
+                int currentUserId = 1;
+
+                // Save the comic from the issue
+                ComicDAO.saveComicFromIssue(issue);
+
+                // Get the comic ID (assuming the comic ID is the same as the issue ID)
+                int comicId = Integer.parseInt(issue.getId());
+
+                // Assume collectionId is obtained or predefined
+                int collectionId = 1; // Remplacez par l'ID de la collection appropriée
+
+                // Associate the comic with the user in the database
+                Collection.addComicToCollection(currentUserId, collectionId, comicId);
+
+                JOptionPane.showMessageDialog(null,
+                        "Comic added to your collection!",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(null,
+                        "Error adding comic to your collection: " + ex.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
         });
 
         gbc.gridy++;
@@ -188,6 +236,7 @@ public class IssueDialog {
     }
 
     private static class DarkScrollBarUI extends BasicScrollBarUI {
+
         @Override
         protected void configureScrollBarColors() {
             this.thumbColor = Color.GRAY;

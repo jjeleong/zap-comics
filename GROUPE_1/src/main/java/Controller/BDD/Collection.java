@@ -1,9 +1,15 @@
 package Controller.BDD;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 
 public class Collection {
+
     private int id;
     private String name;
     private int userId; // ID de l'utilisateur auquel la collection appartient
@@ -18,24 +24,35 @@ public class Collection {
 
     // Méthode pour ajouter une collection à la base de données
     public void addCollection() {
+        String checkCollectionQuery = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
         String insertCollectionQuery = "INSERT INTO collection (name, user_id) VALUES (?, ?)";
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-             PreparedStatement stmt = conn.prepareStatement(insertCollectionQuery, Statement.RETURN_GENERATED_KEYS)) {
-             
+
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement checkStmt = conn.prepareStatement(checkCollectionQuery); PreparedStatement insertStmt = conn.prepareStatement(insertCollectionQuery, Statement.RETURN_GENERATED_KEYS)) {
+
+            // Vérifier si la collection existe déjà
+            checkStmt.setString(1, name);
+            checkStmt.setInt(2, userId);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (rs.next()) {
+                    System.out.println("La collection existe déjà.");
+                    return;
+                }
+            }
+
             // Insérer la collection
-            stmt.setString(1, name);
-            stmt.setInt(2, userId);
-            stmt.executeUpdate();
-            
+            insertStmt.setString(1, name);
+            insertStmt.setInt(2, userId);
+            insertStmt.executeUpdate();
+
             // Récupérer l'ID généré pour la collection
-            try (ResultSet rs = stmt.getGeneratedKeys()) {
+            try (ResultSet rs = insertStmt.getGeneratedKeys()) {
                 if (rs.next()) {
                     this.id = rs.getInt(1);
                 }
             }
 
             // Ajouter les comics associés à cette collection
-            addComicsToCollection(conn, comicIds);
+            addComicsToCollection(conn, this.id, comicIds);
 
             System.out.println("Collection ajoutée avec succès.");
         } catch (SQLException e) {
@@ -44,53 +61,85 @@ public class Collection {
         }
     }
 
-    // Méthode pour ajouter les comics associés à la collection dans la table de jointure
-    private void addComicsToCollection(Connection conn, List<Integer> comicIds) throws SQLException {
+    // Méthode pour ajouter un comic à une collection
+    public static void addComicToCollection(int userId, int collectionId, int comicId) {
         String checkComicQuery = "SELECT COUNT(*) FROM comics WHERE id = ?";
         String insertJointureQuery = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
-        
-        for (int comicId : comicIds) {
+
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement checkStmt = conn.prepareStatement(checkComicQuery); PreparedStatement insertStmt = conn.prepareStatement(insertJointureQuery)) {
+
             // Vérifier si le comic existe dans la table `comics`
-            try (PreparedStatement checkStmt = conn.prepareStatement(checkComicQuery)) {
-                checkStmt.setInt(1, comicId);
-                try (ResultSet rs = checkStmt.executeQuery()) {
-                    if (rs.next() && rs.getInt(1) == 0) {
-                        System.err.println("Comic avec l'ID " + comicId + " n'existe pas. Ignoré.");
-                        continue; // Passer au prochain comic
-                    }
+            checkStmt.setInt(1, comicId);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (rs.next() && rs.getInt(1) == 0) {
+                    System.err.println("Comic avec l'ID " + comicId + " n'existe pas. Ignoré.");
+                    return; // Passer au prochain comic
                 }
             }
 
             // Ajouter le comic dans la table de jointure
-            try (PreparedStatement insertStmt = conn.prepareStatement(insertJointureQuery)) {
-                insertStmt.setInt(1, this.id); // ID de la collection
-                insertStmt.setInt(2, comicId); // ID du comic
+            insertStmt.setInt(1, collectionId); // ID de la collection
+            insertStmt.setInt(2, comicId); // ID du comic
+            insertStmt.executeUpdate();
+            System.out.println("Comic avec l'ID " + comicId + " ajouté à la collection.");
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de l'ajout du comic avec l'ID " + comicId + " : " + e.getMessage());
+        }
+    }
+
+// Méthode pour ajouter des comics à une collection
+    private void addComicsToCollection(Connection conn, int collectionId, List<Integer> comicIds) throws SQLException {
+        String insertJointureQuery = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
+
+        try (PreparedStatement insertStmt = conn.prepareStatement(insertJointureQuery)) {
+            for (int comicId : comicIds) {
+                insertStmt.setInt(1, collectionId);
+                insertStmt.setInt(2, comicId);
                 insertStmt.executeUpdate();
-                System.out.println("Comic avec l'ID " + comicId + " ajouté à la collection.");
-            } catch (SQLException e) {
-                System.err.println("Erreur lors de l'ajout du comic avec l'ID " + comicId + " : " + e.getMessage());
             }
         }
     }
 
-    // Getter pour l'ID de la collection
+// Méthode pour supprimer un comic d'une collection
+    public static void removeComicFromCollection(int userId, int collectionId, int comicId) {
+        String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
+
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            // Assurez-vous que la collection_id est déjà définie dans la classe
+            stmt.setInt(1, collectionId);  // L'ID de la collection
+            stmt.setInt(2, comicId);  // L'ID du comic à supprimer
+
+            // Exécuter la suppression
+            int rowsAffected = stmt.executeUpdate();
+
+            if (rowsAffected > 0) {
+                System.out.println("Le comic a été supprimé de la collection.");
+            } else {
+                System.out.println("Aucun comic trouvé avec cet ID dans la collection.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+// Getter pour l'ID de la collection
     public int getId() {
         return id;
     }
-    
+
     public void removeComicFromCollection(int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
-        
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            
+
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+
             // Assurez-vous que la collection_id est déjà définie dans la classe
             stmt.setInt(1, this.id);  // L'ID de la collection
             stmt.setInt(2, comicId);  // L'ID du comic à supprimer
-            
+
             // Exécuter la suppression
             int rowsAffected = stmt.executeUpdate();
-            
+
             if (rowsAffected > 0) {
                 System.out.println("Le comic a été supprimé de la collection.");
             } else {
