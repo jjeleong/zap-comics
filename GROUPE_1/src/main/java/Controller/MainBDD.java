@@ -1,6 +1,12 @@
 package Controller;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 import org.h2.tools.Server;
 
 import Controller.BDD.User;
@@ -102,22 +108,6 @@ public class MainBDD {
         }
     }
 
-    private boolean doesUserExist(Connection conn, String username) {
-        String query = "SELECT COUNT(*) FROM users WHERE username = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, username);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1) > 0;
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Erreur lors de la vérification de l'existence de l'utilisateur : " + e.getMessage());
-            e.printStackTrace();
-        }
-        return false;
-    }
-
     private void createTables(Connection conn) {
         String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
                 + "id INT PRIMARY KEY, "
@@ -164,44 +154,6 @@ public class MainBDD {
             System.out.println("Tables créées avec succès.");
         } catch (SQLException e) {
             System.err.println("Erreur lors de la création des tables : " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    public void initializeDatabase() {
-        try {
-            // Démarrer le serveur H2 en mode TCP
-            h2ServerTcp = Server.createTcpServer("-tcp", "-tcpAllowOthers", "-tcpPort", "9092").start();
-            h2ServerWeb = Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082").start();
-            System.out.println("Serveur H2 démarré aux adresses suivantes :");
-            System.out.println("TCP: jdbc:h2:tcp://localhost:9092/~/bdd_projet");
-            System.out.println("Web: http://localhost:8082");
-
-            try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
-                System.out.println("Connexion à la base de données H2 réussie !");
-
-                // Créer les tables si elles n'existent pas
-                createTables(conn);
-
-                // Vérifier et créer les utilisateurs tests si nécessaire
-                if (!doesUserExist(conn, "admin")) {
-                    User admin = new User("admin", "test");
-                    admin.addUser();
-                    System.out.println("Utilisateur 'admin' créé.");
-                }
-
-                if (!doesUserExist(conn, "test")) {
-                    User testUser = new User("test", "test");
-                    testUser.addUser();
-                    System.out.println("Utilisateur 'test' créé.");
-                }
-
-            } catch (SQLException e) {
-                System.err.println("Erreur lors de la connexion ou initialisation des données : " + e.getMessage());
-                e.printStackTrace();
-            }
-        } catch (SQLException e) {
-            System.err.println("Erreur lors du démarrage du serveur H2 : " + e.getMessage());
             e.printStackTrace();
         }
     }
