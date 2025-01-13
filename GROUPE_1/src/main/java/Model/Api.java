@@ -89,11 +89,12 @@ public class Api {
                                                            .uri(new URI(urlCharacterDetails))
                                                            .GET()
                                                            .build();
-                    HttpResponse<String> characterDetailsResponse = client.send(requestIssues, HttpResponse.BodyHandlers.ofString());
+                    HttpResponse<String> characterDetailsResponse = client.send(requestIssues, HttpResponse.BodyHandlers.ofString());                  
 
                     if (characterDetailsResponse.statusCode() == 200) {
                         JSONObject characterDetailsJson = new JSONObject(characterDetailsResponse.body());
                         JSONObject characterResults = characterDetailsJson.optJSONObject("results");
+                        System.out.println("Réponse Brute: " + characterResults);
 
                         if (characterResults != null) {
                             JSONArray issueCredits = characterResults.optJSONArray("issue_credits");
@@ -108,12 +109,13 @@ public class Api {
                                     int issueNumber = issueJson.optInt("issue_number", 0);
                                     LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
                                     String issueDeck = issueJson.optString("deck", "No summary available");
+                                    String siteURL = issueJson.optString("site_detail_url","no url ");
                                     
                                     JSONObject imageObject = issueJson.optJSONObject("image");
                                     String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
 
 
-                                    issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck));
+                                    issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck,siteURL));
                                 }
                             }
                         }
@@ -556,11 +558,7 @@ public class Api {
         }
     }
 
-	private CompletableFuture<HttpResponse<String>> searchIssuesWithFilters(String string, String string2,
-			String string3, int i) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	
 
     
 }
