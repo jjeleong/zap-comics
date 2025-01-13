@@ -101,11 +101,4 @@ public class Collection {
         }
     }
 
-    public String getName() {
-        return name;
-    }
-    
-    public List<Integer> getComicIds() {
-        return comicIds;
-    }
 }

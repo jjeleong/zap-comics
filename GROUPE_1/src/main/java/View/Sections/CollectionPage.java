@@ -30,7 +30,7 @@ public class CollectionPage extends JPanel {
         createContentPanel();
 
         // Add default collection
-        addCollection("My collection");
+        addCollection("Ma collection");
     }
 
     private JPanel createContentPanel() {
@@ -71,7 +71,7 @@ public class CollectionPage extends JPanel {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(new Color(18, 18, 18));
 
-        JLabel titleLabel = new JLabel("Collections");
+        JLabel titleLabel = new JLabel("My Collection");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 0));
@@ -167,7 +167,7 @@ public class CollectionPage extends JPanel {
             collectionButton.addActionListener(e -> selectCollection(collectionName));
             
             // Bouton "Delete"
-            if (!collectionName.equals("My collection")) {
+            if (!collectionName.equals("Ma collection")) {
                 JButton deleteButton = new JButton("X");
                 deleteButton.setBackground(new Color(255, 69, 58)); // Rouge
                 deleteButton.setForeground(Color.WHITE);

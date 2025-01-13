@@ -101,7 +101,7 @@ public final class MainView extends JFrame {
         tabPanel.setBackground(new Color(18, 18, 18));
         homeButton = new Button1("Home");
         newButton = new Button1("News");
-        collectionButton = new Button1("Collections");
+        collectionButton = new Button1("My Collection");
         tabPanel.add(homeButton);
         tabPanel.add(newButton);
         tabPanel.add(collectionButton);
@@ -216,16 +216,6 @@ public final class MainView extends JFrame {
         cardLayout.show(cardPanel, pageName);
         revalidate();
         repaint();
-    }
-
-    //Permet de MAJ la collection
-    public JPanel findCollectionSection() {
-        for (Component comp : getContentPane().getComponents()) {
-            if (comp instanceof JPanel && "CollectionSection".equals(comp.getName())) {
-                return (JPanel) comp;
-            }
-        }
-        return null;
     }
 
  // Méthode pour afficher les résultats de recherche
@@ -350,9 +340,6 @@ public final class MainView extends JFrame {
     }
 
     public CollectionSection getCollectionSection() {
-        if (collectionSection == null) {
-            collectionSection = new CollectionSection();
-        }
         return collectionSection;
     }
 

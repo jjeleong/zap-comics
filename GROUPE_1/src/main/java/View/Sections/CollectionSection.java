@@ -13,8 +13,6 @@ import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.util.Collections;
 import java.util.List;
-import java.sql.*;
-import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -25,82 +23,9 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.AbstractBorder;
 
-import Controller.BDD.Collection;
 import Model.Issue;
 
 public class CollectionSection {
-    private List<Collection> allCollections;
-    private static final String DB_URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;";
-    private static final String DB_USER = "sa";
-    private static final String DB_PASSWORD = "";
-
-    public CollectionSection() {
-        this.allCollections = loadCollections();
-    }
-
-    private List<Collection> loadCollections() {
-        List<Collection> collections = new ArrayList<>();
-        String query = "SELECT c.id, c.name, c.user_id, cc.comic_id " +
-                      "FROM collection c " +
-                      "LEFT JOIN collection_comics cc ON c.id = cc.collection_id";
-                      
-        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-             PreparedStatement stmt = conn.prepareStatement(query);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                int userId = rs.getInt("user_id");
-                List<Integer> comicIds = new ArrayList<>();
-                
-                // Add the current comic_id if it exists
-                int comicId = rs.getInt("comic_id");
-                if (!rs.wasNull()) {
-                    comicIds.add(comicId);
-                }
-                
-                // Continue reading for the same collection to get all comic_ids
-                while (rs.next() && rs.getInt("id") == id) {
-                    comicId = rs.getInt("comic_id");
-                    if (!rs.wasNull()) {
-                        comicIds.add(comicId);
-                    }
-                }
-                rs.previous(); // Move back one row since we went one too far
-                
-                collections.add(new Collection(name, userId, comicIds));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return collections;
-    }
-
-    private List<Issue> getComicsFromDatabase(List<Integer> comicIds) {
-        if (comicIds == null || comicIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-        
-        List<Issue> comics = new ArrayList<>();
-        String query = "SELECT id, title, image_url FROM comics WHERE id IN (" + 
-                      String.join(",", comicIds.stream().map(String::valueOf).toArray(String[]::new)) + ")";
-                      
-        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-             PreparedStatement stmt = conn.prepareStatement(query);
-             ResultSet rs = stmt.executeQuery()) {
-    
-            while (rs.next()) {
-                String id = String.valueOf(rs.getInt("id"));
-                String title = rs.getString("title");
-                String imageUrl = rs.getString("image_url");
-                comics.add(new Issue(id, title, imageUrl, "", null, 0, ""));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return comics;
-    }
 
     public JPanel createCollectionSection() {
         JPanel section = new JPanel();
@@ -113,7 +38,7 @@ public class CollectionSection {
         section.setPreferredSize(new Dimension(1200, 400));
         section.setName("CollectionSection");
 
-        JLabel titleLabel = new JLabel("My collection");
+        JLabel titleLabel = new JLabel("My Collection");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
@@ -135,32 +60,6 @@ public class CollectionSection {
         return section;
     }
 
-        // Méthode pour récupérer la collection "My Collection"
-        private Collection getMyCollection() {
-            for (Collection collection : allCollections) {
-                if (collection.getName().equals("My Collection")) {
-                    return collection;
-                }
-            }
-            return null;
-        }
-
-    //Synchonisation de la collection par défaut
-    public void updateMyCollectionSection(JPanel section) {
-        Collection myCollection = getMyCollection();
-        List<Issue> issues = myCollection != null ? getComicsFromDatabase(myCollection.getComicIds()) : new ArrayList<>();
-        section.removeAll();
-
-        for (Issue issue : issues) {
-            JPanel coverPanel = createCoverPanel(issue.getImageUrl());
-            section.add(coverPanel);
-        }
-
-        section.revalidate();
-        section.repaint();
-    }
-
-
     private JPanel createCoverPanel(String imagePath) {
         JPanel panel = new JPanel();
         panel.setBackground(new Color(18, 18, 18));
@@ -178,11 +77,7 @@ public class CollectionSection {
     }
 
     private List<Issue> getCollectionComics() {
-        Collection myCollection = getMyCollection();
-    if (myCollection == null) {
-        return new ArrayList<>();
-    }
-    return getComicsFromDatabase(myCollection.getComicIds());
+        return Collections.emptyList();
     }
 
     static class RoundedBorder extends AbstractBorder {
