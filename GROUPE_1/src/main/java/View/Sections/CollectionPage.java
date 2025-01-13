@@ -1,6 +1,8 @@
 package View.Sections;
 
 import java.awt.*;
+import java.time.LocalDate;
+
 import javax.swing.*;
 import java.util.List;
 import java.util.ArrayList;
@@ -34,7 +36,22 @@ public class CollectionPage extends JPanel {
 
         // Add default collection
         addCollection("Ma collection");
+
+        // Comics pour les tests
+        addTestComics();
     }
+
+    private void addTestComics() {
+    List<Issue> testComics = new ArrayList<>();
+    testComics.add(new Issue("1", "Spider-Man", "path/to/spiderman.jpg", "A great comic", LocalDate.now(), 1, "Summary"));
+    testComics.add(new Issue("2", "Batman", "path/to/batman.jpg", "A dark knight", LocalDate.now(), 1, "Summary"));
+    testComics.add(new Issue("3", "Iron Man", "path/to/ironman.jpg", "A genius billionaire", LocalDate.now(), 1, "Summary"));
+
+    collectionComics.put("Ma collection", testComics);
+
+    // Sélectionner la collection pour mettre à jour l'affichage
+    selectCollection("Ma collection");
+}
 
     private JPanel createContentPanel() {
         contentPanel = new JPanel(new BorderLayout());
