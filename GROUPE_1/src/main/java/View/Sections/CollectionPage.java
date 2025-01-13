@@ -20,6 +20,7 @@ public class CollectionPage extends JPanel {
     private String selectedCollection;
     private boolean isEditMode = false;
     private java.util.Map<String, List<Issue>> collectionComics;
+    
 
     public CollectionPage() {
         setBackground(new Color(18, 18, 18));
@@ -101,8 +102,8 @@ public class CollectionPage extends JPanel {
         grid.setBackground(new Color(18, 18, 18));
         grid.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        List<Issue> currentCollectionComics = collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
-        for (Issue comic : currentCollectionComics) {
+        List<Issue> collectionComics = getCollectionComics();
+        for (Issue comic : collectionComics) {
             JPanel coverPanel = createCoverPanel(comic.getImageUrl());
             comicPanels.add(coverPanel);
             grid.add(coverPanel);
@@ -112,7 +113,8 @@ public class CollectionPage extends JPanel {
     }
 
     // Méthode pour rafraîchir l'affichage de la collection
-    private void refreshCollectionDisplay() {
+    private void updateComicPanels() {
+        comicPanels.clear();
         if (selectedCollection != null) {
             selectedCollectionPanel.removeAll();
             
@@ -121,14 +123,30 @@ public class CollectionPage extends JPanel {
             collectionTitle.setForeground(Color.WHITE);
             collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
             
-            JPanel comicsGrid = createComicsGrid();
-            JScrollPane scrollPane = new JScrollPane(comicsGrid);
-            scrollPane.setBorder(null);
-            scrollPane.getViewport().setBackground(new Color(18, 18, 18));
+            List<Issue> currentComics = collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
             
-            selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-            selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
-            
+            if (currentComics.isEmpty()) {
+                
+                JPanel emptyPanel = new JPanel(new GridBagLayout());
+                emptyPanel.setBackground(new Color(18, 18, 18));
+                
+                JLabel emptyLabel = new JLabel("The collection is empty");
+                emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+                emptyLabel.setForeground(Color.WHITE);
+                
+                emptyPanel.add(emptyLabel);
+                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+                selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
+            } else {
+                JPanel comicsGrid = createComicsGrid();
+                JScrollPane scrollPane = new JScrollPane(comicsGrid);
+                scrollPane.setBorder(null);
+                scrollPane.getViewport().setBackground(new Color(18, 18, 18));
+                
+                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+                selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
+            }
+
             selectedCollectionPanel.revalidate();
             selectedCollectionPanel.repaint();
         }
@@ -285,14 +303,32 @@ public class CollectionPage extends JPanel {
         collectionTitle.setForeground(Color.WHITE);
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
         
-        // Grille de comics
-        JPanel comicsGrid = createComicsGrid();
-        JScrollPane scrollPane = new JScrollPane(comicsGrid);
-        scrollPane.setBorder(null);
-        scrollPane.getViewport().setBackground(new Color(18, 18, 18));
+        // Vérifier si la collection est vide
+        List<Issue> collectionComics = getCollectionComics();
         
-        selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-        selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
+        if (collectionComics.isEmpty()) {
+            // Créer un panel pour le message "Collection vide"
+            JPanel emptyPanel = new JPanel(new GridBagLayout());
+            emptyPanel.setBackground(new Color(18, 18, 18));
+            
+            JLabel emptyLabel = new JLabel("The collection is empty");
+            emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+            emptyLabel.setForeground(Color.WHITE);
+            
+            emptyPanel.add(emptyLabel);
+            
+            selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+            selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
+        } else {
+            // Grille de comics si la collection n'est pas vide
+            JPanel comicsGrid = createComicsGrid();
+            JScrollPane scrollPane = new JScrollPane(comicsGrid);
+            scrollPane.setBorder(null);
+            scrollPane.getViewport().setBackground(new Color(18, 18, 18));
+            
+            selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+            selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
+        }
         
         revalidate();
         repaint();
@@ -323,8 +359,13 @@ public class CollectionPage extends JPanel {
             index++;
         }
         
-        currentComics.removeAll(comicsToRemove);
-        refreshCollectionDisplay();
+        // Remove selected comics from the current collection
+    currentComics.removeAll(comicsToRemove);
+    collectionComics.put(selectedCollection, currentComics);
+
+    // Update the UI to reflect the changes
+    updateComicPanels();
+    repaint();
     }
 
     private List<Issue> getCollectionComics() {
