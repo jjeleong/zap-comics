@@ -19,6 +19,7 @@ public class CollectionPage extends JPanel {
     private List<JPanel> comicPanels;
     private String selectedCollection;
     private boolean isEditMode = false;
+    private java.util.Map<String, List<Issue>> collectionComics;
 
     public CollectionPage() {
         setBackground(new Color(18, 18, 18));
@@ -26,6 +27,7 @@ public class CollectionPage extends JPanel {
         
         collections = new ArrayList<>();
         comicPanels = new ArrayList<>();
+        collectionComics = new java.util.HashMap<>();
 
         createContentPanel();
 
@@ -99,14 +101,37 @@ public class CollectionPage extends JPanel {
         grid.setBackground(new Color(18, 18, 18));
         grid.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        List<Issue> collectionComics = getCollectionComics();
-        for (Issue comic : collectionComics) {
+        List<Issue> currentCollectionComics = collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
+        for (Issue comic : currentCollectionComics) {
             JPanel coverPanel = createCoverPanel(comic.getImageUrl());
             comicPanels.add(coverPanel);
             grid.add(coverPanel);
         }
 
         return grid;
+    }
+
+    // Méthode pour rafraîchir l'affichage de la collection
+    private void refreshCollectionDisplay() {
+        if (selectedCollection != null) {
+            selectedCollectionPanel.removeAll();
+            
+            JLabel collectionTitle = new JLabel(selectedCollection);
+            collectionTitle.setFont(new Font("Arial", Font.BOLD, 20));
+            collectionTitle.setForeground(Color.WHITE);
+            collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
+            
+            JPanel comicsGrid = createComicsGrid();
+            JScrollPane scrollPane = new JScrollPane(comicsGrid);
+            scrollPane.setBorder(null);
+            scrollPane.getViewport().setBackground(new Color(18, 18, 18));
+            
+            selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+            selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
+            
+            selectedCollectionPanel.revalidate();
+            selectedCollectionPanel.repaint();
+        }
     }
 
     private JPanel createCoverPanel(String imagePath) {
@@ -274,37 +299,39 @@ public class CollectionPage extends JPanel {
     }
 
     private void deleteSelectedComics() {
-        List<JPanel> panelsToRemove = new ArrayList<>();
+        if (selectedCollection == null) return;
+        
+        List<Issue> currentComics = collectionComics.get(selectedCollection);
+        List<Issue> comicsToRemove = new ArrayList<>();
+        int index = 0;
         
         for (JPanel panel : comicPanels) {
-            for (Component comp : panel.getComponents()) {
+            Component[] components = panel.getComponents();
+            for (Component comp : components) {
                 if (comp instanceof JPanel) {
                     JPanel checkBoxPanel = (JPanel) comp;
                     for (Component checkBoxComp : checkBoxPanel.getComponents()) {
                         if (checkBoxComp instanceof JCheckBox) {
                             JCheckBox checkBox = (JCheckBox) checkBoxComp;
-                            if (checkBox.isSelected()) {
-                                panelsToRemove.add(panel);
+                            if (checkBox.isSelected() && index < currentComics.size()) {
+                                comicsToRemove.add(currentComics.get(index));
                             }
                         }
                     }
                 }
             }
-        }
-
-        // Remove selected panels
-        for (JPanel panel : panelsToRemove) {
-            panel.getParent().remove(panel);
-            comicPanels.remove(panel);
+            index++;
         }
         
-        // Refresh the display
-        revalidate();
-        repaint();
+        currentComics.removeAll(comicsToRemove);
+        refreshCollectionDisplay();
     }
 
     private List<Issue> getCollectionComics() {
-        return Collections.emptyList(); // To be implemented with actual data
+        if (selectedCollection == null) {
+            return Collections.emptyList();
+        }
+        return collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
     }
 
     public Button1 getAddButton() {
