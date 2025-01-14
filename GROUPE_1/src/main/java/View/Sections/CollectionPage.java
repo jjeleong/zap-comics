@@ -43,9 +43,9 @@ public class CollectionPage extends JPanel {
 
     private void addTestComics() {
     List<Issue> testComics = new ArrayList<>();
-    testComics.add(new Issue("1", "Spider-Man", "path/to/spiderman.jpg", "A great comic", LocalDate.now(), 1, "Summary"));
-    testComics.add(new Issue("2", "Batman", "path/to/batman.jpg", "A dark knight", LocalDate.now(), 1, "Summary"));
-    testComics.add(new Issue("3", "Iron Man", "path/to/ironman.jpg", "A genius billionaire", LocalDate.now(), 1, "Summary"));
+    testComics.add(new Issue("1", "Spider-Man", "ressources/spiderman.jpeg", "A great comic", LocalDate.now(), 1, "Summary"));
+    testComics.add(new Issue("2", "Batman", "ressources/batman-tome-5.jpg", "A dark knight", LocalDate.now(), 1, "Summary"));
+    testComics.add(new Issue("3", "Iron Man", "ressources/ironman.jpeg", "A genius billionaire", LocalDate.now(), 1, "Summary"));
 
     collectionComics.put("Ma collection", testComics);
 
@@ -115,13 +115,13 @@ public class CollectionPage extends JPanel {
     }
 
     private JPanel createComicsGrid() {
-        JPanel grid = new JPanel(new GridLayout(0, 5, 10, 10));
+        JPanel grid = new JPanel(new WrapLayout(FlowLayout.LEFT, 20, 20));
         grid.setBackground(new Color(18, 18, 18));
         grid.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         List<Issue> collectionComics = getCollectionComics();
         for (Issue comic : collectionComics) {
-            JPanel coverPanel = createCoverPanel(comic.getImageUrl());
+            JPanel coverPanel = createCoverPanel(comic);
             comicPanels.add(coverPanel);
             grid.add(coverPanel);
         }
@@ -169,28 +169,71 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    private JPanel createCoverPanel(String imagePath) {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(new Color(18, 18, 18));
-        panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 1));
+    private JPanel createCoverPanel(Issue comic) {
+        // Panel principal avec un BoxLayout vertical
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(new Color(24, 24, 24));
+        panel.setBorder(BorderFactory.createLineBorder(new Color(38, 38, 38), 1));
+        
+        // Dimensions fixes pour la couverture
+        int coverWidth = 120;
+        int coverHeight = 150;
 
-        // Checkbox in top-right corner
+        // Panel pour la checkbox (en mode édition)
+        JPanel checkBoxPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        checkBoxPanel.setBackground(new Color(24, 24, 24));
         JCheckBox selectBox = new JCheckBox();
-        selectBox.setBackground(new Color(18, 18, 18));
+        selectBox.setBackground(new Color(24, 24, 24));
         selectBox.setVisible(false);
-        JPanel checkBoxPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        checkBoxPanel.setBackground(new Color(18, 18, 18));
         checkBoxPanel.add(selectBox);
+        checkBoxPanel.setMaximumSize(new Dimension(coverWidth, 20));
 
-        // Placeholder pour la couverture
-        JPanel coverPlaceholder = new JPanel();
-        coverPlaceholder.setBackground(Color.DARK_GRAY);
-        coverPlaceholder.setPreferredSize(new Dimension(150, 225));
+        // Panel pour la couverture
+        JPanel coverImagePanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                // Dessiner un placeholder avec dégradé
+                GradientPaint gradient = new GradientPaint(
+                    0, 0, new Color(38, 38, 38),
+                    0, getHeight(), new Color(28, 28, 28)
+                );
+                Graphics2D g2d = (Graphics2D) g;
+                g2d.setPaint(gradient);
+                g2d.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
+        coverImagePanel.setPreferredSize(new Dimension(coverWidth, coverHeight));
+        coverImagePanel.setMaximumSize(new Dimension(coverWidth, coverHeight));
+        coverImagePanel.setMinimumSize(new Dimension(coverWidth, coverHeight));
 
-        panel.add(checkBoxPanel, BorderLayout.NORTH);
-        panel.add(coverPlaceholder, BorderLayout.CENTER);
+        // Panel pour le titre
+        JPanel titlePanel = new JPanel();
+        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
+        titlePanel.setBackground(new Color(24, 24, 24));
+        
+        JLabel titleLabel = new JLabel(comic.getTitle());
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        // Ajouter les composants
+        titlePanel.add(Box.createVerticalStrut(10));
+        titlePanel.add(titleLabel);
+        titlePanel.add(Box.createVerticalStrut(10));
+        titlePanel.setMaximumSize(new Dimension(coverWidth, 50));
+
+        panel.add(checkBoxPanel);
+        panel.add(coverImagePanel);
+        panel.add(titlePanel);
+
+        // Définir la taille fixe du panel
+        panel.setPreferredSize(new Dimension(coverWidth, coverHeight + 70));
+        panel.setMaximumSize(new Dimension(coverWidth, coverHeight + 70));
+        
         return panel;
-        }
+    }
 
         private void promptForCollection() {
         String collectionName = JOptionPane.showInputDialog(
@@ -376,13 +419,78 @@ public class CollectionPage extends JPanel {
             index++;
         }
         
-        // Remove selected comics from the current collection
+    // Remove selected comics from the current collection
     currentComics.removeAll(comicsToRemove);
     collectionComics.put(selectedCollection, currentComics);
 
     // Update the UI to reflect the changes
     updateComicPanels();
     repaint();
+    }
+
+public class WrapLayout extends FlowLayout {
+        public WrapLayout(int align, int hgap, int vgap) {
+            super(align, hgap, vgap);
+        }
+
+        @Override
+        public Dimension preferredLayoutSize(Container target) {
+            return layoutSize(target, true);
+        }
+
+        @Override
+        public Dimension minimumLayoutSize(Container target) {
+            return layoutSize(target, false);
+        }
+
+        private Dimension layoutSize(Container target, boolean preferred) {
+            synchronized (target.getTreeLock()) {
+                int targetWidth = target.getWidth();
+                if (targetWidth == 0) {
+                    targetWidth = Integer.MAX_VALUE;
+                }
+
+                int hgap = getHgap();
+                int vgap = getVgap();
+                Insets insets = target.getInsets();
+                int horizontalInsetsAndGap = insets.left + insets.right + hgap * 2;
+                int maxWidth = targetWidth - horizontalInsetsAndGap;
+
+                Dimension dim = new Dimension(0, 0);
+                int rowWidth = 0;
+                int rowHeight = 0;
+
+                int nmembers = target.getComponentCount();
+                for (int i = 0; i < nmembers; i++) {
+                    Component m = target.getComponent(i);
+                    if (m.isVisible()) {
+                        Dimension d = preferred ? m.getPreferredSize() : m.getMinimumSize();
+                        if (rowWidth + d.width > maxWidth) {
+                            addRow(dim, rowWidth, rowHeight);
+                            rowWidth = 0;
+                            rowHeight = 0;
+                        }
+                        if (rowWidth > 0) {
+                            rowWidth += hgap;
+                        }
+                        rowWidth += d.width;
+                        rowHeight = Math.max(rowHeight, d.height);
+                    }
+                }
+                addRow(dim, rowWidth, rowHeight);
+                dim.width += horizontalInsetsAndGap;
+                dim.height += insets.top + insets.bottom + vgap * 2;
+                return dim;
+            }
+        }
+
+        private void addRow(Dimension dim, int rowWidth, int rowHeight) {
+            dim.width = Math.max(dim.width, rowWidth);
+            if (dim.height > 0) {
+                dim.height += getVgap();
+            }
+            dim.height += rowHeight;
+        }
     }
 
     private List<Issue> getCollectionComics() {
