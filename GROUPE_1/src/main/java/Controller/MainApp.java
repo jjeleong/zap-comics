@@ -20,8 +20,6 @@ public class MainApp {
         LoginApp loginApp = new LoginApp(mainView.getLoginView(), mainView);
         MainController controller = new MainController(model, mainView);
 
-        
-
         // Afficher la fenêtre principale
         mainView.setVisible(true);
         

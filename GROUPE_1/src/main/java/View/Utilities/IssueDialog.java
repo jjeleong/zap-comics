@@ -197,28 +197,20 @@ public class IssueDialog {
 
         addToCollectionButton.addActionListener(e -> {
             try {
-                // Utilisez l'ID de l'utilisateur stocké
+
                 int currentUserId = 1;
 
-                // Save the comic from the issue
                 ComicDAO.saveComicFromIssue(issue);
 
-                // Get the comic ID (assuming the comic ID is the same as the issue ID)
                 int comicId = Integer.parseInt(issue.getId());
 
-                // Assume collectionId is obtained or predefined
                 Collection userCollection = new Collection("My Collection", currentUserId, Arrays.asList(comicId));
                 userCollection.addCollection();
 
-                int collectionId = 1; // Remplacez par l'ID de la collection appropriée
+                int collectionId = 1;
 
-                // Associate the comic with the user in the database
                 Collection.addComicToCollection(currentUserId, collectionId, comicId);
 
-                JOptionPane.showMessageDialog(null,
-                        "Comic added to your collection!",
-                        "Success",
-                        JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(null,
                         "Error adding comic to your collection: " + ex.getMessage(),

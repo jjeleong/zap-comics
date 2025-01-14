@@ -111,7 +111,7 @@ public class MainBDD {
     private void createTables(Connection conn) {
         String createComicsTable = "CREATE TABLE IF NOT EXISTS comics ("
                 + "id INT PRIMARY KEY, "
-                + "title VARCHAR(255) NOT NULL UNIQUE, "
+                + "title VARCHAR(255), "
                 + "release_date DATE, "
                 + "image_url VARCHAR(255), "
                 + "description TEXT, "
