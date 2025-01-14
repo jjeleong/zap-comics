@@ -129,7 +129,7 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(imageLabel, gbc);
 
-        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getIssueNumber());
+        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getNumberInVol());
         issueNumberLabel.setHorizontalAlignment(SwingConstants.CENTER);
         issueNumberLabel.setForeground(Color.WHITE);
         gbc.gridy++;

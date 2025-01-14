@@ -45,7 +45,7 @@ public class ComicDAO {
                 stmt.setString(3, issue.getImageUrl() != null ? issue.getImageUrl() : "No Image");
                 stmt.setString(4, issue.getDescription() != null ? issue.getDescription() : "No Description");
                 stmt.setDate(5, issue.getDate() != null ? java.sql.Date.valueOf(issue.getDate()) : java.sql.Date.valueOf(LocalDate.now()));
-                stmt.setInt(6, issue.getIssueNumber());
+                stmt.setInt(6, issue.getNumberInVol());
                 stmt.setString(7, issue.getDeck() != null ? issue.getDeck() : "No Deck");
 
                 stmt.executeUpdate();
