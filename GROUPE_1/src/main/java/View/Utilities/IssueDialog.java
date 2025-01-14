@@ -44,6 +44,7 @@ public class IssueDialog {
 
     private Point initialClick;
     private final Rating ratingManager;
+    private int userId;
 
     public IssueDialog() {
         this.ratingManager = new Rating();
@@ -167,12 +168,19 @@ public class IssueDialog {
         ratingLabel.setForeground(Color.WHITE);
 
         StarRatingPanel starRating = new StarRatingPanel(rating -> {
-            int currentUserId = 0; // Remplacez par l'ID de l'utilisateur actuel
-            ratingManager.addRating(currentUserId, Integer.parseInt(issue.getId()), rating);
-            JOptionPane.showMessageDialog(null,
-                    "Thank you for rating this comic!",
-                    "Rating Submitted",
-                    JOptionPane.INFORMATION_MESSAGE);
+            int currentUserId = 1; //this.userId;
+            int comicId = Integer.parseInt(issue.getId());
+            ComicDAO.saveComicFromIssue(issue);
+
+            Rating ratingManager = new Rating();
+            if (ratingManager.hasUserRated(currentUserId, comicId)) {
+                ratingManager.updateRating(currentUserId, comicId, rating);
+            } else {
+                ratingManager.addRating(currentUserId, comicId, rating);
+            }
+
+            double avgRating = ratingManager.getAverageRating(comicId);
+
         });
 
         ratingPanel.add(ratingLabel);
