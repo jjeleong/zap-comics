@@ -11,7 +11,6 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import Model.Api;
-import Model.ExtractImageURL;
 import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
@@ -22,21 +21,24 @@ import View.Utilities.IssueDialog;
 
 /**
  * MainController class
- * 
+ *
  * Classe principale pour gérer les actions de l'utilisateur
  */
 public class MainController {
+
     private SearchModel model;
     private MainView view;
     private Api api;
     private ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
+    private int userId;
 
     public MainController(SearchModel model, MainView view) {
         this.model = model;
         this.view = view;
         this.api = new Api();
         this.loginView = view.getLoginView();
+        //this.userId = this.loginView.getuserId;
 
         // Listeners for the search, navigation, collection and logout buttons
         this.view.getSearchButton().addActionListener(new ActionListener() {
@@ -75,10 +77,10 @@ public class MainController {
                 handleReadNow("31450");
             }
         });
-        
+
         // Load the latest comics when the controller is initialized
         loadLatestComics();
-        handleSearchWithFilters("Avengers","","","Avengers",10);
+        handleSearchWithFilters("Avengers", "", "", "Avengers", 10);
     }
 
     private void handleSearch() {
@@ -94,34 +96,30 @@ public class MainController {
         executor.submit(() -> {
             try {
                 List<Issue> issues;
-             
 
                 // Recherche selon le type
                 if ("Character".equals(searchType)) {
-                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);                     
+                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);
                     api.addImageUrlsToIssues(issues).get();
-                   /*
+                    /*
                     // Extraction et mise à jour des URLs d'images directement pour chaque issue
                     for (Issue issue : issues) {
                         // Appel de la méthode pour extraire l'URL de l'image
                         String imageUrl = ExtractImageURL.extractImageFromPage(issue.getURL());  // Utilisez l'URL spécifique de l'issue
                         issue.setImageUrl(imageUrl);  // Met à jour directement l'URL d'image de l'issue
                     }
-                    */
-                    
-                   
-              
-                    
+                     */
+
                 } else {
                     issues = api.searchByTitle(searchText, 20).get();
                 }
-               
+
                 SwingUtilities.invokeLater(() -> {
                     view.updateSearchResults(searchText, issues, this);
                     view.showPage("SearchResultsPage");
                 });
 
-            } catch (Exception e) {                
+            } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                         view,
                         "Error during API request: " + e.getMessage(),
@@ -131,8 +129,6 @@ public class MainController {
             }
         });
     }
-
-
 
     // Handles the display of the information of one comic in particular
     public void handleIssueDetails(String issueId) {
@@ -179,22 +175,18 @@ public class MainController {
             }
         });
     }
-    
-    
-    
-    
 
     /**
      * Loads the latest comics and updates the LastComicsSection in the view.
      */
-   public void loadLatestComics() {
+    public void loadLatestComics() {
         List<Issue> latestComics = new ArrayList<>();
-        
+
         // Fetch the latest comics using the API
         try {
-            latestComics = api.getLatestComics(10); 
+            latestComics = api.getLatestComics(10);
         } catch (Exception e) {
-            e.printStackTrace(); 
+            e.printStackTrace();
             JOptionPane.showMessageDialog(view, "Failed to load the latest comics.", "Error", JOptionPane.ERROR_MESSAGE);
         }
 
@@ -204,27 +196,25 @@ public class MainController {
 
     /**
      * Updates the LastComicsSection with the fetched comics.
-     * 
+     *
      * @param latestComics the list of latest comics to be displayed.
      */
     private void updateLastComicsSection(List<Issue> latestComics) {
         // Find the LastComicsSection in the view and update it with the new comics
         LastComicsSection lastComicsSection = view.getLastComicsSection();
         if (lastComicsSection != null) {
-        	lastComicsSection.update(latestComics, view.getMainPanel(),this);
+            lastComicsSection.update(latestComics, view.getMainPanel(), this);
 
         } else {
             JOptionPane.showMessageDialog(view, "Last Comics section not found.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-    
-    
-    
-    public void handleSearchWithFilters(String query,String character,String story_arc, String team,int limit) {
+
+    public void handleSearchWithFilters(String query, String character, String story_arc, String team, int limit) {
         executor.submit(() -> {
             try {
                 // Fetch recommended comics based on filters
-                List<Issue> recommendedComics = api.searchWithFilters(query,character,story_arc,team,10).get();
+                List<Issue> recommendedComics = api.searchWithFilters(query, character, story_arc, team, 10).get();
 
                 if (recommendedComics != null && !recommendedComics.isEmpty()) {
                     // Update the RecommendedSection in the view
@@ -246,4 +236,13 @@ public class MainController {
             }
         });
     }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    public int getUserId() {
+        return this.userId;
+    }
+
 }

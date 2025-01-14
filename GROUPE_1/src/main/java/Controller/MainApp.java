@@ -12,7 +12,6 @@ public class MainApp {
     public static void main(String[] args) {
         // Initialisation du modèle, de la vue et du contrôleur
     	MainBDD mainBDD = new MainBDD();
-        mainBDD.initializeDatabase();
         SearchModel model = new SearchModel();
         MainView mainView = new MainView();
 
@@ -25,12 +24,8 @@ public class MainApp {
 
         // Afficher la fenêtre principale
         mainView.setVisible(true);
+        
+     
     }
 }
 
-
-/*
-// Pour arrêter le serveur quand on quitte :
-Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-    mainBDD.stopDatabase();
-*/

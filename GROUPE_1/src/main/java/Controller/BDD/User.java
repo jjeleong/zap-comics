@@ -70,21 +70,24 @@ public class User {
         }
     }
 
-    public static boolean authenticateUser(String username, String password) {
-        String query = "SELECT password FROM users WHERE username = ?";
+    public static int authenticateUserAndGetId(String username, String password) {
+        String query = "SELECT id, password FROM users WHERE username = ?";
         try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, username);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 String hashedPassword = rs.getString("password");
-                return checkPassword(password, hashedPassword);
+                if (checkPassword(password, hashedPassword)) {
+                    return rs.getInt("id"); // Retourne l'ID si authentification réussie
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return false;
+        return -1; // Retourne -1 si l'authentification échoue
     }
+
 
 }
 

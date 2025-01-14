@@ -1,53 +1,126 @@
 package Controller.BDD;
 
-import java.sql.*;
+import java.sql.Connection;
 import java.sql.Date;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Comic {
+
     private int id;
     private String title;
-    private Date dateOfRelease;
+    private LocalDate dateOfRelease;
+    private String imageUrl;
+    private String description;
+    private int issueNumber;
+    private String deck;
+    private List<String> teamCredits;
+    private List<String> characterCredits;
+    private List<String> storyArcCredits;
 
-    // Constructeur
-    public Comic(String title, Date dateOfRelease) {
-        this.title = title;
-        this.dateOfRelease = dateOfRelease;
+    // Constructeurs
+    public Comic(String title, LocalDate dateOfRelease, String imageUrl, String description, int issueNumber, String deck) {
+        this.title = title != null ? title : "Unknown Title";
+        this.dateOfRelease = dateOfRelease != null ? dateOfRelease : LocalDate.now();
+        this.imageUrl = imageUrl != null ? imageUrl : "No Image";
+        this.description = description != null ? description : "No Description";
+        this.issueNumber = issueNumber;
+        this.deck = deck != null ? deck : "No Deck";
+        this.teamCredits = new ArrayList<>();
+        this.characterCredits = new ArrayList<>();
+        this.storyArcCredits = new ArrayList<>();
     }
-    public double getAverageRating() {
-        String query = "SELECT AVG(rating) AS average_rating FROM ratings WHERE comic_id = ?";
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-             PreparedStatement stmt = conn.prepareStatement(query)) {
 
-            stmt.setInt(1, this.id);  // ID du comic
-            ResultSet rs = stmt.executeQuery();
+    public Comic(String title, LocalDate dateOfRelease) {
+        this(title, dateOfRelease, null, null, 0, null);
+    }
 
-            if (rs.next()) {
-                // Récupérer la moyenne des notes
-                return rs.getDouble("average_rating");
-            } else {
-                return 0.0;  // Aucun rating trouvé, retourner 0
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return 0.0;
+    // Getters et Setters
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public LocalDate getDateOfRelease() {
+        return dateOfRelease;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public int getIssueNumber() {
+        return issueNumber;
+    }
+
+    public void setIssueNumber(int issueNumber) {
+        this.issueNumber = issueNumber;
+    }
+
+    public String getDeck() {
+        return deck;
+    }
+
+    public void setDeck(String deck) {
+        this.deck = deck;
+    }
+
+    public List<String> getTeamCredits() {
+        return teamCredits;
+    }
+
+    public void setTeamCredits(List<String> teamCredits) {
+        this.teamCredits = teamCredits;
+    }
+
+    public List<String> getCharacterCredits() {
+        return characterCredits;
+    }
+
+    public void setCharacterCredits(List<String> characterCredits) {
+        this.characterCredits = characterCredits;
+    }
+
+    public List<String> getStoryArcCredits() {
+        return storyArcCredits;
+    }
+
+    public void setStoryArcCredits(List<String> storyArcCredits) {
+        this.storyArcCredits = storyArcCredits;
     }
 
     // Méthode pour ajouter un comic à la base de données
     public void addComic(Connection conn) {
-        if (title == null || dateOfRelease == null) {
-            System.out.println("Les informations du comic sont incomplètes.");
-            return;
-        }
-        if (isComicExists(conn)) {
-            System.out.println("Le comic existe déjà dans la base de données.");
-            return;
-        }
-
-        String query = "INSERT INTO comics (title, date_of_release) VALUES (?, ?)";
+        String query = "INSERT INTO comics (title, date_of_release, image_url, description, issue_number, deck) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, title);
-            stmt.setDate(2, dateOfRelease);
+            stmt.setDate(2, Date.valueOf(dateOfRelease));
+            stmt.setString(3, imageUrl);
+            stmt.setString(4, description);
+            stmt.setInt(5, issueNumber);
+            stmt.setString(6, deck);
             stmt.executeUpdate();
 
             ResultSet rs = stmt.getGeneratedKeys();
@@ -61,16 +134,11 @@ public class Comic {
         }
     }
 
-    // Getter pour l'ID du comic
-    public int getId() {
-        return id;
-    }
-    
     public boolean isComicExists(Connection conn) {
         String query = "SELECT COUNT(*) FROM comics WHERE title = ? AND date_of_release = ?";
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, this.title);
-            stmt.setDate(2, this.dateOfRelease);
+            stmt.setDate(2, Date.valueOf(this.dateOfRelease));
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 return rs.getInt(1) > 0; // Retourne true si un doublon existe
@@ -81,5 +149,29 @@ public class Comic {
         return false;
     }
 
-    
+    // Méthode pour récupérer les notes moyennes d'un comic
+    public double getAverageRating() {
+        String query = "SELECT AVG(rating) AS average_rating FROM ratings WHERE comic_id = ?";
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, this.id); // ID du comic
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getDouble("average_rating");
+            } else {
+                return 0.0; // Aucun rating trouvé
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0.0;
+    }
+
+    @Override
+    public String toString() {
+        return "Comic [id=" + id + ", title=" + title + ", dateOfRelease=" + dateOfRelease
+                + ", imageUrl=" + imageUrl + ", description=" + description
+                + ", issueNumber=" + issueNumber + ", deck=" + deck + "]";
+    }
 }
