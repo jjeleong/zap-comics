@@ -16,10 +16,14 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -34,6 +38,7 @@ import javax.swing.SwingWorker;
 import javax.swing.border.AbstractBorder;
 
 import Controller.MainController;
+import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
 import View.Sections.CollectionPage;
@@ -218,16 +223,16 @@ public final class MainView extends JFrame {
         repaint();
     }
 
- // Méthode pour afficher les résultats de recherche
-    public void updateSearchResults(String results, List<Issue> issueList, MainController controller) {
+
+    public void updateSearchResults(String results, List<Issue> issueList, ComicCharacter character, MainController controller) {
         searchResultsPage.removeAll();
-       
+
+
         JPanel resultsPanel = new JPanel();
         resultsPanel.setLayout(new GridLayout(0, 4, 20, 20));
         resultsPanel.setBackground(new Color(18, 18, 18));
-        resultsPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); 
+        resultsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-     
         JScrollPane scrollPane = new JScrollPane(resultsPanel);
         scrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());
         scrollPane.getHorizontalScrollBar().setUI(new CustomScrollBar());
@@ -236,18 +241,75 @@ public final class MainView extends JFrame {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
 
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new BorderLayout());
+
+        if (character != null) {
+            JPanel characterPanel = new JPanel();
+            characterPanel.setLayout(new BorderLayout());
+            characterPanel.setBackground(new Color(30, 30, 30));
+            characterPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+            JPanel characterInfoPanel = new JPanel();
+            characterInfoPanel.setLayout(new BoxLayout(characterInfoPanel, BoxLayout.Y_AXIS));
+            characterInfoPanel.setOpaque(false);
+
+            JLabel nameLabel = new JLabel("Nom : " + character.getName());
+            nameLabel.setForeground(Color.WHITE);
+            nameLabel.setFont(new Font("Arial", Font.BOLD, 14));
+            characterInfoPanel.add(nameLabel);
+         
+
+            JLabel firstAppearanceLabel = new JLabel("First appearance in issue number : " + character.getFirstAppearance());
+            firstAppearanceLabel.setForeground(Color.WHITE);
+            firstAppearanceLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+            characterInfoPanel.add(firstAppearanceLabel);
+
+
+            String description = character.getDescription();
+            String[] paragraphs = description.split("\\n");
+            StringBuilder htmlDescription = new StringBuilder("<html><div style='width:350px;'>");
+            for (String paragraph : paragraphs) {
+                htmlDescription.append("<p>").append(paragraph).append("</p>");
+            }
+            htmlDescription.append("</div></html>");
+
+            JLabel descriptionLabel = new JLabel(htmlDescription.toString());
+            descriptionLabel.setForeground(Color.WHITE);
+            descriptionLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+            characterInfoPanel.add(descriptionLabel);
+
+            if (character.getImageUrl() != null && !character.getImageUrl().isEmpty()) {
+                try {
+                    URL url = new URL(character.getImageUrl());
+                    ImageIcon imageIcon = new ImageIcon(new ImageIcon(url).getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH));
+                    JLabel imageLabel = new JLabel(imageIcon);
+                    imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 10));
+                    characterPanel.add(imageLabel, BorderLayout.WEST);
+                } catch (IOException e) {
+                    System.err.println("Erreur lors du chargement de l'image : " + e.getMessage());
+                }
+            }
+
+            characterPanel.add(characterInfoPanel, BorderLayout.CENTER);
+            mainPanel.add(characterPanel, BorderLayout.NORTH);
+        }
+
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+
         searchResultsPage.setLayout(new BorderLayout());
-        searchResultsPage.add(scrollPane, BorderLayout.CENTER);
+        searchResultsPage.add(mainPanel, BorderLayout.CENTER);
 
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
 
+        // Charger les résultats des issues dans un SwingWorker
         new SwingWorker<Void, JPanel>() {
             @Override
             protected Void doInBackground() throws Exception {
-                for (Issue issue : issueList) {                    
+                for (Issue issue : issueList) {
                     JPanel resultPanel = issue.createThumbnail(controller);
-                    publish(resultPanel); 
+                    publish(resultPanel);
                 }
                 return null;
             }
@@ -267,6 +329,8 @@ public final class MainView extends JFrame {
             }
         }.execute();
     }
+
+
 
 
 
