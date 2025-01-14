@@ -11,6 +11,8 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import Model.Api;
+import Model.CharacterIssuesResult;
+import Model.ComicCharacter;
 import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
@@ -82,12 +84,12 @@ public class MainController {
         loadLatestComics();
         handleSearchWithFilters("Avengers", "", "", "Avengers", 10);
     }
-
+    
+    
     private void handleSearch() {
         String searchText = view.getSearchText();
         String searchType = (String) view.getSearchTypeComboBox().getSelectedItem();
 
-        // Vérification des entrées utilisateur
         if (searchText == null || searchText.trim().isEmpty()) {
             JOptionPane.showMessageDialog(view, "Please enter a search term.", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
@@ -95,27 +97,27 @@ public class MainController {
 
         executor.submit(() -> {
             try {
-                List<Issue> issues;
+                CharacterIssuesResult result = null;
 
-                // Recherche selon le type
                 if ("Character".equals(searchType)) {
-                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);
-                    api.addImageUrlsToIssues(issues).get();
-                    /*
-                    // Extraction et mise à jour des URLs d'images directement pour chaque issue
-                    for (Issue issue : issues) {
-                        // Appel de la méthode pour extraire l'URL de l'image
-                        String imageUrl = ExtractImageURL.extractImageFromPage(issue.getURL());  // Utilisez l'URL spécifique de l'issue
-                        issue.setImageUrl(imageUrl);  // Met à jour directement l'URL d'image de l'issue
-                    }
-                     */
+                    // Rechercher personnage et issues associées
+                    result = api.searchIssuesWithCharacterAppearance(searchText, 20);
 
+                    // Ajouter les URLs d'images aux issues
+                    if (result != null && result.getIssues() != null) {
+                        api.addImageUrlsToIssues(result.getIssues()).get();
+                    }
                 } else {
-                    issues = api.searchByTitle(searchText, 20).get();
+                    // Rechercher uniquement par titre
+                    List<Issue> issues = api.searchByTitle(searchText, 20).get();
+                    result = new CharacterIssuesResult(null, issues);
                 }
 
+                ComicCharacter character = result.getCharacter();
+                List<Issue> issues = result.getIssues();
+
                 SwingUtilities.invokeLater(() -> {
-                    view.updateSearchResults(searchText, issues, this);
+                    view.updateSearchResults(searchText, issues, character, this);
                     view.showPage("SearchResultsPage");
                 });
 
@@ -129,6 +131,7 @@ public class MainController {
             }
         });
     }
+
 
     // Handles the display of the information of one comic in particular
     public void handleIssueDetails(String issueId) {

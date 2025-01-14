@@ -58,8 +58,9 @@ public class Api {
     }
 
     // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
-    public List<Issue> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
+    public CharacterIssuesResult searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
         List<Issue> issues = new ArrayList<>();
+        ComicCharacter character = null;
 
         String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8.name());
         String urlCharacterSearch = API_BASE_URL + "/search/?api_key=" + API_KEY +
@@ -79,8 +80,8 @@ public class Api {
             JSONArray results = jsonResponse.getJSONArray("results");
 
             if (results.length() > 0) {
-                JSONObject character = results.getJSONObject(0);
-                String characterId = character.optString("id", null);
+                JSONObject characterJson = results.getJSONObject(0);
+                String characterId = characterJson.optString("id", null);
 
                 if (characterId != null) {
                     String urlCharacterDetails = API_BASE_URL + "/character/4005-" + characterId + "/?api_key=" + API_KEY + "&format=json";
@@ -89,14 +90,30 @@ public class Api {
                                                            .uri(new URI(urlCharacterDetails))
                                                            .GET()
                                                            .build();
-                    HttpResponse<String> characterDetailsResponse = client.send(requestIssues, HttpResponse.BodyHandlers.ofString());                  
+                    HttpResponse<String> characterDetailsResponse = client.send(requestIssues, HttpResponse.BodyHandlers.ofString());
 
                     if (characterDetailsResponse.statusCode() == 200) {
                         JSONObject characterDetailsJson = new JSONObject(characterDetailsResponse.body());
                         JSONObject characterResults = characterDetailsJson.optJSONObject("results");
-                        System.out.println("Réponse Brute: " + characterResults);
 
                         if (characterResults != null) {
+                            // Extraire les informations du personnage
+                            JSONObject firstAppearance = characterJson.optJSONObject("first_appeared_in_issue");
+                            String firstAppearanceId = (firstAppearance != null) ? firstAppearance.optString("id", "Unknown Issue ID") : "Unknown Issue ID";
+
+                            JSONObject imageObject = characterJson.optJSONObject("image");
+                            String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
+
+                            character = new ComicCharacter(
+                                    characterId,
+                                    characterJson.optString("name", "Unknown Name"),
+                                    characterJson.optString("aliases", "Unknown Alias"),
+                                    firstAppearanceId, // Utilisez l'ID de la première apparition ici
+                                    characterJson.optString("deck", "No description available"),
+                                    imageUrl
+                            );
+
+                            // Récupérer les issues du personnage
                             JSONArray issueCredits = characterResults.optJSONArray("issue_credits");
 
                             if (issueCredits != null) {
@@ -109,18 +126,16 @@ public class Api {
                                     int issueNumber = issueJson.optInt("issue_number", 0);
                                     LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
                                     String issueDeck = issueJson.optString("deck", "No summary available");
-                                    String siteURL = issueJson.optString("site_detail_url","no url ");
-                                    
-                                    JSONObject imageObject = issueJson.optJSONObject("image");
-                                    String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
+                                    String siteURL = issueJson.optString("site_detail_url", "no url");
 
 
-                                    issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck,siteURL));
+
+                                   
+
+                                    issues.add(new Issue(issueId, issueTitle, "", issueDeck, issueDate, issueNumber, issueDeck, siteURL));
                                 }
                             }
                         }
-                    } else {
-                        throw new ApiException("HTTP Error while retrieving character details: " + characterDetailsResponse.statusCode());
                     }
                 }
             }
@@ -128,10 +143,9 @@ public class Api {
             throw new ApiException("HTTP Error while retrieving character: " + characterResponse.statusCode());
         }
 
-        return issues;
+        return new CharacterIssuesResult(character, issues);
     }
-    
-    
+
 
     
     public CompletableFuture<List<Issue>> searchByTitle(String title, int resultLimit) {
@@ -500,12 +514,32 @@ public class Api {
         Api api = new Api();
 
         try {
-        	
             // Test searchIssuesWithCharacterAppearance
             System.out.println("Testing searchIssuesWithCharacterAppearance...");
-            List<Issue> characterIssues = api.searchIssuesWithCharacterAppearance("Spider-Man", 5);
-            for (Issue issue : characterIssues) {
-                System.out.println(issue);
+            CharacterIssuesResult result = api.searchIssuesWithCharacterAppearance("Spider-Man", 5);
+            
+            // Récupération et affichage des informations du personnage
+            ComicCharacter character = result.getCharacter();
+            if (character != null) {
+                System.out.println("Character Info:");
+                System.out.println("Name: " + character.getName());
+                System.out.println("Alias: " + character.getAlias());
+                System.out.println("First Appearance: " + character.getFirstAppearance());
+                System.out.println("Description: " + character.getDescription());
+                System.out.println("Image URL: " + character.getImageUrl());
+            } else {
+                System.out.println("Character not found.");
+            }
+
+            // Affichage des issues du personnage
+            List<Issue> characterIssues = result.getIssues();
+            if (characterIssues.isEmpty()) {
+                System.out.println("No issues found for this character.");
+            } else {
+                System.out.println("Character Issues:");
+                for (Issue issue : characterIssues) {
+                    System.out.println(issue);
+                }
             }
 
             // Test searchByTitle
@@ -527,36 +561,30 @@ public class Api {
             for (Issue issue : latestComics) {
                 System.out.println(issue);
             }
-            
+
             // Test searchWithPreferences
-            
             System.out.println("\nTesting searchWithPreferences...");
-            
-            
+            List<Issue> preferences = api.searchWithFilters("Nick Fury", "Spider-Man", "", "", 10).get();
 
-         // Appel à la méthode qui renvoie une liste d'issues en fonction des préférences de recherche
-         List<Issue> preferences = api.searchWithFilters("Nick Fury","Spider-Man", "", "",10).get();
-
-         // Vérification que la liste d'issues n'est pas vide
-         if (preferences.isEmpty()) {
-             System.out.println("No issues found matching the preferences.");
-         } else {
-             // Parcourir et afficher les détails de chaque issue
-             for (Issue issue : preferences) {
-                 System.out.println("Issue Title: " + issue.getTitle());
-                 System.out.println("Issue ID: " + issue.getId());
-                 System.out.println("Issue Number: " + issue.getIssueNumber());
-                 System.out.println("Cover Date: " + issue.getDate());
-                 System.out.println("Summary: " + issue.getDeck());
-                 System.out.println("Image URL: " + issue.getImageUrl());
-                 System.out.println("------------------------------");
-             }
-         }
+            if (preferences.isEmpty()) {
+                System.out.println("No issues found matching the preferences.");
+            } else {
+                for (Issue issue : preferences) {
+                    System.out.println("Issue Title: " + issue.getTitle());
+                    System.out.println("Issue ID: " + issue.getId());
+                    System.out.println("Issue Number: " + issue.getIssueNumber());
+                    System.out.println("Cover Date: " + issue.getDate());
+                    System.out.println("Summary: " + issue.getDeck());
+                    System.out.println("Image URL: " + issue.getImageUrl());
+                    System.out.println("------------------------------");
+                }
+            }
 
         } catch (Exception e) {
             System.err.println("An error occurred: " + e.getMessage());
         }
     }
+
 
 	
 

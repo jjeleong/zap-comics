@@ -193,7 +193,7 @@ public class IssueDialog {
         addToCollectionButton.setBackground(new Color(70, 130, 180));
         addToCollectionButton.setForeground(Color.WHITE);
         addToCollectionButton.setFocusPainted(false);
-        // ...existing code...
+ 
 
         addToCollectionButton.addActionListener(e -> {
             try {
