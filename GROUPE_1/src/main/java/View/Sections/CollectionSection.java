@@ -107,7 +107,7 @@ public class CollectionSection {
 
         @Override
         public boolean isBorderOpaque() {
-        return false;
+            return false;
+        }
     }
-}
 }
