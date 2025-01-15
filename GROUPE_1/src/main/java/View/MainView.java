@@ -222,6 +222,33 @@ public final class MainView extends JFrame {
         revalidate();
         repaint();
     }
+    
+    // Page de pré-chargement des comics     
+    
+    public void showLoadingPage() {
+        searchResultsPage.removeAll();
+        searchResultsPage.setLayout(new BorderLayout());
+        searchResultsPage.setBackground(Color.BLACK);       
+        String loadingGifPath = "src/resources/Roue.gif";
+        ImageIcon loadingIcon = new ImageIcon(loadingGifPath);     
+        JLabel loadingLabel = new JLabel("Comics Loading...", SwingConstants.CENTER);
+        loadingLabel.setForeground(Color.WHITE);
+        loadingLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        loadingLabel.setVerticalAlignment(SwingConstants.BOTTOM);
+        loadingLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        JLabel gifLabel = new JLabel(loadingIcon);
+        gifLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        JPanel loadingPanel = new JPanel();
+        loadingPanel.setLayout(new BorderLayout());
+        loadingPanel.setBackground(Color.BLACK);
+        loadingPanel.add(loadingLabel, BorderLayout.NORTH);
+        loadingPanel.add(gifLabel, BorderLayout.CENTER);
+        searchResultsPage.add(loadingPanel, BorderLayout.CENTER);
+        searchResultsPage.revalidate();
+        searchResultsPage.repaint();
+    }
+
+
 
 
     public void updateSearchResults(String results, List<Issue> issueList, ComicCharacter character, MainController controller) {
@@ -329,6 +356,9 @@ public final class MainView extends JFrame {
             }
         }.execute();
     }
+    
+    
+    
 
 
 
