@@ -5,7 +5,6 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -90,13 +89,13 @@ public final class MainView extends JFrame {
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
         // Logo
-        ImageIcon logoIcon = new ImageIcon("src/resources/LOGO.png");
+        ImageIcon logoIcon = new ImageIcon("src/resources/LOGO2.png");
         Image img = logoIcon.getImage();
         int targetHeight = 50;
         int targetWidth = (int) ((double) targetHeight / logoIcon.getIconHeight() * logoIcon.getIconWidth());
         Image resizedImage = img.getScaledInstance(targetWidth, targetHeight, Image.SCALE_SMOOTH);
         logoLabel = new JLabel(new ImageIcon(resizedImage));
-        logoLabel.setPreferredSize(new Dimension(targetWidth, targetHeight));
+        logoLabel.setBorder(BorderFactory.createEmptyBorder(0, 60, 0, 20));
 
         // Onglets
         JPanel tabPanel = new JPanel();
@@ -107,24 +106,25 @@ public final class MainView extends JFrame {
         tabPanel.add(homeButton);
         tabPanel.add(newButton);
         tabPanel.add(collectionButton);
+        tabPanel.add(Box.createVerticalStrut(40));
 
         // Recherche
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
         searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
-        //searchTypeComboBox = new JComboBox<>(new String[] { "Character", "Title" });
 
         // Bouton de déconnexion
         logoutButton = new Button1("Logout");
-      
-        
         searchField = new JTextField(20);
         searchButton = new Button1("Search");
+
         searchPanel.add(searchTypeComboBox);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
         searchPanel.add(logoutButton);
+        searchPanel.add(Box.createVerticalStrut(40));
 
+        // Ajouter les composants à l'en-tête
         headerPanel.add(logoLabel, BorderLayout.WEST);
         headerPanel.add(tabPanel, BorderLayout.CENTER);
         headerPanel.add(searchPanel, BorderLayout.EAST);

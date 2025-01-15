@@ -35,8 +35,11 @@ import org.jsoup.select.Elements;
 public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "505c68346738cb1294219f7950e0aa8f0cb15667";
-
-    private final ExecutorService executor = Executors.newFixedThreadPool(20);
+    
+    // Executor pour gérer les appels asynchrones
+    // On utilise un pool de threads pour éviter de bloquer le thread principal
+    // On limite le nombre de threads à 20 ou au double du nombre de coeurs disponibles du processeur
+    private final ExecutorService executor = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors() * 2, 20));
     private final HttpClient client = HttpClient.newBuilder()
             .executor(executor)
             .build();
