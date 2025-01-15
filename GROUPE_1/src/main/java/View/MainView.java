@@ -354,13 +354,6 @@ public final class MainView extends JFrame {
         }.execute();
     }
     
-    
-    
-
-
-
-
-
     static class RoundedBorder extends AbstractBorder {
         private final Color color;
         private final int radius;
