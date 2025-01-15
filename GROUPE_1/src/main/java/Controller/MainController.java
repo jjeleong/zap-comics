@@ -83,7 +83,7 @@ public class MainController {
 
         // Load the latest comics when the controller is initialized
         loadLatestComics();
-        handleSearchWithFilters("Avengers", "", "", "Avengers", 10);
+        handleSearchWithFilters("Batman", "Infinity War", "Avengers", 10);
     }
     
     
@@ -248,11 +248,11 @@ public class MainController {
         }
     }
 
-    public void handleSearchWithFilters(String query, String character, String story_arc, String team, int limit) {
+    public void handleSearchWithFilters(String character, String story_arc, String team, int limit) {
         executor.submit(() -> {
             try {
                 // Fetch recommended comics based on filters
-                List<Issue> recommendedComics = api.searchWithFilters(query, character, story_arc, team, 10).get();
+                List<Issue> recommendedComics = api.searchWithFilters(character, story_arc, team, 3).get();
 
                 if (recommendedComics != null && !recommendedComics.isEmpty()) {
                     // Update the RecommendedSection in the view

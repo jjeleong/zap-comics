@@ -16,12 +16,14 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.Function;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -347,56 +349,64 @@ public class Api {
     
     // Méthode permettant de rechercher des comics qui pourraient plaire à l'utilisateur 
     
-    public CompletableFuture<List<Issue>> searchWithFilters(String query, String character, String storyArc, String team, int resultLimit) {
+    public CompletableFuture<List<Issue>> searchWithFilters(String character, String storyArc, String team, int resultLimit) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                List<Issue> issues = new ArrayList<>();
+                List<Issue> allIssues = new ArrayList<>();
 
-                // Encodage des paramètres
-                StringBuilder filters = new StringBuilder();
-                if (character != null && !character.isEmpty()) {
-                    filters.append("character:" + URLEncoder.encode(character, StandardCharsets.UTF_8.name()) + ",");
-                }
-                if (storyArc != null && !storyArc.isEmpty()) {
-                    filters.append("story_arc:" + URLEncoder.encode(storyArc, StandardCharsets.UTF_8.name()) + ",");
-                }
-                if (team != null && !team.isEmpty()) {
-                    filters.append("team:" + URLEncoder.encode(team, StandardCharsets.UTF_8.name()) + ",");
-                }
+                // Fonction effectuant les appels api 
+                Function<String, List<Issue>> fetchIssues = (queryParam) -> {
+                    try {
+                        if (queryParam == null || queryParam.isEmpty()) {
+                            return new ArrayList<>(); 
+                        }
 
-                String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
-                String url = API_BASE_URL + "/search/?api_key=" + API_KEY +
-                            "&format=json" +
-                            "&query=" + encodedQuery +
-                            "&resources=issue" +
-                            "&filter=" + filters +
-                            "&limit=" + resultLimit;
+                        String encodedQuery = URLEncoder.encode(queryParam, StandardCharsets.UTF_8.name());
+                        String url = API_BASE_URL + "/search/?api_key=" + API_KEY +
+                                     "&format=json" +
+                                     "&query=" + encodedQuery +
+                                     "&resources=issue" +
+                                     "&limit=" + resultLimit;
 
-                HttpResponse<String> response = makeAsyncRequest(url).join();
+                        HttpResponse<String> response = makeAsyncRequest(url).join();
 
-                if (response.statusCode() == 200) {
-                    JSONObject jsonResponse = new JSONObject(response.body());
-                    JSONArray results = jsonResponse.getJSONArray("results");
+                        if (response.statusCode() == 200) {
+                            JSONObject jsonResponse = new JSONObject(response.body());
+                            JSONArray results = jsonResponse.getJSONArray("results");
+                            List<Issue> issues = new ArrayList<>();
 
-                    for (int i = 0; i < results.length(); i++) {
-                        JSONObject issueJson = results.getJSONObject(i);
-                        String issueId = issueJson.optString("id", "Unknown ID");
-                        String issueTitle = issueJson.optString("name", "Unknown Comic");
-                        String issueDeck = issueJson.optString("deck", "No summary available");
-                        String issueImageUrl = issueJson.optJSONObject("image") != null 
-                                ? issueJson.getJSONObject("image").optString("original_url", "No image available")
-                                : "";
+                            for (int i = 0; i < results.length(); i++) {
+                                JSONObject issueJson = results.getJSONObject(i);
+                                String issueId = issueJson.optString("id", "Unknown ID");
+                                String issueTitle = issueJson.optString("name", "Unknown Comic");
+                                String issueDeck = issueJson.optString("deck", "No summary available");
+                                String issueImageUrl = issueJson.optJSONObject("image") != null
+                                        ? issueJson.getJSONObject("image").optString("original_url", "No image available")
+                                        : "";
 
-                        int issueNumber = issueJson.optInt("issue_number", 0);
-                        LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
+                                int issueNumber = issueJson.optInt("issue_number", 0);
+                                LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-                        issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueDeck, issueNumber, null, null, null, null,null));
+                                issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueDeck, issueNumber, null, null, null, null, null));
+                            }
+
+                            return issues;
+                        } else {
+                            throw new ApiException("HTTP Error: " + response.statusCode());
+                        }
+                    } catch (Exception e) {
+                        throw new CompletionException(e);
                     }
+                };
 
-                    return issues;
-                } else {
-                    throw new ApiException("HTTP Error: " + response.statusCode());
-                }
+                // On effectue une requête pour chacun des champs 
+                allIssues.addAll(fetchIssues.apply(character));
+                allIssues.addAll(fetchIssues.apply(storyArc));
+                allIssues.addAll(fetchIssues.apply(team));
+                
+                Collections.shuffle(allIssues);
+
+                return allIssues;
             } catch (Exception e) {
                 throw new CompletionException(e);
             }
@@ -529,7 +539,7 @@ public class Api {
 
             // Test searchWithPreferences
             System.out.println("\nTesting searchWithPreferences...");
-            List<Issue> preferences = api.searchWithFilters("Nick Fury", "", "", "", 10).get();
+            List<Issue> preferences = api.searchWithFilters("Batman", "Infinity-War", "Avengers", 10).get();
 
             if (preferences.isEmpty()) {
                 System.out.println("No issues found matching the preferences.");
