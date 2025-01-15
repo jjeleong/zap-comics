@@ -29,10 +29,10 @@ import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 
-import Controller.MainController;
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
 import Controller.BDD.Rating;
+import Controller.MainController;
 import Model.Issue;
 
 /**
@@ -48,9 +48,10 @@ public class IssueDialog {
     private int userId;
     private MainController controller;
 
-    public IssueDialog(MainController controller) {
+    public IssueDialog(MainController controller, int userId) {
         this.ratingManager = new Rating();
         this.controller = controller;
+        this.userId = userId;
     }
 
     public void showIssueDetailsInDialog(Issue issue) {
@@ -196,12 +197,11 @@ public class IssueDialog {
         addToCollectionButton.setBackground(new Color(70, 130, 180));
         addToCollectionButton.setForeground(Color.WHITE);
         addToCollectionButton.setFocusPainted(false);
- 
 
         addToCollectionButton.addActionListener(e -> {
             try {
 
-                int currentUserId = 1;
+                int currentUserId = this.userId;
 
                 ComicDAO.saveComicFromIssue(issue);
 
@@ -225,14 +225,14 @@ public class IssueDialog {
 
         gbc.gridy++;
         mainPanel.add(addToCollectionButton, gbc);
-        
+
         // Bouton pour afficher l'issue suivante
         JButton nextIssueButton = new JButton("Next Issue");
         nextIssueButton.setBackground(Color.RED);
         nextIssueButton.setForeground(Color.WHITE);
         nextIssueButton.setFocusPainted(false);
         nextIssueButton.addActionListener(e -> {
-           
+
             controller.handleNextIssue(issue.getId());
         });
         gbc.gridy++;
