@@ -33,12 +33,12 @@ public class LoginApp {
         String password = new String(loginView.getPasswordField().getPassword());
 
         // Utilisation de la nouvelle méthode pour récupérer l'ID de l'utilisateur
-        int userId = User.authenticateUserAndGetId(username, password);
+        userId = User.authenticateUserAndGetId(username, password);
 
         if (userId != -1) {
-            this.userId = userId;
             // Naviguer vers la page d'accueil après la connexion réussie
-            JOptionPane.showMessageDialog(loginView, "Connexion réussie ! ID de l'utilisateur : " + userId, "Succès", JOptionPane.INFORMATION_MESSAGE);
+            // JOptionPane.showMessageDialog(loginView, "Connexion réussie ! ID de l'utilisateur : " + userId, "Succès", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Connexion réussie ! ID de l'utilisateur : " + userId);
             mainView.showPage("HomePage");
         } else {
             // Afficher un message d'erreur si les informations sont incorrectes

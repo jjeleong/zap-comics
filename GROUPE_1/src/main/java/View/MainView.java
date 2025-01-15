@@ -16,7 +16,6 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
@@ -33,7 +32,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.AbstractBorder;
 
@@ -47,7 +45,6 @@ import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.CustomScrollBar;
-import View.Utilities.RoundedPanel;
 import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
@@ -268,7 +265,7 @@ public final class MainView extends JFrame {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
 
-        JPanel mainPanel = new JPanel();
+        mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
         if (character != null) {
@@ -281,7 +278,7 @@ public final class MainView extends JFrame {
             characterInfoPanel.setLayout(new BoxLayout(characterInfoPanel, BoxLayout.Y_AXIS));
             characterInfoPanel.setOpaque(false);
 
-            JLabel nameLabel = new JLabel("Nom : " + character.getName());
+            JLabel nameLabel = new JLabel("Name : " + character.getName());
             nameLabel.setForeground(Color.WHITE);
             nameLabel.setFont(new Font("Arial", Font.BOLD, 14));
             characterInfoPanel.add(nameLabel);
