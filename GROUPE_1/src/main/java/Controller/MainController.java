@@ -4,6 +4,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -142,7 +143,7 @@ public class MainController {
 
                 if (issueDetails != null) {
                     // Appel d'une méthode dans la vue pour afficher les détails
-                    IssueDialog issueDialog = new IssueDialog();
+                    IssueDialog issueDialog = new IssueDialog(this);
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -153,6 +154,40 @@ public class MainController {
             }
         });
     }
+    
+    
+    public void handleNextIssue(String currentIssueId) {
+        executor.submit(() -> {
+            try {
+                // Récupérer l'issue actuelle à partir de son ID
+                Issue currentIssue = api.searchIssueById(currentIssueId);
+                
+                if (currentIssue == null) {
+                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Issue not found.", "Error", JOptionPane.ERROR_MESSAGE));
+                    return;
+                }
+                
+                // Appeler la méthode getNextIssueInVolume() pour obtenir l'issue suivante
+                CompletableFuture<Issue> nextIssueFuture = api.getNextIssueInVolume(currentIssue);
+                nextIssueFuture.thenAccept(nextIssue -> {
+                    if (nextIssue != null) {
+                        // Afficher l'issue suivante dans un dialog
+                        SwingUtilities.invokeLater(() -> {
+                            IssueDialog issueDialog = new IssueDialog(this);
+                            issueDialog.showIssueDetailsInDialog(nextIssue);
+                        });
+                    }
+                }).exceptionally(e -> {
+                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Error loading next issue: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE));
+                    return null;
+                });
+
+            } catch (Exception e) {
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE));
+            }
+        });
+    }
+
 
     private void handleReadNow(String issueId) {
         executor.submit(() -> {
@@ -167,7 +202,7 @@ public class MainController {
                 Issue issueDetails = api.searchIssueById(issueId);
                 if (issueDetails != null) {
                     // Afficher les détails dans la vue
-                    IssueDialog issueDialog = new IssueDialog();
+                    IssueDialog issueDialog = new IssueDialog(this);
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);

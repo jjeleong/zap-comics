@@ -2,6 +2,8 @@ package Model;
 
 import java.util.List;
 
+/*Classe encapsulant les types issue et character*/
+
 public class CharacterIssuesResult {
     private ComicCharacter character;
     private List<Issue> issues;
