@@ -4,6 +4,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -11,6 +12,8 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import Model.Api;
+import Model.CharacterIssuesResult;
+import Model.ComicCharacter;
 import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
@@ -80,42 +83,47 @@ public class MainController {
 
         // Load the latest comics when the controller is initialized
         loadLatestComics();
-        handleSearchWithFilters("Avengers", "", "", "Avengers", 10);
-    }
-
+        handleSearchWithFilters("Batman", "Infinity War", "Avengers", 10);
+    }  
+ 
+    
+    
+    
+    
     private void handleSearch() {
         String searchText = view.getSearchText();
         String searchType = (String) view.getSearchTypeComboBox().getSelectedItem();
 
-        // Vérification des entrées utilisateur
         if (searchText == null || searchText.trim().isEmpty()) {
             JOptionPane.showMessageDialog(view, "Please enter a search term.", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
+        // Afficher la page de chargement avant de commencer la recherche
+        SwingUtilities.invokeLater(() -> view.showLoadingPage());
+        view.showPage("SearchResultsPage");
+
         executor.submit(() -> {
             try {
-                List<Issue> issues;
+                CharacterIssuesResult result = null;
 
-                // Recherche selon le type
                 if ("Character".equals(searchType)) {
-                    issues = api.searchIssuesWithCharacterAppearance(searchText, 20);
-                    api.addImageUrlsToIssues(issues).get();
-                    /*
-                    // Extraction et mise à jour des URLs d'images directement pour chaque issue
-                    for (Issue issue : issues) {
-                        // Appel de la méthode pour extraire l'URL de l'image
-                        String imageUrl = ExtractImageURL.extractImageFromPage(issue.getURL());  // Utilisez l'URL spécifique de l'issue
-                        issue.setImageUrl(imageUrl);  // Met à jour directement l'URL d'image de l'issue
-                    }
-                     */
+                    result = api.searchIssuesWithCharacterAppearance(searchText, 20);
 
+                    if (result != null && result.getIssues() != null) {
+                        api.addImageUrlsToIssues(result.getIssues()).get();
+                    }
                 } else {
-                    issues = api.searchByTitle(searchText, 20).get();
+                    List<Issue> issues = api.searchByTitle(searchText, 20).get();
+                    result = new CharacterIssuesResult(null, issues);
                 }
 
+                ComicCharacter character = result.getCharacter();
+                List<Issue> issues = result.getIssues();
+
+                // Afficher les résultats une fois chargés
                 SwingUtilities.invokeLater(() -> {
-                    view.updateSearchResults(searchText, issues, this);
+                    view.updateSearchResults(searchText, issues, character, this);
                     view.showPage("SearchResultsPage");
                 });
 
@@ -130,6 +138,8 @@ public class MainController {
         });
     }
 
+
+
     // Handles the display of the information of one comic in particular
     public void handleIssueDetails(String issueId) {
         executor.submit(() -> {
@@ -139,7 +149,7 @@ public class MainController {
 
                 if (issueDetails != null) {
                     // Appel d'une méthode dans la vue pour afficher les détails
-                    IssueDialog issueDialog = new IssueDialog();
+                    IssueDialog issueDialog = new IssueDialog(this);
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -150,6 +160,40 @@ public class MainController {
             }
         });
     }
+    
+    
+    public void handleNextIssue(String currentIssueId) {
+        executor.submit(() -> {
+            try {
+                // Récupérer l'issue actuelle à partir de son ID
+                Issue currentIssue = api.searchIssueById(currentIssueId);
+                
+                if (currentIssue == null) {
+                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Issue not found.", "Error", JOptionPane.ERROR_MESSAGE));
+                    return;
+                }
+                
+                // Appeler la méthode getNextIssueInVolume() pour obtenir l'issue suivante
+                CompletableFuture<Issue> nextIssueFuture = api.getNextIssueInVolume(currentIssue);
+                nextIssueFuture.thenAccept(nextIssue -> {
+                    if (nextIssue != null) {
+                        // Afficher l'issue suivante dans un dialog
+                        SwingUtilities.invokeLater(() -> {
+                            IssueDialog issueDialog = new IssueDialog(this);
+                            issueDialog.showIssueDetailsInDialog(nextIssue);
+                        });
+                    }
+                }).exceptionally(e -> {
+                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Error loading next issue: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE));
+                    return null;
+                });
+
+            } catch (Exception e) {
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE));
+            }
+        });
+    }
+
 
     private void handleReadNow(String issueId) {
         executor.submit(() -> {
@@ -164,7 +208,7 @@ public class MainController {
                 Issue issueDetails = api.searchIssueById(issueId);
                 if (issueDetails != null) {
                     // Afficher les détails dans la vue
-                    IssueDialog issueDialog = new IssueDialog();
+                    IssueDialog issueDialog = new IssueDialog(this);
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -210,11 +254,11 @@ public class MainController {
         }
     }
 
-    public void handleSearchWithFilters(String query, String character, String story_arc, String team, int limit) {
+    public void handleSearchWithFilters(String character, String story_arc, String team, int limit) {
         executor.submit(() -> {
             try {
                 // Fetch recommended comics based on filters
-                List<Issue> recommendedComics = api.searchWithFilters(query, character, story_arc, team, 10).get();
+                List<Issue> recommendedComics = api.searchWithFilters(character, story_arc, team, 3).get();
 
                 if (recommendedComics != null && !recommendedComics.isEmpty()) {
                     // Update the RecommendedSection in the view

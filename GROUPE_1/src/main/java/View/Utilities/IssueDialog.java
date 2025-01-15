@@ -29,6 +29,7 @@ import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 
+import Controller.MainController;
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
 import Controller.BDD.Rating;
@@ -45,9 +46,11 @@ public class IssueDialog {
     private Point initialClick;
     private final Rating ratingManager;
     private int userId;
+    private MainController controller;
 
-    public IssueDialog() {
+    public IssueDialog(MainController controller) {
         this.ratingManager = new Rating();
+        this.controller = controller;
     }
 
     public void showIssueDetailsInDialog(Issue issue) {
@@ -129,7 +132,7 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(imageLabel, gbc);
 
-        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getIssueNumber());
+        JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getNumberInVol());
         issueNumberLabel.setHorizontalAlignment(SwingConstants.CENTER);
         issueNumberLabel.setForeground(Color.WHITE);
         gbc.gridy++;
@@ -193,7 +196,7 @@ public class IssueDialog {
         addToCollectionButton.setBackground(new Color(70, 130, 180));
         addToCollectionButton.setForeground(Color.WHITE);
         addToCollectionButton.setFocusPainted(false);
-        // ...existing code...
+ 
 
         addToCollectionButton.addActionListener(e -> {
             try {
@@ -222,6 +225,18 @@ public class IssueDialog {
 
         gbc.gridy++;
         mainPanel.add(addToCollectionButton, gbc);
+        
+        // Bouton pour afficher l'issue suivante
+        JButton nextIssueButton = new JButton("Next Issue");
+        nextIssueButton.setBackground(Color.RED);
+        nextIssueButton.setForeground(Color.WHITE);
+        nextIssueButton.setFocusPainted(false);
+        nextIssueButton.addActionListener(e -> {
+           
+            controller.handleNextIssue(issue.getId());
+        });
+        gbc.gridy++;
+        mainPanel.add(nextIssueButton, gbc);
 
         JScrollPane scrollPane = new JScrollPane(mainPanel);
         scrollPane.getViewport().setBackground(Color.BLACK);
