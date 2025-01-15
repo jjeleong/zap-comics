@@ -222,6 +222,24 @@ public final class MainView extends JFrame {
         revalidate();
         repaint();
     }
+    
+    
+    
+    public void showLoadingPage() {
+        searchResultsPage.removeAll();
+        searchResultsPage.setLayout(new BorderLayout());
+        searchResultsPage.setBackground(Color.BLACK);
+
+        JLabel loadingLabel = new JLabel("Comics Loading", SwingConstants.CENTER);
+        loadingLabel.setForeground(Color.WHITE);
+        loadingLabel.setFont(new Font("Arial", Font.BOLD, 24));
+
+        searchResultsPage.add(loadingLabel, BorderLayout.CENTER);
+
+        searchResultsPage.revalidate();
+        searchResultsPage.repaint();
+    }
+
 
 
     public void updateSearchResults(String results, List<Issue> issueList, ComicCharacter character, MainController controller) {
@@ -329,6 +347,9 @@ public final class MainView extends JFrame {
             }
         }.execute();
     }
+    
+    
+    
 
 
 

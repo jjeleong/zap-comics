@@ -84,7 +84,10 @@ public class MainController {
         // Load the latest comics when the controller is initialized
         loadLatestComics();
         handleSearchWithFilters("Batman", "Infinity War", "Avengers", 10);
-    }
+    }  
+ 
+    
+    
     
     
     private void handleSearch() {
@@ -96,20 +99,21 @@ public class MainController {
             return;
         }
 
+        // Afficher la page de chargement avant de commencer la recherche
+        SwingUtilities.invokeLater(() -> view.showLoadingPage());
+        view.showPage("SearchResultsPage");
+
         executor.submit(() -> {
             try {
                 CharacterIssuesResult result = null;
 
                 if ("Character".equals(searchType)) {
-                    // Rechercher personnage et issues associées
                     result = api.searchIssuesWithCharacterAppearance(searchText, 20);
 
-                    // Ajouter les URLs d'images aux issues
                     if (result != null && result.getIssues() != null) {
                         api.addImageUrlsToIssues(result.getIssues()).get();
                     }
                 } else {
-                    // Rechercher uniquement par titre
                     List<Issue> issues = api.searchByTitle(searchText, 20).get();
                     result = new CharacterIssuesResult(null, issues);
                 }
@@ -117,6 +121,7 @@ public class MainController {
                 ComicCharacter character = result.getCharacter();
                 List<Issue> issues = result.getIssues();
 
+                // Afficher les résultats une fois chargés
                 SwingUtilities.invokeLater(() -> {
                     view.updateSearchResults(searchText, issues, character, this);
                     view.showPage("SearchResultsPage");
@@ -132,6 +137,7 @@ public class MainController {
             }
         });
     }
+
 
 
     // Handles the display of the information of one comic in particular
