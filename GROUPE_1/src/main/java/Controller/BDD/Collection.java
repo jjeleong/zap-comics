@@ -51,9 +51,6 @@ public class Collection {
                 }
             }
 
-            // Ajouter les comics associés à cette collection
-            addComicsToCollection(conn, this.id, comicIds);
-
             System.out.println("Collection ajoutée avec succès.");
         } catch (SQLException e) {
             System.err.println("Erreur lors de l'ajout de la collection : " + e.getMessage());
@@ -61,7 +58,6 @@ public class Collection {
         }
     }
 
-    // Méthode pour ajouter un comic à une collection
     public static void addComicToCollection(int userId, int collectionId, int comicId) {
         String checkComicQuery = "SELECT COUNT(*) FROM comics WHERE id = ?";
         String checkCollectionQuery = "SELECT COUNT(*) FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
@@ -98,19 +94,6 @@ public class Collection {
             }
         } catch (SQLException e) {
             System.err.println("Erreur lors de l'ajout du comic avec l'ID " + comicId + " : " + e.getMessage());
-        }
-    }
-
-// Méthode pour ajouter des comics à une collection
-    private void addComicsToCollection(Connection conn, int collectionId, List<Integer> comicIds) throws SQLException {
-        String insertJointureQuery = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
-
-        try (PreparedStatement insertStmt = conn.prepareStatement(insertJointureQuery)) {
-            for (int comicId : comicIds) {
-                insertStmt.setInt(1, collectionId);
-                insertStmt.setInt(2, comicId);
-                insertStmt.executeUpdate();
-            }
         }
     }
 
