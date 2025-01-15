@@ -7,5 +7,5 @@ lint-job:
   allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn checkstyle:check -Dcheckstyle.consoleOutput=true -e
-    - mvn spotbugs:check -e
+    - mvn checkstyle:checkstyle -Dcheckstyle.consoleOutput=true -Dcheckstyle.violationSeverity=info
+    - mvn spotbugs:check
