@@ -1,0 +1,11 @@
+stages:
+  - lint
+
+lint-job:
+  image: maven:3.8-openjdk-11
+  stage: lint
+  allow_failure: true
+  script:
+    - cd GROUPE_1
+    - mvn checkstyle:checkstyle -Dcheckstyle.consoleOutput=true -Dcheckstyle.violationSeverity=info
+    - mvn spotbugs:check
