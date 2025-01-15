@@ -34,14 +34,14 @@ public class MainController {
     private Api api;
     private ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
-    private int userId;
+    private LoginApp loginApp;
 
-    public MainController(SearchModel model, MainView view) {
+    public MainController(SearchModel model, MainView view, LoginApp loginApp) {
         this.model = model;
         this.view = view;
         this.api = new Api();
         this.loginView = view.getLoginView();
-        //this.userId = this.loginView.getuserId;
+        this.loginApp = loginApp;
 
         // Listeners for the search, navigation, collection and logout buttons
         this.view.getSearchButton().addActionListener(new ActionListener() {
@@ -84,12 +84,8 @@ public class MainController {
         // Load the latest comics when the controller is initialized
         loadLatestComics();
         handleSearchWithFilters("Batman", "Infinity War", "Avengers", 10);
-    }  
- 
-    
-    
-    
-    
+    }
+
     private void handleSearch() {
         String searchText = view.getSearchText();
         String searchType = (String) view.getSearchTypeComboBox().getSelectedItem();
@@ -138,8 +134,6 @@ public class MainController {
         });
     }
 
-
-
     // Handles the display of the information of one comic in particular
     public void handleIssueDetails(String issueId) {
         executor.submit(() -> {
@@ -149,7 +143,7 @@ public class MainController {
 
                 if (issueDetails != null) {
                     // Appel d'une méthode dans la vue pour afficher les détails
-                    IssueDialog issueDialog = new IssueDialog(this);
+                    IssueDialog issueDialog = new IssueDialog(this, getCurrentUserId());
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -160,26 +154,25 @@ public class MainController {
             }
         });
     }
-    
-    
+
     public void handleNextIssue(String currentIssueId) {
         executor.submit(() -> {
             try {
                 // Récupérer l'issue actuelle à partir de son ID
                 Issue currentIssue = api.searchIssueById(currentIssueId);
-                
+
                 if (currentIssue == null) {
                     SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(view, "Issue not found.", "Error", JOptionPane.ERROR_MESSAGE));
                     return;
                 }
-                
+
                 // Appeler la méthode getNextIssueInVolume() pour obtenir l'issue suivante
                 CompletableFuture<Issue> nextIssueFuture = api.getNextIssueInVolume(currentIssue);
                 nextIssueFuture.thenAccept(nextIssue -> {
                     if (nextIssue != null) {
                         // Afficher l'issue suivante dans un dialog
                         SwingUtilities.invokeLater(() -> {
-                            IssueDialog issueDialog = new IssueDialog(this);
+                            IssueDialog issueDialog = new IssueDialog(this, getCurrentUserId());
                             issueDialog.showIssueDetailsInDialog(nextIssue);
                         });
                     }
@@ -194,7 +187,6 @@ public class MainController {
         });
     }
 
-
     private void handleReadNow(String issueId) {
         executor.submit(() -> {
             try {
@@ -208,7 +200,7 @@ public class MainController {
                 Issue issueDetails = api.searchIssueById(issueId);
                 if (issueDetails != null) {
                     // Afficher les détails dans la vue
-                    IssueDialog issueDialog = new IssueDialog(this);
+                    IssueDialog issueDialog = new IssueDialog(this, getCurrentUserId());
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
                     JOptionPane.showMessageDialog(view, "Issue details not found.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -281,12 +273,8 @@ public class MainController {
         });
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
-
-    public int getUserId() {
-        return this.userId;
+    public int getCurrentUserId() {
+        return loginApp.getUserId();
     }
 
 }

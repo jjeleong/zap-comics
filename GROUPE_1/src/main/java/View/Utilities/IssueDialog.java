@@ -29,10 +29,10 @@ import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 
-import Controller.MainController;
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
 import Controller.BDD.Rating;
+import Controller.MainController;
 import Model.Issue;
 
 /**
@@ -48,9 +48,10 @@ public class IssueDialog {
     private int userId;
     private MainController controller;
 
-    public IssueDialog(MainController controller) {
+    public IssueDialog(MainController controller, int userId) {
         this.ratingManager = new Rating();
         this.controller = controller;
+        this.userId = userId;
     }
 
     public void showIssueDetailsInDialog(Issue issue) {
@@ -196,32 +197,23 @@ public class IssueDialog {
         addToCollectionButton.setBackground(new Color(70, 130, 180));
         addToCollectionButton.setForeground(Color.WHITE);
         addToCollectionButton.setFocusPainted(false);
- 
 
         addToCollectionButton.addActionListener(e -> {
             try {
-                // Utilisez l'ID de l'utilisateur stocké
-                int currentUserId = 1;
 
-                // Save the comic from the issue
+                int currentUserId = this.userId;
+
                 ComicDAO.saveComicFromIssue(issue);
 
-                // Get the comic ID (assuming the comic ID is the same as the issue ID)
                 int comicId = Integer.parseInt(issue.getId());
 
-                // Assume collectionId is obtained or predefined
                 Collection userCollection = new Collection("My Collection", currentUserId, Arrays.asList(comicId));
                 userCollection.addCollection();
 
-                int collectionId = 1; // Remplacez par l'ID de la collection appropriée
+                int collectionId = 1;
 
-                // Associate the comic with the user in the database
                 Collection.addComicToCollection(currentUserId, collectionId, comicId);
 
-                JOptionPane.showMessageDialog(null,
-                        "Comic added to your collection!",
-                        "Success",
-                        JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(null,
                         "Error adding comic to your collection: " + ex.getMessage(),
@@ -233,14 +225,14 @@ public class IssueDialog {
 
         gbc.gridy++;
         mainPanel.add(addToCollectionButton, gbc);
-        
+
         // Bouton pour afficher l'issue suivante
         JButton nextIssueButton = new JButton("Next Issue");
         nextIssueButton.setBackground(Color.RED);
         nextIssueButton.setForeground(Color.WHITE);
         nextIssueButton.setFocusPainted(false);
         nextIssueButton.addActionListener(e -> {
-           
+
             controller.handleNextIssue(issue.getId());
         });
         gbc.gridy++;
