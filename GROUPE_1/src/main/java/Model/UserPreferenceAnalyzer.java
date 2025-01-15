@@ -95,7 +95,7 @@ public class UserPreferenceAnalyzer {
                     teamCredits,                                        
                     characterCredits,                                    
                     storyArcCredits,                                      
-                    "https://example.com/comic" + i                       
+                    "https://example.com/comic" + i ,null                      
             );
             issues.add(issue);
         }

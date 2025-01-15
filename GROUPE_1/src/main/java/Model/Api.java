@@ -1,6 +1,8 @@
 package Model;
 
 import java.io.BufferedReader;
+import java.util.concurrent.CompletableFuture;
+
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -136,7 +138,7 @@ public class Api {
                                     	    null,  
                                     	    null, 
                                     	    null,  
-                                    	    siteURL  
+                                    	    siteURL,null  
                                     	));
                                 }
                             }
@@ -180,9 +182,11 @@ public class Api {
 
                         int issueNumber = issueJson.optInt("issue_number", 0);
                         LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
+                        String volume = issueJson.optString("volume","unknown volume");
+                        
 
                         issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueDeck, 
-                                issueNumber, null, null, null, null));
+                                issueNumber, null, null, null, null,volume));
                     }
                     
                     return issues;
@@ -194,111 +198,7 @@ public class Api {
             }
         }, executor);
     }
-
-
-
-    /*
-       public List<Issue> searchByTitle(String title, int resultLimit) throws Exception {
-           List<Issue> issues = new ArrayList<>();
-
-           String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8.name());
-           String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
-                        "&format=json" +
-                        "&filter=name:" + encodedTitle + 
-                        "&limit=" + resultLimit;
-
-           HttpClient client = HttpClient.newHttpClient();
-           HttpRequest request = HttpRequest.newBuilder()
-                                            .uri(new URI(url))
-                                            .GET()
-                                            .build();
-           HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-           if (response.statusCode() == 200) {
-               JSONObject jsonResponse = new JSONObject(response.body());
-               JSONArray results = jsonResponse.getJSONArray("results");
-
-               for (int i = 0; i < results.length(); i++) {
-                   JSONObject issueJson = results.getJSONObject(i);
-                   String issueId = issueJson.optString("id", "Unknown ID");
-                   String issueTitle = issueJson.optString("name", "Unknown Comic");
-                   String issueDeck = issueJson.optString("deck", "No summary available");
-
-                   int issueNumber = issueJson.optInt("issue_number", 0);
-                   LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
-
-                   // Ajouter le champ image
-                   String imageUrl = null;
-                   if (issueJson.has("image")) {
-                       JSONObject imageObject = issueJson.getJSONObject("image");
-                       imageUrl = imageObject.optString("original_url", null);
-                   }
-
-                   issues.add(new Issue(issueId, issueTitle, imageUrl, issueDeck, issueDate, issueNumber, issueDeck));
-               }
-           } else {
-               throw new ApiException("HTTP Error: " + response.statusCode());
-           }
-
-           return issues;
-       }
-       */
-
-    
-    
-    /*Méthode pour ajouter l'URL de l'image aux objets Issue (on est obligé de l'appeler pour
-    la méthode qui recherche les issues dans lesquelles sont apparus des personnages car elle 
-    ne parmet pas de retourner les url des images). */
-    
-   /* public void addImageUrlsToIssues(List<Issue> issues) throws Exception {
-        int threadCount = 20; 
-        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
-
-        List<Future<Void>> futures = new ArrayList<>();
-
-        for (Issue issue : issues) {
-            futures.add(executor.submit(() -> {
-                try {
-                    String issueId = issue.getId();
-                    String url = API_BASE_URL + "/issue/4000-" + issueId + "/?api_key=" + API_KEY + "&format=json";
-
-                    HttpClient client = HttpClient.newHttpClient();
-                    HttpRequest request = HttpRequest.newBuilder()
-                                                     .uri(new URI(url))
-                                                     .GET()
-                                                     .build();
-                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-                    if (response.statusCode() == 200) {
-                        JSONObject jsonResponse = new JSONObject(response.body());
-                        JSONObject result = jsonResponse.optJSONObject("results");
-
-                        if (result != null && result.has("image")) {
-                            JSONObject imageObject = result.getJSONObject("image");
-                            String imageUrl = imageObject.optString("original_url", "No Image URL");
-                            issue.setImageUrl(imageUrl); 
-                        }
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error fetching image for issue " + issue.getId() + ": " + e.getMessage());
-                }
-                return null; 
-            }));
-        }
-
-      
-        for (Future<Void> future : futures) {
-            try {
-                future.get(); 
-            } catch (Exception e) {
-                System.err.println("Error in task: " + e.getMessage());
-            }
-        }
-
-        executor.shutdown();
-    }
-
-  */
+   
 
     public CompletableFuture<Void> addImageUrlsToIssues(List<Issue> issues) {
         // Liste pour stocker tous les CompletableFuture
@@ -366,6 +266,15 @@ public class Api {
 
                 int issueNumber = result.optInt("issue_number", 0);
                 LocalDate issueDate = parseDate(result.optString("cover_date"));
+                JSONObject volumeJson = result.optJSONObject("volume");
+               
+                String volumeId = null;
+                if (volumeJson != null) {
+                    volumeId = volumeJson.optString("id");  
+                }
+                String volume = volumeId != null ? volumeId : "Unknown Volume";
+
+                
 
                 Document document = Jsoup.parse(issueDescription);
                 Elements paragraphs = document.select("p");
@@ -380,7 +289,7 @@ public class Api {
                 
                 
 
-                issue = new Issue(issueId, issueTitle,issueImageUrl,cleanedDescription,issueDate,issueDeck,issueNumber,null,null,null,null);
+                issue = new Issue(issueId, issueTitle,issueImageUrl,cleanedDescription,issueDate,issueDeck,issueNumber,null,null,null,null,volume);
                 
 
      		 
@@ -426,21 +335,7 @@ public class Api {
                 int issueNumber = issueJson.optInt("issue_number", 0);
                 LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-                issues.add(new Issue(issueId, issueTitle, issueImageUrl, null, issueDate, issueDeck, issueNumber, null, null, null, null));
-
-
-
-
-
-
-
-                
-                
-               
-                		
-                		
-                
-             
+                issues.add(new Issue(issueId, issueTitle, issueImageUrl, null, issueDate, issueDeck, issueNumber, null, null, null, null,null));           
             }
         } else {
             throw new ApiException("HTTP Error: " + response.statusCode());
@@ -495,7 +390,7 @@ public class Api {
                         int issueNumber = issueJson.optInt("issue_number", 0);
                         LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
 
-                        issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueDeck, issueNumber, null, null, null, null));
+                        issues.add(new Issue(issueId, issueTitle, issueImageUrl, issueDeck, issueDate, issueDeck, issueNumber, null, null, null, null,null));
                     }
 
                     return issues;
@@ -508,8 +403,52 @@ public class Api {
         }, executor);
     }
 
+    
+    // Méthode permettant de retirer l'issue d'après dans le volume :     
+ 
+    public CompletableFuture<Issue> getNextIssueInVolume(Issue currentIssue) throws Exception {
+        int currentIssueNumber = currentIssue.getNumberInVol();
+        int nextIssueNumber = currentIssueNumber + 1;
+        String volume = currentIssue.getVolume(); 
+        if (volume == null || volume.isEmpty()) {
+            throw new IllegalArgumentException("Volume ID is required to find the next issue.");
+        }
+       
+        String url = API_BASE_URL + "/issues/?api_key=" + API_KEY +
+                     "&format=json" +
+                     "&limit=1" +
+                     "&filter=volume:" + volume + ",issue_number:" + nextIssueNumber;
 
+        HttpResponse<String> response = makeAsyncRequest(url).join();
 
+        if (response.statusCode() == 200) {
+            JSONObject jsonResponse = new JSONObject(response.body());
+            JSONArray results = jsonResponse.getJSONArray("results");
+
+            if (results.length() > 0) {
+                JSONObject issueJson = results.getJSONObject(0);
+              
+                String issueId = issueJson.optString("id", "Unknown ID");
+                String issueTitle = issueJson.optString("name", "Unknown Issue");
+                String issueDeck = issueJson.optString("deck", "No summary available");
+                String issueImageUrl = issueJson.optJSONObject("image") != null 
+                        ? issueJson.getJSONObject("image").optString("original_url", "No image available")
+                        : "";
+
+                LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
+            
+                return CompletableFuture.completedFuture(
+                        new Issue(issueId, issueTitle, issueImageUrl, null, issueDate, issueDeck, nextIssueNumber, null, null, null, null, volume)
+                );
+            } else {
+                throw new ApiException("No next issue found in the volume.");
+            }
+        } else {
+            throw new ApiException("HTTP Error: " + response.statusCode());
+        }
+    }
+
+    
 
 
 
@@ -536,6 +475,7 @@ public class Api {
         Api api = new Api();
 
         try {
+        	/*
             // Test searchIssuesWithCharacterAppearance
             System.out.println("Testing searchIssuesWithCharacterAppearance...");
             CharacterIssuesResult result = api.searchIssuesWithCharacterAppearance("Spider-Man", 5);
@@ -562,18 +502,18 @@ public class Api {
                 for (Issue issue : characterIssues) {
                     System.out.println(issue);
                 }
-            }
+            }*/
 
             // Test searchByTitle
             System.out.println("\nTesting searchByTitle...");
-            List<Issue> titleIssues = api.searchByTitle("When the e", 5).get();
+            List<Issue> titleIssues = api.searchByTitle("Immortal Combat!", 5).get();
             for (Issue issue : titleIssues) {
                 System.out.println(issue);
             }
 
             // Test searchIssueById
             System.out.println("\nTesting searchIssueById...");
-            String issueId = "123456"; 
+            String issueId = "123456";  
             Issue detailedIssue = api.searchIssueById(issueId);
             System.out.println(detailedIssue);
 
@@ -583,10 +523,11 @@ public class Api {
             for (Issue issue : latestComics) {
                 System.out.println(issue);
             }
+            
 
             // Test searchWithPreferences
             System.out.println("\nTesting searchWithPreferences...");
-            List<Issue> preferences = api.searchWithFilters("Nick Fury", "Spider-Man", "", "", 10).get();
+            List<Issue> preferences = api.searchWithFilters("Nick Fury", "", "", "", 10).get();
 
             if (preferences.isEmpty()) {
                 System.out.println("No issues found matching the preferences.");
@@ -601,11 +542,51 @@ public class Api {
                     System.out.println("------------------------------");
                 }
             }
+            
+            Issue issue = new Issue(
+            	    "667",
+            	    "Batman of the Mounties",
+            	    "https://comicvine.gamespot.com/a/uploads/original/0/4/623-796-667-1-batman.jpg",
+            	    null,
+            	    LocalDate.parse("1953-08-01"),
+            	    "No summary available",
+            	    78,
+            	    null,
+            	    null,
+            	    null,
+            	    "https://comicvine.gamespot.com/batman/4050-796/",
+            	    "796"
+            	);
+            
+            
+            Issue issue2 = new Issue(
+            	    "39913",  // ID
+            	    "Immortal Combat!",  // Title
+            	    "https://comicvine.gamespot.com/a/uploads/original/0/4/35746-3824-39913-1-wonder-woman.jpg",  // Image URL
+            	    "No summary available",  // Description
+            	    LocalDate.parse("1994-11-12"),  // Date
+            	    "No summary available",  // Deck
+            	    91,  // Number in Volume
+            	    null,  // Team Credits
+            	    null,  // Character Credits
+            	    null,  // Story Arc Credits
+            	    "https://comicvine.gamespot.com/wonder-woman/4050-3824/",  // Site URL
+            	    "3824"  // Volume Name
+            	);
+
+            
+            Issue nextIssue = api.getNextIssueInVolume(issue2).get();
+            System.out.println(nextIssue);   	
+        	 
+
+          
 
         } catch (Exception e) {
             System.err.println("An error occurred: " + e.getMessage());
+            e.printStackTrace();
         }
     }
+
 
 
 	

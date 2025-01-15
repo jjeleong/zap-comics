@@ -17,18 +17,18 @@ public class Issue {
     private String imageUrl; 
     private String description;
     private LocalDate date; 
-    private int issueNumber; 
     private String deck; 
     private int numberInVol; 
     private List<String> teamCredits;
     private List<String> characterCredits;
     private List<String> storyArcCredits;
     private String site_url;
+    private String volume;  
 
     public Issue(String id, String title, String imageUrl, String description, LocalDate date, 
                  String deck, Integer numberInVol, 
                  List<String> teamCredits, List<String> characterCredits, 
-                 List<String> storyArcCredits, String site_url) {
+                 List<String> storyArcCredits, String site_url, String volume) {
         this.id = id != null ? id : "Unknown ID"; 
         this.title = title != null ? title : "Untitled";  
         this.imageUrl = imageUrl; 
@@ -40,6 +40,7 @@ public class Issue {
         this.characterCredits = characterCredits != null ? characterCredits : new ArrayList<>();  
         this.storyArcCredits = storyArcCredits != null ? storyArcCredits : new ArrayList<>();  
         this.site_url = site_url;  
+        this.volume = volume != null ? volume:"";
     }
 
     public String getId() {
@@ -86,6 +87,10 @@ public class Issue {
         return storyArcCredits;
     }
 
+    public String getVolume() {  
+        return volume;
+    }
+
     public void setTeamCredits(List<String> teamCredits) {
         this.teamCredits = teamCredits;
     }
@@ -118,6 +123,10 @@ public class Issue {
         this.numberInVol = numberInVol;
     }
 
+    public void setVolume(String volume) { 
+        this.volume = volume;
+    }
+
     @Override
     public String toString() {
         return "ID: " + id +
@@ -126,7 +135,8 @@ public class Issue {
                ", Description: " + description +
                ", Date: " + date +             
                ", Deck: " + deck +
-               ", Number in Volume: " + numberInVol; 
+               ", Number in Volume: " + numberInVol +
+               ", Volume: " + (volume != null ? volume : "Unknown Volume");  
     }
 
     public JPanel createThumbnail(MainController controller) {

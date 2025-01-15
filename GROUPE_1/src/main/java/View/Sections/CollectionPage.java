@@ -43,9 +43,9 @@ public class CollectionPage extends JPanel {
 
     private void addTestComics() {
     List<Issue> testComics = new ArrayList<>();
-    testComics.add(new Issue("1", "Spider-Man", "ressources/spiderman.jpeg", "A great comic", LocalDate.now(), "Summary", 1, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "https://example.com/spiderman"));
-    testComics.add(new Issue("2", "Batman", "ressources/batman-tome-5.jpg", "A dark knight", LocalDate.now(), "Summary", 1, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "https://example.com/batman"));
-    testComics.add(new Issue("3", "Iron Man", "ressources/ironman.jpeg", "A genius billionaire", LocalDate.now(), "Summary", 1, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "https://example.com/ironman"));
+    testComics.add(new Issue("1", "Spider-Man", "ressources/spiderman.jpeg", "A great comic", LocalDate.now(), "Summary", 1, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "https://example.com/spiderman",null));
+    testComics.add(new Issue("2", "Batman", "ressources/batman-tome-5.jpg", "A dark knight", LocalDate.now(), "Summary", 1, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "https://example.com/batman",null));
+    testComics.add(new Issue("3", "Iron Man", "ressources/ironman.jpeg", "A genius billionaire", LocalDate.now(), "Summary", 1, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "https://example.com/ironman",null));
 
     collectionComics.put("Ma collection", testComics);
 
