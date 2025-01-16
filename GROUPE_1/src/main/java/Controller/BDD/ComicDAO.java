@@ -6,6 +6,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import Model.Issue;
 
@@ -54,5 +56,38 @@ public class ComicDAO {
         } catch (SQLException e) {
             System.err.println("Erreur lors de l'ajout du comic : " + e.getMessage());
         }
+    }
+
+    public static List<Issue> getComicsByCollection(int collectionId) {
+        List<Issue> comics = new ArrayList<>();
+        String query = "SELECT c.id, c.title, c.image_url, c.description, c.release_date, c.issue_number, c.deck "
+                + "FROM comics c "
+                + "JOIN collection_comics cc ON c.id = cc.comic_id "
+                + "WHERE cc.collection_id = ?";
+
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, collectionId);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                Issue comic = new Issue(
+                        rs.getString("id"),
+                        rs.getString("title"),
+                        rs.getString("image_url"),
+                        rs.getString("description"),
+                        rs.getDate("release_date").toLocalDate(),
+                        rs.getString("deck"),
+                        rs.getInt("issue_number"),
+                        new ArrayList<>(), // teamCredits
+                        new ArrayList<>(), // characterCredits
+                        new ArrayList<>(), // storyArcCredits
+                        "", // siteDetailUrl
+                        null // volume
+                );
+                comics.add(comic);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return comics;
     }
 }
