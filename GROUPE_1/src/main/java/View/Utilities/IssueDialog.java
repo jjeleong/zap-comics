@@ -13,8 +13,11 @@ import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.Font;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.List;
+import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -28,6 +31,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.border.LineBorder;
 
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
@@ -76,24 +80,23 @@ public class IssueDialog {
         closeButton.setPreferredSize(new Dimension(40, 40));
         closeButton.addActionListener(e -> issueDialog.dispose());
         titleBar.add(closeButton, BorderLayout.EAST);
-
         titleBar.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                initialClick = e.getPoint();
+            initialClick = e.getPoint();
             }
         });
 
         titleBar.addMouseMotionListener(new MouseAdapter() {
             @Override
             public void mouseDragged(MouseEvent e) {
-                int thisX = issueDialog.getLocation().x;
-                int thisY = issueDialog.getLocation().y;
+            int thisX = issueDialog.getLocation().x;
+            int thisY = issueDialog.getLocation().y;
 
-                int xMoved = e.getX() - initialClick.x;
-                int yMoved = e.getY() - initialClick.y;
+            int xMoved = e.getX() - initialClick.x;
+            int yMoved = e.getY() - initialClick.y;
 
-                issueDialog.setLocation(thisX + xMoved, thisY + yMoved);
+            issueDialog.setLocation(thisX + xMoved, thisY + yMoved);
             }
         });
 
@@ -108,6 +111,7 @@ public class IssueDialog {
         gbc.anchor = GridBagConstraints.CENTER;
 
         JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
+
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         titleLabel.setForeground(Color.WHITE);
         gbc.gridy++;
@@ -145,6 +149,37 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(dateLabel, gbc);
 
+        
+        JPanel tagsContainer = new JPanel();
+        tagsContainer.setLayout(new BorderLayout());
+        tagsContainer.setBackground(Color.BLACK);
+
+        JLabel tagsHeader = new JLabel("Tags:");
+        tagsHeader.setForeground(Color.WHITE);
+        tagsHeader.setFont(new Font("Arial", Font.BOLD, 14));
+        tagsHeader.setBorder(BorderFactory.createEmptyBorder(0, 0, 5, 0));
+        tagsContainer.add(tagsHeader, BorderLayout.NORTH);
+
+        JPanel tagsPanel = new JPanel();
+        tagsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 5));
+        tagsPanel.setBackground(Color.BLACK);
+
+        List<String> tags = new ArrayList<>();
+        tags.add("Action");
+        tags.add("Superhero");
+        tags.add("DC Comics");
+
+        for (String tag : tags) {
+            JPanel tagBox = createTagLabel(tag);
+            tagsPanel.add(tagBox);
+        }
+
+        tagsContainer.add(tagsPanel, BorderLayout.CENTER);
+        
+        gbc.gridy++;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        mainPanel.add(tagsContainer, gbc);
+        
         JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
         deckLabel.setForeground(Color.WHITE);
         gbc.gridy++;
@@ -252,6 +287,23 @@ public class IssueDialog {
         issueDialog.setShape(new RoundRectangle2D.Double(0, 0, issueDialog.getWidth(), issueDialog.getHeight(), 30, 30));
         issueDialog.setLocationRelativeTo(null);
         issueDialog.setVisible(true);
+    }
+
+    private JPanel createTagLabel(String text) {
+        JPanel tagPanel = new JPanel();
+        tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        tagPanel.setBackground(new Color(45, 45, 45));
+        tagPanel.setBorder(BorderFactory.createCompoundBorder(
+            new LineBorder(new Color(70, 70, 70), 1, true),
+            BorderFactory.createEmptyBorder(2, 6, 2, 6)
+        ));
+
+        JLabel tagLabel = new JLabel(text);
+        tagLabel.setForeground(Color.WHITE);
+        tagLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+        
+        tagPanel.add(tagLabel);
+        return tagPanel;
     }
 
     private static class DarkScrollBarUI extends BasicScrollBarUI {

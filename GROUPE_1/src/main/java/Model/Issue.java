@@ -23,7 +23,8 @@ public class Issue {
     private List<String> characterCredits;
     private List<String> storyArcCredits;
     private String site_url;
-    private String volume;  
+    private String volume;
+    private List<String> tags;  
 
     public Issue(String id, String title, String imageUrl, String description, LocalDate date, 
                  String deck, Integer numberInVol, 
@@ -125,6 +126,14 @@ public class Issue {
 
     public void setVolume(String volume) { 
         this.volume = volume;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
     }
 
     @Override
