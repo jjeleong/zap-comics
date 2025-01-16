@@ -34,6 +34,7 @@ public class MainController {
     private ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
     private LoginApp loginApp;
+    private int currentuserid;
 
     public MainController(SearchModel model, MainView view, LoginApp loginApp) {
         this.model = model;
