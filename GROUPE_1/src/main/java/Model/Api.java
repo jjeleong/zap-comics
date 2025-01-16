@@ -1,12 +1,8 @@
 package Model;
 
-import java.io.BufferedReader;
-import java.util.concurrent.CompletableFuture;
-
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
-import java.net.URL;
+import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -22,7 +18,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.function.Function;
 
 import org.json.JSONArray;
@@ -40,8 +35,11 @@ import org.jsoup.select.Elements;
 public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "505c68346738cb1294219f7950e0aa8f0cb15667";
-
-    private final ExecutorService executor = Executors.newFixedThreadPool(20);
+    
+    // Executor pour gérer les appels asynchrones
+    // On utilise un pool de threads pour éviter de bloquer le thread principal
+    // On limite le nombre de threads à 20 ou au double du nombre de coeurs disponibles du processeur
+    private final ExecutorService executor = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors() * 2, 20));
     private final HttpClient client = HttpClient.newBuilder()
             .executor(executor)
             .build();
@@ -54,7 +52,7 @@ public class Api {
                     .GET()
                     .build();
             return client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
-        } catch (Exception e) {
+        } catch (URISyntaxException e) {
             CompletableFuture<HttpResponse<String>> future = new CompletableFuture<>();
             future.completeExceptionally(e);
             return future;
@@ -62,97 +60,114 @@ public class Api {
     }
 
     // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
-    public CharacterIssuesResult searchIssuesWithCharacterAppearance(String characterName, int resultLimit) throws Exception {
-        List<Issue> issues = new ArrayList<>();
-        ComicCharacter character = null;
-
-        String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8.name());
-        String urlCharacterSearch = API_BASE_URL + "/search/?api_key=" + API_KEY +
-                                    "&format=json" +
-                                    "&query=" + encodedCharacterName +
-                                    "&resources=character" +
-                                    "&limit=1";
-
-        HttpRequest requestCharacter = HttpRequest.newBuilder()
-                                                  .uri(new URI(urlCharacterSearch))
-                                                  .GET()
-                                                  .build();
-        HttpResponse<String> characterResponse = client.send(requestCharacter, HttpResponse.BodyHandlers.ofString());
-
-        if (characterResponse.statusCode() == 200) {
+    public CompletableFuture<CharacterIssuesResult> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8.name());
+                String urlCharacterSearch = API_BASE_URL + "/search/?api_key=" + API_KEY +
+                        "&format=json" +
+                        "&query=" + encodedCharacterName +
+                        "&resources=character" +
+                        "&limit=1";
+                return new URI(urlCharacterSearch);
+            } catch (UnsupportedEncodingException | URISyntaxException e) {
+                throw new CompletionException(e);
+            }
+        }).thenCompose(uri -> {
+            try {
+                HttpRequest requestCharacter = HttpRequest.newBuilder()
+                        .uri(uri)
+                        .GET()
+                        .build();
+                return client.sendAsync(requestCharacter, HttpResponse.BodyHandlers.ofString());
+            } catch (Exception e) {
+                throw new CompletionException(e);
+            }
+        }).thenCompose(characterResponse -> {
+            if (characterResponse.statusCode() != 200) {
+                throw new CompletionException(new ApiException("HTTP Error: " + characterResponse.statusCode()));
+            }
+    
             JSONObject jsonResponse = new JSONObject(characterResponse.body());
             JSONArray results = jsonResponse.getJSONArray("results");
-
-            if (results.length() > 0) {
-                JSONObject characterJson = results.getJSONObject(0);
-                String characterId = characterJson.optString("id", null);
-
-                if (characterId != null) {
-                    String urlCharacterDetails = API_BASE_URL + "/character/4005-" + characterId + "/?api_key=" + API_KEY + "&format=json";
-
-                    HttpRequest requestIssues = HttpRequest.newBuilder()
-                                                           .uri(new URI(urlCharacterDetails))
-                                                           .GET()
-                                                           .build();
-                    HttpResponse<String> characterDetailsResponse = client.send(requestIssues, HttpResponse.BodyHandlers.ofString());
-
-                    if (characterDetailsResponse.statusCode() == 200) {
-                        JSONObject characterDetailsJson = new JSONObject(characterDetailsResponse.body());
-                        JSONObject characterResults = characterDetailsJson.optJSONObject("results");
-
-                        if (characterResults != null) {                      
-                            JSONObject firstAppearance = characterJson.optJSONObject("first_appeared_in_issue");
-                            String firstAppearanceId = (firstAppearance != null) ? firstAppearance.optString("id", "Unknown Issue ID") : "Unknown Issue ID";
-
-                            JSONObject imageObject = characterJson.optJSONObject("image");
-                            String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
-
-                            character = new ComicCharacter(
-                                    characterId,
-                                    characterJson.optString("name", "Unknown Name"),
-                                    characterJson.optString("aliases", "Unknown Alias"),
-                                    firstAppearanceId, 
-                                    characterJson.optString("deck", "No description available"),
-                                    imageUrl
-                            );
-                            JSONArray issueCredits = characterResults.optJSONArray("issue_credits");
-
-                            if (issueCredits != null) {
-                                int count = Math.min(issueCredits.length(), resultLimit);
-
-                                for (int i = 0; i < count; i++) {
-                                    JSONObject issueJson = issueCredits.getJSONObject(i);
-                                    String issueId = issueJson.optString("id", "Unknown ID");
-                                    String issueTitle = issueJson.optString("name", "Unknown Issue");
-                                    int issueNumber = issueJson.optInt("issue_number", 0);
-                                    LocalDate issueDate = parseDate(issueJson.optString("cover_date"));
-                                    String issueDeck = issueJson.optString("deck", "No summary available");
-                                    String siteURL = issueJson.optString("site_detail_url", "no url");                                 
-
-                                    issues.add(new Issue(
-                                    	    issueId, 
-                                    	    issueTitle, 
-                                    	    "",  
-                                    	    issueDeck, 
-                                    	    issueDate, 
-                                    	    issueDeck,  
-                                    	    issueNumber, 
-                                    	    null,  
-                                    	    null, 
-                                    	    null,  
-                                    	    siteURL,null  
-                                    	));
+            if (results.length() == 0) {
+                return CompletableFuture.completedFuture(new CharacterIssuesResult(null, new ArrayList<>()));
+            }
+    
+            JSONObject characterJson = results.getJSONObject(0);
+            String characterId = characterJson.optString("id", null);
+            if (characterId == null) {
+                return CompletableFuture.completedFuture(new CharacterIssuesResult(null, new ArrayList<>()));
+            }
+    
+            try {
+                String urlCharacterDetails = API_BASE_URL + "/character/4005-" + characterId + "/?api_key=" + API_KEY + "&format=json";
+                HttpRequest requestDetails = HttpRequest.newBuilder()
+                        .uri(new URI(urlCharacterDetails))
+                        .GET()
+                        .build();
+                
+                return client.sendAsync(requestDetails, HttpResponse.BodyHandlers.ofString())
+                        .thenApply(detailsResponse -> {
+                            if (detailsResponse.statusCode() != 200) {
+                                throw new CompletionException(new ApiException("HTTP Error: " + detailsResponse.statusCode()));
+                            }
+    
+                            List<Issue> issues = new ArrayList<>();
+                            ComicCharacter character = processCharacterJson(characterJson);
+                            JSONObject characterDetailsJson = new JSONObject(detailsResponse.body());
+                            JSONObject characterResults = characterDetailsJson.optJSONObject("results");
+                            
+                            if (characterResults != null) {
+                                JSONArray issueCredits = characterResults.optJSONArray("issue_credits");
+                                if (issueCredits != null) {
+                                    processIssueCredits(issueCredits, issues, resultLimit);
                                 }
                             }
-                        }
-                    }
-                }
+    
+                            return new CharacterIssuesResult(character, issues);
+                        });
+            } catch (URISyntaxException e) {
+                throw new CompletionException(e);
             }
-        } else {
-            throw new ApiException("HTTP Error while retrieving character: " + characterResponse.statusCode());
+        });
+    }
+    
+    private ComicCharacter processCharacterJson(JSONObject characterJson) {
+        JSONObject firstAppearance = characterJson.optJSONObject("first_appeared_in_issue");
+        String firstAppearanceId = (firstAppearance != null) ? firstAppearance.optString("id", "Unknown Issue ID") : "Unknown Issue ID";
+        JSONObject imageObject = characterJson.optJSONObject("image");
+        String imageUrl = (imageObject != null) ? imageObject.optString("original_url", "No Image URL") : "No Image URL";
+    
+        return new ComicCharacter(
+                characterJson.optString("id"),
+                characterJson.optString("name", "Unknown Name"),
+                characterJson.optString("aliases", "Unknown Alias"),
+                firstAppearanceId,
+                characterJson.optString("deck", "No description available"),
+                imageUrl
+        );
+    }
+    
+    private void processIssueCredits(JSONArray issueCredits, List<Issue> issues, int resultLimit) {
+        int count = Math.min(issueCredits.length(), resultLimit);
+        for (int i = 0; i < count; i++) {
+            JSONObject issueJson = issueCredits.getJSONObject(i);
+            issues.add(new Issue(
+                    issueJson.optString("id", "Unknown ID"),
+                    issueJson.optString("name", "Unknown Issue"),
+                    "",
+                    issueJson.optString("deck", "No summary available"),
+                    parseDate(issueJson.optString("cover_date")),
+                    issueJson.optString("deck", "No summary available"),
+                    issueJson.optInt("issue_number", 0),
+                    null,
+                    null,
+                    null,
+                    issueJson.optString("site_detail_url", "no url"),
+                    null
+            ));
         }
-
-        return new CharacterIssuesResult(character, issues);
     }
 
 

@@ -463,7 +463,6 @@ public class CollectionPage extends JPanel {
     }
 
     public class WrapLayout extends FlowLayout {
-
         public WrapLayout(int align, int hgap, int vgap) {
             super(align, hgap, vgap);
         }
