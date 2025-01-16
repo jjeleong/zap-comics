@@ -175,9 +175,6 @@ public final class MainView extends JFrame {
         cardPanel.add(homePageScrollPane, "HomePage");
 
         // Pages supplémentaires
-        collectionPage = new JPanel();
-        collectionPage.setBackground(new Color(18, 18, 18));
-        collectionPage.add(new JLabel("Welcome to My Collection Page!"), BorderLayout.CENTER);
         collectionPage = new CollectionPage(); // Nouvelle instance de CollectionPage
         cardPanel.add(collectionPage, "CollectionPage");
 

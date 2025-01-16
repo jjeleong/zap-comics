@@ -33,7 +33,7 @@ public class LoginApp {
         String password = new String(loginView.getPasswordField().getPassword());
 
         // Utilisation de la nouvelle méthode pour récupérer l'ID de l'utilisateur
-        userId = User.authenticateUserAndGetId(username, password);
+        this.userId = User.authenticateUserAndGetId(username, password);
 
         if (userId != -1) {
             // Naviguer vers la page d'accueil après la connexion réussie

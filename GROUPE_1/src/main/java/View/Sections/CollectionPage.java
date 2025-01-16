@@ -428,7 +428,7 @@ public class CollectionPage extends JPanel {
     repaint();
     }
 
-public class WrapLayout extends FlowLayout {
+    public class WrapLayout extends FlowLayout {
         public WrapLayout(int align, int hgap, int vgap) {
             super(align, hgap, vgap);
         }
