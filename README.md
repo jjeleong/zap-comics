@@ -4,15 +4,15 @@
 The goal of this project is to create an application that allows the user to search comics and manage his personal collection of comics.
 
 <p align="center">
-<img src="GROUPE_1/src/resources/HomePage.png" width="400" height="200"/>         <img src="projet/images/recipe.png" width="400" height="200"/>
+<img src="GROUPE_1/src/resources/HomePage.png" width="400" height="200"/>
 </p>
 
 <p align="center">
-<img src="GROUPE_1/src/resources/HomePage2.png" width="400" height="200"/>         <img src="projet/images/recipe.png" width="400" height="200"/>
+<img src="GROUPE_1/src/resources/HomePage2.png" width="400" height="200"/>
 </p>
 
 <p align="center">
-<img src="GROUPE_1/src/resources/SearchByCharacter.png" width="400" height="200"/>         <img src="projet/images/recipe.png" width="400" height="200"/>
+<img src="GROUPE_1/src/resources/SearchByCharacter.png" width="400" height="200"/>
 </p>
 
 
