@@ -46,16 +46,18 @@ that I have finished reading
 -  Create an account
 ## The team 
 
-<a href="https://devops.telecomste.fr/han.matheo"><img src="https://secure.gravatar.com/avatar/b6dfce2760946eb4f0ace1d2ea953c65ca78853bb1ed5eddf810a817ed9740c3?s=1600&d=identicon" width="30px;"/></a>
-<a href="https://devops.telecomste.fr/maqas.ikram"><img src="https://secure.gravatar.com/avatar/454db86d05c43247fdc7cd438262e8aa51f5454d95c4cb8697bc7b064a28976b?s=1600&d=identicon" width="30px;"/></a>
-
-<a href="https://devops.telecomste.fr/leong-tchan-kwong.jean"><img src="https://secure.gravatar.com/avatar/2998980d02048abb94e15503aa56e4ee?s=800&d=identicon" width="30px;"/></a>
-
-<a href="https://devops.telecomste.fr/zouleiri.nassera"><img src="https://secure.gravatar.com/avatar/abb704d8848bbd114577c945c679549d8a45977b4d422216329ad82d595d7eaf?s=1600&d=identicon" width="30px;"/></a>
-
-
-<a href="https://devops.telecomste.fr/moreau.romain
-"><img src="https://secure.gravatar.com/avatar/69633b458fa25844147b03b488616d2c2c47c65e2538e2aee3788dcc1ca2a2a1?s=1600&d=identicon" width="30px;"/></a>
-
-
-
+<a href="https://devops.telecomste.fr/han.matheo">
+  <img src="https://secure.gravatar.com/avatar/b6dfce2760946eb4f0ace1d2ea953c65ca78853bb1ed5eddf810a817ed9740c3?s=1600&d=identicon" width="30px" />
+</a>
+<a href="https://devops.telecomste.fr/maqas.ikram">
+  <img src="https://secure.gravatar.com/avatar/454db86d05c43247fdc7cd438262e8aa51f5454d95c4cb8697bc7b064a28976b?s=1600&d=identicon" width="30px" />
+</a>
+<a href="https://devops.telecomste.fr/leong-tchan-kwong.jean">
+  <img src="https://secure.gravatar.com/avatar/2998980d02048abb94e15503aa56e4ee?s=800&d=identicon" width="30px" />
+</a>
+<a href="https://devops.telecomste.fr/zouleiri.nassera">
+  <img src="https://secure.gravatar.com/avatar/abb704d8848bbd114577c945c679549d8a45977b4d422216329ad82d595d7eaf?s=1600&d=identicon" width="30px" />
+</a>
+<a href="https://devops.telecomste.fr/moreau.romain">
+  <img src="https://secure.gravatar.com/avatar/69633b458fa25844147b03b488616d2c2c47c65e2538e2aee3788dcc1ca2a2a1?s=1600&d=identicon" width="30px" />
+</a>
