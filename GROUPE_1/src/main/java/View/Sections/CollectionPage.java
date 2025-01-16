@@ -410,7 +410,7 @@ public class CollectionPage extends JPanel {
             comicsGrid.setBackground(new Color(18, 18, 18));
 
             for (Issue comic : collectionComics) {
-                JPanel comicPanel = createCoverPanel(comic);
+                JPanel comicPanel = comic.createThumbnail();
                 comicsGrid.add(comicPanel);
             }
 
