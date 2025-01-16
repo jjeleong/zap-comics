@@ -1,24 +1,35 @@
 package Model;
 
-import javax.swing.*;
-import Controller.MainController;
-import View.Utilities.RoundedPanel;
-
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.net.URL;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+import Controller.MainController;
+import View.Utilities.RoundedPanel;
+
 public class Issue {
+
     private String id;
     private String title;
-    private String imageUrl; 
+    private String imageUrl;
     private String description;
-    private LocalDate date; 
-    private String deck; 
-    private int numberInVol; 
+    private LocalDate date;
+    private String deck;
+    private int numberInVol;
     private List<String> teamCredits;
     private List<String> characterCredits;
     private List<String> storyArcCredits;
@@ -26,22 +37,22 @@ public class Issue {
     private String volume;
     private List<String> tags;  
 
-    public Issue(String id, String title, String imageUrl, String description, LocalDate date, 
-                 String deck, Integer numberInVol, 
-                 List<String> teamCredits, List<String> characterCredits, 
-                 List<String> storyArcCredits, String site_url, String volume) {
-        this.id = id != null ? id : "Unknown ID"; 
-        this.title = title != null ? title : "Untitled";  
-        this.imageUrl = imageUrl; 
-        this.description = description;  
-        this.date = date; 
-        this.deck = deck != null ? deck : "";  
-        this.numberInVol = numberInVol != null ? numberInVol : 0;  
-        this.teamCredits = teamCredits != null ? teamCredits : new ArrayList<>();  
-        this.characterCredits = characterCredits != null ? characterCredits : new ArrayList<>();  
-        this.storyArcCredits = storyArcCredits != null ? storyArcCredits : new ArrayList<>();  
-        this.site_url = site_url;  
-        this.volume = volume != null ? volume:"";
+    public Issue(String id, String title, String imageUrl, String description, LocalDate date,
+            String deck, Integer numberInVol,
+            List<String> teamCredits, List<String> characterCredits,
+            List<String> storyArcCredits, String site_url, String volume) {
+        this.id = id != null ? id : "Unknown ID";
+        this.title = title != null ? title : "Untitled";
+        this.imageUrl = imageUrl;
+        this.description = description;
+        this.date = date;
+        this.deck = deck != null ? deck : "";
+        this.numberInVol = numberInVol != null ? numberInVol : 0;
+        this.teamCredits = teamCredits != null ? teamCredits : new ArrayList<>();
+        this.characterCredits = characterCredits != null ? characterCredits : new ArrayList<>();
+        this.storyArcCredits = storyArcCredits != null ? storyArcCredits : new ArrayList<>();
+        this.site_url = site_url;
+        this.volume = volume != null ? volume : "";
     }
 
     public String getId() {
@@ -88,7 +99,7 @@ public class Issue {
         return storyArcCredits;
     }
 
-    public String getVolume() {  
+    public String getVolume() {
         return volume;
     }
 
@@ -124,7 +135,7 @@ public class Issue {
         this.numberInVol = numberInVol;
     }
 
-    public void setVolume(String volume) { 
+    public void setVolume(String volume) {
         this.volume = volume;
     }
 
@@ -138,14 +149,18 @@ public class Issue {
 
     @Override
     public String toString() {
-        return "ID: " + id +
-               ", Title: " + title +
-               ", Image: " + imageUrl +
-               ", Description: " + description +
-               ", Date: " + date +             
-               ", Deck: " + deck +
-               ", Number in Volume: " + numberInVol +
-               ", Volume: " + (volume != null ? volume : "Unknown Volume");  
+        return "ID: " + id
+                + ", Title: " + title
+                + ", Image: " + imageUrl
+                + ", Description: " + description
+                + ", Date: " + date
+                + ", Deck: " + deck
+                + ", Number in Volume: " + numberInVol
+                + ", Volume: " + (volume != null ? volume : "Unknown Volume");
+    }
+
+    public JPanel createThumbnail() {
+        return createThumbnail(null);
     }
 
     public JPanel createThumbnail(MainController controller) {
@@ -175,22 +190,24 @@ public class Issue {
             thumbnail.add(errorLabel, BorderLayout.CENTER);
         }
 
-        thumbnail.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                thumbnail.setBackground(new Color(60, 60, 60));
-            }
+        if (controller != null) {
+            thumbnail.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    thumbnail.setBackground(new Color(60, 60, 60));
+                }
 
-            @Override
-            public void mouseExited(MouseEvent e) {
-                thumbnail.setBackground(new Color(45, 45, 45));
-            }
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    thumbnail.setBackground(new Color(45, 45, 45));
+                }
 
-            @Override
-            public void mouseClicked(MouseEvent e) {                
-                controller.handleIssueDetails(id);
-            }
-        });
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    controller.handleIssueDetails(id);
+                }
+            });
+        }
 
         return thumbnail;
     }

@@ -1,16 +1,10 @@
 package View.Sections;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Image;
-import java.awt.Insets;
-import java.awt.RenderingHints;
 import java.util.Collections;
 import java.util.List;
 
@@ -21,9 +15,9 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.border.AbstractBorder;
 
 import Model.Issue;
+import View.Utilities.RoundedBorder;
 
 public class CollectionSection {
 
@@ -78,36 +72,5 @@ public class CollectionSection {
 
     private List<Issue> getCollectionComics() {
         return Collections.emptyList();
-    }
-
-    static class RoundedBorder extends AbstractBorder {
-        private final Color color;
-        private final int radius;
-        private final int thickness;
-
-        public RoundedBorder(Color color, int radius, int thickness) {
-            this.color = color;
-            this.radius = radius;
-            this.thickness = thickness;
-        }
-
-        @Override
-        public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
-            Graphics2D g2 = (Graphics2D) g;
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(color);
-            g2.setStroke(new BasicStroke(thickness));
-            g2.drawRoundRect(x + thickness / 2, y + thickness / 2, width - thickness, height - thickness, radius, radius);
-        }
-
-        @Override
-        public Insets getBorderInsets(Component c) {
-            return new Insets(thickness + radius / 2, thickness + radius / 2, thickness + radius / 2, thickness + radius / 2);
-        }
-
-        @Override
-        public boolean isBorderOpaque() {
-            return false;
-        }
     }
 }
