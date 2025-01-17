@@ -147,4 +147,23 @@ public class Collection {
         }
     }
 
+    public static int getCollectionId(String collectionName, int userId) {
+        String query = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setString(1, collectionName);
+            stmt.setInt(2, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt("id");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération de l'ID de la collection : " + e.getMessage());
+            e.printStackTrace();
+        }
+        return -1; // Retourne -1 si la collection n'est pas trouvée
+    }
+
 }

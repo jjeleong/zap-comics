@@ -29,7 +29,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
 
+import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
+import Controller.BDD.CurrentUser;
 import Model.Issue;
 import View.Buttons.Button1;
 
@@ -382,13 +384,10 @@ public class CollectionPage extends JPanel {
         collectionTitle.setForeground(Color.WHITE);
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
 
-        // Récupérer l'ID de la collection
-        int collectionId = 1;//Collection.getCollectionId(collectionName, userId);
-        // fix d'avoir le user id ici
-        //fix du comics comment ca ya pas le volume -> ajouter à la bdd + constructeur ?
-        // fix de l'image qui n'est pas affichée
-
         // Vérifier si la collection est vide
+        int userId = CurrentUser.getInstance().getUserId();
+        int collectionId = Collection.getCollectionId(collectionName, userId);
+
         List<Issue> collectionComics = ComicDAO.getComicsByCollection(collectionId);
 
         if (collectionComics.isEmpty()) {
@@ -463,6 +462,7 @@ public class CollectionPage extends JPanel {
     }
 
     public class WrapLayout extends FlowLayout {
+
         public WrapLayout(int align, int hgap, int vgap) {
             super(align, hgap, vgap);
         }
