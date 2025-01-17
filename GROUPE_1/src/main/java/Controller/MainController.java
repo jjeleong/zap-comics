@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+import Controller.BDD.CurrentUser;
 import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
@@ -57,6 +58,7 @@ public class MainController {
         });
 
         this.view.getLogoutButton().addActionListener((ActionEvent e) -> {
+        	CurrentUser.getInstance().logout();
             loginView.resetFields();
             view.showPage("LoginPage");
         });

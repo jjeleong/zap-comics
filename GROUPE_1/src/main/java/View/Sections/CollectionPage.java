@@ -66,7 +66,9 @@ public class CollectionPage extends JPanel {
         // Récupérer l'utilisateur courant
         CurrentUser currentUser = CurrentUser.getInstance();
         int userId = CurrentUser.getInstance().getUserId();
-        List<Integer> userCollectionIds = currentUser.getCollectionIdsForUser(userId);
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(userId);
+        System.out.println("User ID: " + userId);
+        System.out.println("User collection IDs: " + userCollectionIds);
 
         // Si l'utilisateur n'a pas de collections, créer une collection par défaut
         if (userCollectionIds.isEmpty()) {
