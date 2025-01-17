@@ -13,6 +13,10 @@ import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -61,7 +65,8 @@ public class CollectionPage extends JPanel {
 
         // Récupérer l'utilisateur courant
         CurrentUser currentUser = CurrentUser.getInstance();
-        List<Integer> userCollectionIds = currentUser.getCollectionIds();
+        int userId = CurrentUser.getInstance().getUserId();
+        List<Integer> userCollectionIds = currentUser.getCollectionIdsForUser(userId);
 
         // Si l'utilisateur n'a pas de collections, créer une collection par défaut
         if (userCollectionIds.isEmpty()) {
@@ -279,6 +284,10 @@ public class CollectionPage extends JPanel {
         );
 
         if (collectionName != null && !collectionName.trim().isEmpty()) {
+            int currentUserId = CurrentUser.getInstance().getUserId();
+            Collection newCollection = new Collection(collectionName.trim(), currentUserId, new ArrayList<>());
+            newCollection.addCollection();
+            CurrentUser.getInstance().refreshCollections();
             addCollection(collectionName.trim());
         }
     }
@@ -343,21 +352,57 @@ public class CollectionPage extends JPanel {
         );
 
         if (confirm == JOptionPane.YES_OPTION) {
-            collections.remove(collectionName);
-            collectionListPanel.remove(collectionPanel);
+            // Récupérer l'ID de l'utilisateur actuel
+            int userId = CurrentUser.getInstance().getUserId();
 
-            // Si la collection supprimée est la collection sélectionnée
-            if (collectionName.equals(selectedCollection)) {
-                selectedCollection = null;
-                selectedCollectionPanel.removeAll();
-                JLabel defaultLabel = new JLabel("No collection selected");
-                defaultLabel.setForeground(Color.WHITE);
-                defaultLabel.setHorizontalAlignment(SwingConstants.CENTER);
-                selectedCollectionPanel.add(defaultLabel, BorderLayout.CENTER);
+            // Récupérer l'ID de la collection
+            int collectionId = Collection.getCollectionId(collectionName, userId);
+
+            if (collectionId == -1) {
+                JOptionPane.showMessageDialog(this, "Collection not found in the database.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
             }
 
-            revalidate();
-            repaint();
+            try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
+                // Supprimer les comics liés à la collection
+                String deleteCollectionComicsQuery = "DELETE FROM collection_comics WHERE collection_id = ?";
+                try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionComicsQuery)) {
+                    stmt.setInt(1, collectionId);
+                    stmt.executeUpdate();
+                }
+
+                // Supprimer la collection elle-même
+                String deleteCollectionQuery = "DELETE FROM collection WHERE id = ?";
+                try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
+                    stmt.setInt(1, collectionId);
+                    stmt.executeUpdate();
+                }
+
+                // Supprimer la collection de l'interface utilisateur
+                collections.remove(collectionName);
+                collectionListPanel.remove(collectionPanel);
+
+                // Si la collection supprimée est la collection sélectionnée
+                if (collectionName.equals(selectedCollection)) {
+                    selectedCollection = null;
+                    selectedCollectionPanel.removeAll();
+                    JLabel defaultLabel = new JLabel("No collection selected");
+                    defaultLabel.setForeground(Color.WHITE);
+                    defaultLabel.setHorizontalAlignment(SwingConstants.CENTER);
+                    selectedCollectionPanel.add(defaultLabel, BorderLayout.CENTER);
+                }
+
+                // Rafraîchir la liste des collections de l'utilisateur
+                CurrentUser.getInstance().refreshCollections();
+
+                revalidate();
+                repaint();
+
+                JOptionPane.showMessageDialog(this, "Collection deleted successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
+            } catch (SQLException e) {
+                JOptionPane.showMessageDialog(this, "An error occurred while deleting the collection: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                e.printStackTrace();
+            }
         }
     }
 
