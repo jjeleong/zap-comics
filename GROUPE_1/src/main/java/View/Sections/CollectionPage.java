@@ -59,9 +59,22 @@ public class CollectionPage extends JPanel {
 
         createContentPanel();
 
-        // Add default collection
-        addCollection("Ma collection");
+        // Récupérer l'utilisateur courant
+        CurrentUser currentUser = CurrentUser.getInstance();
+        List<Integer> userCollectionIds = currentUser.getCollectionIds();
 
+        // Si l'utilisateur n'a pas de collections, créer une collection par défaut
+        if (userCollectionIds.isEmpty()) {
+            addCollection("My Collection");
+        } else {
+            // Récupérer et ajouter toutes les collections de l'utilisateur
+            for (Integer collectionId : userCollectionIds) {
+                String collectionName = Collection.getCollectionNameById(collectionId);
+                if (collectionName != null) {
+                    addCollection(collectionName);
+                }
+            }
+        }
     }
 
     private JPanel createContentPanel() {

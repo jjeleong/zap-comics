@@ -14,7 +14,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.net.URL;
-import java.util.Arrays;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -31,6 +30,7 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
+import Controller.BDD.CurrentUser;
 import Controller.BDD.Rating;
 import Controller.MainController;
 import Model.Issue;
@@ -201,16 +201,14 @@ public class IssueDialog {
         addToCollectionButton.addActionListener(e -> {
             try {
 
-                int currentUserId = this.userId;
+                int currentUserId = CurrentUser.getInstance().getUserId();
 
                 ComicDAO.saveComicFromIssue(issue);
 
                 int comicId = Integer.parseInt(issue.getId());
 
-                Collection userCollection = new Collection("My Collection", currentUserId, Arrays.asList(comicId));
-                userCollection.addCollection();
-
-                int collectionId = 1;
+                String collectionName = "My Collection";
+                int collectionId = Collection.getCollectionId(collectionName, userId);
 
                 Collection.addComicToCollection(currentUserId, collectionId, comicId);
 

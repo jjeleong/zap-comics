@@ -73,4 +73,5 @@ public class CurrentUser {
 
         return collectionIds;
     }
+
 }

@@ -166,4 +166,24 @@ public class Collection {
         return -1; // Retourne -1 si la collection n'est pas trouvée
     }
 
+    public static String getCollectionNameById(int collectionId) {
+        String query = "SELECT name FROM collection WHERE id = ?";
+
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, collectionId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getString("name");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération du nom de la collection : " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
 }
