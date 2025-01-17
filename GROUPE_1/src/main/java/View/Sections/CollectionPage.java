@@ -294,7 +294,7 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    private void addCollection(String collectionName) {
+    public void addCollection(String collectionName) {
         if (!collections.contains(collectionName)) {
             collections.add(collectionName);
 

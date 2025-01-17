@@ -40,10 +40,11 @@ import View.Utilities.CustomScrollBar;
 import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
+
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
     private Button1 homeButton, collectionButton, newButton, searchButton, logoutButton;
     private JTextField searchField;
-    private JComboBox<String> searchTypeComboBox;     
+    private JComboBox<String> searchTypeComboBox;
     private JLabel logoLabel, footerLabel;
     private CardLayout cardLayout;
     private LastComicsSection lastComicsSection;
@@ -51,10 +52,8 @@ public final class MainView extends JFrame {
     private CollectionSection collectionSection;
     private RecommendedSection recommendedSection;
 
-
     public MainView() {
-    	
-    
+
         // Initialisation de la fenêtre principale
         setTitle("ZapComics");
         setSize(1200, 800);
@@ -104,7 +103,7 @@ public final class MainView extends JFrame {
         // Recherche
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
-        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
+        searchTypeComboBox = new SearchComboBox(new String[]{"Character", "Title"});
 
         // Bouton de déconnexion
         logoutButton = new Button1("Logout");
@@ -137,7 +136,6 @@ public final class MainView extends JFrame {
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(headerPanel, BorderLayout.NORTH);
 
-       
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.CENTER;
@@ -145,20 +143,18 @@ public final class MainView extends JFrame {
 
         gbc.gridy++;
         mainPanel.add(Box.createVerticalStrut(40), gbc);
-        
-        gbc.gridy++;
-        mainPanel.add(recommendedSection.createRecommendedSection(), gbc);      
 
         gbc.gridy++;
-        mainPanel.add(Box.createVerticalStrut(40), gbc);     
+        mainPanel.add(recommendedSection.createRecommendedSection(), gbc);
 
-      
+        gbc.gridy++;
+        mainPanel.add(Box.createVerticalStrut(40), gbc);
+
         gbc.gridy++;
         mainPanel.add(lastComicsSection.createLastComicsSection(), gbc);
         gbc.gridy++;
         mainPanel.add(Box.createVerticalStrut(40), gbc);
 
-        
         gbc.gridy++;
         mainPanel.add(collectionSection.createCollectionSection(), gbc);
 
@@ -209,15 +205,14 @@ public final class MainView extends JFrame {
         revalidate();
         repaint();
     }
-    
+
     // Page de pré-chargement des comics     
-    
     public void showLoadingPage() {
         searchResultsPage.removeAll();
         searchResultsPage.setLayout(new BorderLayout());
-        searchResultsPage.setBackground(Color.BLACK);       
+        searchResultsPage.setBackground(Color.BLACK);
         String loadingGifPath = "src/resources/Roue.gif";
-        ImageIcon loadingIcon = new ImageIcon(loadingGifPath);     
+        ImageIcon loadingIcon = new ImageIcon(loadingGifPath);
         JLabel loadingLabel = new JLabel("Comics Loading...", SwingConstants.CENTER);
         loadingLabel.setForeground(Color.WHITE);
         loadingLabel.setFont(new Font("Arial", Font.BOLD, 24));
@@ -235,12 +230,8 @@ public final class MainView extends JFrame {
         searchResultsPage.repaint();
     }
 
-
-
-
     public void updateSearchResults(String results, List<Issue> issueList, ComicCharacter character, MainController controller) {
         searchResultsPage.removeAll();
-
 
         JPanel resultsPanel = new JPanel();
         resultsPanel.setLayout(new GridLayout(0, 4, 20, 20));
@@ -272,13 +263,11 @@ public final class MainView extends JFrame {
             nameLabel.setForeground(Color.WHITE);
             nameLabel.setFont(new Font("Arial", Font.BOLD, 14));
             characterInfoPanel.add(nameLabel);
-         
 
             JLabel firstAppearanceLabel = new JLabel("First appearance in issue number : " + character.getFirstAppearance());
             firstAppearanceLabel.setForeground(Color.WHITE);
             firstAppearanceLabel.setFont(new Font("Arial", Font.PLAIN, 12));
             characterInfoPanel.add(firstAppearanceLabel);
-
 
             String description = character.getDescription();
             String[] paragraphs = description.split("\\n");
@@ -396,5 +385,10 @@ public final class MainView extends JFrame {
     public JPanel getMainPanel() {
         return mainPanel;
     }
-    
+    // Dans MainView
+
+    public CollectionPage getCollectionPage() {
+        return (CollectionPage) collectionPage;
+    }
+
 }

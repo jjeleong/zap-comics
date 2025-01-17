@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+import Controller.BDD.Collection;
 import Controller.BDD.CurrentUser;
 import Model.Api;
 import Model.CharacterIssuesResult;
@@ -18,6 +19,7 @@ import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
 import View.MainView;
+import View.Sections.CollectionPage;
 import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
@@ -54,11 +56,12 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
+            refreshCollectionPage();
             view.showPage("MyCollectionPage");
         });
 
         this.view.getLogoutButton().addActionListener((ActionEvent e) -> {
-        	CurrentUser.getInstance().logout();
+            CurrentUser.getInstance().logout();
             loginView.resetFields();
             view.showPage("LoginPage");
         });
@@ -112,10 +115,10 @@ public class MainController {
 
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
-                    view,
-                    "Error during API request: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
+                        view,
+                        "Error during API request: " + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
                 ));
             }
         });
@@ -262,6 +265,26 @@ public class MainController {
 
     public int getCurrentUserId() {
         return loginApp.getUserId();
+    }
+
+    public void refreshCollectionPage() {
+        // Récupération de l'utilisateur actuel
+        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+        int userId = CurrentUser.getInstance().getUserId();
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(userId);
+
+        System.out.println("User ID: " + userId);
+        System.out.println("User collection IDs: " + userCollectionIds);
+
+        for (Integer collectionId : userCollectionIds) {
+            String collectionName = Collection.getCollectionNameById(collectionId);
+            if (collectionName != null) {
+                collectionPage.addCollection(collectionName);
+            }
+        }
+        collectionPage.revalidate();
+        collectionPage.repaint();
+
     }
 
 }
