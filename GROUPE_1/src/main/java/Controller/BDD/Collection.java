@@ -96,7 +96,7 @@ public class Collection {
         }
     }
 
-// Méthode pour supprimer un comic d'une collection
+    // Méthode pour supprimer un comic d'une collection
     public static void removeComicFromCollection(int userId, int collectionId, int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
@@ -120,7 +120,7 @@ public class Collection {
         }
     }
 
-// Getter pour l'ID de la collection
+    // Getter pour l'ID de la collection
     public int getId() {
         return id;
     }
