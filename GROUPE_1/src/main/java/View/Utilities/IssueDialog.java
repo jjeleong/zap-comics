@@ -400,9 +400,10 @@ public class IssueDialog {
             BorderFactory.createEmptyBorder(5, 5, 5, 5)
         ));
 
-        JPanel searchPanel = new JPanel(new BorderLayout());
+        JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.setBackground(Color.DARK_GRAY);
         searchPanel.add(searchField, BorderLayout.CENTER);
+        searchPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         
         JButton createButton = new JButton("Create New Tag");
         createButton.setBackground(new Color(70, 130, 180));
@@ -410,11 +411,26 @@ public class IssueDialog {
         createButton.setFocusPainted(false);
         createButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         createButton.setVisible(false);
-
         searchPanel.add(createButton, BorderLayout.SOUTH);
         
         popup.add(searchPanel);
         popup.addSeparator();
+
+        for (String tag : existingTags) {
+            JMenuItem item = new JMenuItem(tag);
+            item.setBackground(Color.DARK_GRAY);
+            item.setForeground(Color.WHITE);
+            
+            item.addActionListener(e -> {
+                if (!currentTags.contains(tag)) {
+                    currentTags.add(tag);
+                    updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                }
+                popup.setVisible(false);
+            });
+            
+            popup.add(item);
+        }
 
         searchField.addActionListener(e -> updatePopupMenu(popup, searchField, createButton, 
             existingTags, currentTags, tagsPanel, addTagButton));
@@ -451,12 +467,11 @@ public class IssueDialog {
         String searchText = searchField.getText().toLowerCase().trim();
         
         // Remove all items except the search panel
-        while (popup.getComponentCount() > 2) { // Keep search panel and separator
+        while (popup.getComponentCount() > 2) {
             popup.remove(popup.getComponentCount() - 1);
         }
 
         boolean foundMatch = false;
-        
         for (String tag : existingTags) {
             if (tag.toLowerCase().contains(searchText)) {
                 foundMatch = true;
@@ -477,7 +492,6 @@ public class IssueDialog {
         }
 
         createButton.setVisible(!searchText.isEmpty() && !foundMatch);
-        popup.pack();
         popup.revalidate();
         popup.repaint();
     }
