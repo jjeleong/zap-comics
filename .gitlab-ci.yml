@@ -10,12 +10,12 @@ validate-job:
   allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn -q validate
-    - mvn -q dependency:analyze
+    - mvn -B validate > /dev/null
+    - mvn -B dependency:analyze -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
 
 lint-job:
   stage: lint
   allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn -q checkstyle:checkstyle -Dcheckstyle.consoleOutput=true -Dcheckstyle.violationSeverity=info
+    - mvn -B checkstyle:checkstyle -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn -Dcheckstyle.consoleOutput=true
