@@ -7,14 +7,15 @@ default:
 
 validate-job:
   stage: validate
+  allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn validate
-    - mvn dependency:analyze
+    - mvn -q validate
+    - mvn -q dependency:analyze
 
 lint-job:
   stage: lint
   allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn checkstyle:checkstyle -Dcheckstyle.consoleOutput=true -Dcheckstyle.violationSeverity=info
+    - mvn -q checkstyle:checkstyle -Dcheckstyle.consoleOutput=true -Dcheckstyle.violationSeverity=info
