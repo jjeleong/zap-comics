@@ -93,11 +93,15 @@ public class MainController {
 
                     if (result != null && result.getIssues() != null) {
                         api.addImageUrlsToIssues(result.getIssues()).get();
-                    }
+                    } else if ("Title".equals(searchType)) {
+                        List<Issue> issues = api.searchByTitle(searchText, 20).get();
+                        result = new CharacterIssuesResult(null, issues);
                 } else {
-                    List<Issue> issues = api.searchByTitle(searchText, 20).get();
-                    result = new CharacterIssuesResult(null, issues);
+                    //modifier avec les tags API
+                    //List<Issue> issues = api.searchByTags(searchText, 20).get();
+                    //result = new CharacterIssuesResult(null, issues);
                 }
+            }
 
                 ComicCharacter character = result.getCharacter();
                 List<Issue> issues = result.getIssues();

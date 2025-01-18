@@ -104,7 +104,7 @@ public final class MainView extends JFrame {
         // Recherche
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
-        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
+        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title", "Tags" });
 
         // Bouton de déconnexion
         logoutButton = new Button1("Logout");
