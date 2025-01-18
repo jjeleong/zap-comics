@@ -74,4 +74,23 @@ public class CurrentUser {
         return collectionIds;
     }
 
+    public static List<Integer> getCollectionIdsForUser(Connection conn, int userId) {
+        List<Integer> collectionIds = new ArrayList<>();
+        String query = "SELECT id FROM collection WHERE user_id = ?";
+
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, userId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    collectionIds.add(rs.getInt("id"));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération des collections : " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return collectionIds;
+    }
+
 }

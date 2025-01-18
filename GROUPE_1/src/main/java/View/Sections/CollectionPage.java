@@ -19,6 +19,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -59,28 +60,28 @@ public class CollectionPage extends JPanel {
 
         collections = new ArrayList<>();
         comicPanels = new ArrayList<>();
-        collectionComics = new java.util.HashMap<>();
+        collectionComics = new HashMap<>();
 
         createContentPanel();
 
-        // Récupérer l'utilisateur courant
-        CurrentUser currentUser = CurrentUser.getInstance();
-        int userId = CurrentUser.getInstance().getUserId();
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(userId);
-        System.out.println("User ID: " + userId);
-        System.out.println("User collection IDs: " + userCollectionIds);
+        // Utiliser une seule connexion pour tous les appels
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
+            int userId = CurrentUser.getInstance().getUserId();
+            List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
 
-        // Si l'utilisateur n'a pas de collections, créer une collection par défaut
-        if (userCollectionIds.isEmpty()) {
-            addCollection("My Collection");
-        } else {
-            // Récupérer et ajouter toutes les collections de l'utilisateur
-            for (Integer collectionId : userCollectionIds) {
-                String collectionName = Collection.getCollectionNameById(collectionId);
-                if (collectionName != null) {
-                    addCollection(collectionName);
+            if (userCollectionIds.isEmpty()) {
+                addCollection("My Collection");
+            } else {
+                for (Integer collectionId : userCollectionIds) {
+                    String collectionName = Collection.getCollectionNameById(conn, collectionId);
+                    if (collectionName != null) {
+                        addCollection(collectionName);
+                    }
                 }
             }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération des données utilisateur : " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -338,8 +339,7 @@ public class CollectionPage extends JPanel {
             collectionListPanel.add(collectionPanel);
 
             // Sélectionner la nouvelle collection
-            selectCollection(collectionName);
-
+            //selectCollection(collectionName);
             revalidate();
             repaint();
         }

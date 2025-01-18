@@ -186,4 +186,20 @@ public class Collection {
         return null;
     }
 
+    public static String getCollectionNameById(Connection conn, int collectionId) {
+        String query = "SELECT name FROM collection WHERE id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, collectionId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("name");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération du nom de la collection : " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 }
