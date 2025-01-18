@@ -6,29 +6,28 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
-
+// Class to handle collections in the database 
 public class Collection {
 
     private int id;
     private String name;
-    private int userId; // ID de l'utilisateur auquel la collection appartient
-    private List<Integer> comicIds; // Liste des comics dans cette collection
-
-    // Constructeur
+    private int userId; // ID of the user to whom the collection belongs
+    private List<Integer> comicIds; // List of comics in this collection
+    
     public Collection(String name, int userId, List<Integer> comicIds) {
         this.name = name;
         this.userId = userId;
         this.comicIds = comicIds;
     }
 
-    // Méthode pour ajouter une collection à la base de données
+    // Method to add a collection to the database
     public void addCollection() {
         String checkCollectionQuery = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
         String insertCollectionQuery = "INSERT INTO collection (name, user_id) VALUES (?, ?)";
-        Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+        Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
         try (PreparedStatement checkStmt = conn.prepareStatement(checkCollectionQuery); PreparedStatement insertStmt = conn.prepareStatement(insertCollectionQuery, Statement.RETURN_GENERATED_KEYS)) {
 
-            // Vérifier si la collection existe déjà
+            // Check if collection already exists
             checkStmt.setString(1, name);
             checkStmt.setInt(2, userId);
             try (ResultSet rs = checkStmt.executeQuery()) {
@@ -38,12 +37,12 @@ public class Collection {
                 }
             }
 
-            // Insérer la collection
+            // Insert collection
             insertStmt.setString(1, name);
             insertStmt.setInt(2, userId);
             insertStmt.executeUpdate();
 
-            // Récupérer l'ID généré pour la collection
+            // Retrieve the generated ID for the collection
             try (ResultSet rs = insertStmt.getGeneratedKeys()) {
                 if (rs.next()) {
                     this.id = rs.getInt(1);
@@ -62,7 +61,7 @@ public class Collection {
         String checkCollectionQuery = "SELECT COUNT(*) FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
         String insertJointureQuery = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
 
-        try (Connection conn = CurrentUser.getInstance().getConnection()) {  // Utilisation de la connexion actuelle
+        try (Connection conn = CurrentUser.getInstance().getConnection()) {  // Using current connection
             // Check if comic exists in comics table
             try (PreparedStatement checkStmt = conn.prepareStatement(checkComicQuery)) {
                 checkStmt.setInt(1, comicId);
@@ -96,18 +95,18 @@ public class Collection {
         }
     }
 
-    // Méthode pour supprimer un comic d'une collection
+    // Method to remove a comic from a collection
     public static void removeComicFromCollection(int userId, int collectionId, int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
-        try (Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+        try (Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
                  PreparedStatement stmt = conn.prepareStatement(query)) {
 
-            // Assurez-vous que la collection_id est déjà définie dans la classe
-            stmt.setInt(1, collectionId);  // L'ID de la collection
-            stmt.setInt(2, comicId);  // L'ID du comic à supprimer
+            // Make sure the collection_id is already defined in the class
+            stmt.setInt(1, collectionId);  // Collection ID 
+            stmt.setInt(2, comicId);  // ID of the comic to be deleted 
 
-            // Exécuter la suppression
+            // Execute the deletion
             int rowsAffected = stmt.executeUpdate();
 
             if (rowsAffected > 0) {
@@ -120,7 +119,7 @@ public class Collection {
         }
     }
 
-    // Getter pour l'ID de la collection
+    // Getter for the id of the collection
     public int getId() {
         return id;
     }
@@ -128,14 +127,13 @@ public class Collection {
     public void removeComicFromCollection(int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
-        try (Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+        try (Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
                  PreparedStatement stmt = conn.prepareStatement(query)) {
+            
+            stmt.setInt(1, this.id);  // ID of the collection
+            stmt.setInt(2, comicId);  // ID of the comic to be deleted
 
-            // Assurez-vous que la collection_id est déjà définie dans la classe
-            stmt.setInt(1, this.id);  // L'ID de la collection
-            stmt.setInt(2, comicId);  // L'ID du comic à supprimer
-
-            // Exécuter la suppression
+            // Execute the deletion
             int rowsAffected = stmt.executeUpdate();
 
             if (rowsAffected > 0) {
@@ -150,7 +148,7 @@ public class Collection {
 
     public static int getCollectionId(String collectionName, int userId) {
         String query = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
-        try (Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+        try (Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
                  PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setString(1, collectionName);
@@ -165,7 +163,7 @@ public class Collection {
             System.err.println("Erreur lors de la récupération de l'ID de la collection : " + e.getMessage());
             e.printStackTrace();
         }
-        return -1; // Retourne -1 si la collection n'est pas trouvée
+        return -1; // Returns -1 if the collection is not found
     }
 
     public static String getCollectionNameById(Connection conn, int collectionId) {
