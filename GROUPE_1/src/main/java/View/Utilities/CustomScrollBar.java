@@ -3,12 +3,12 @@ import javax.swing.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
 
-// Classe permettant d'avoir une barre de défilement personnalisée 
+// Class to create a custum scroll bar 
 public class CustomScrollBar extends BasicScrollBarUI {
     @Override
     protected void configureScrollBarColors() {
-        this.thumbColor = Color.GRAY; // Couleur de la poignée
-        this.trackColor = Color.DARK_GRAY; // Couleur de la piste
+        this.thumbColor = Color.GRAY; // Color of the handle
+        this.trackColor = Color.DARK_GRAY; // Color of the track
     }
 
     @Override

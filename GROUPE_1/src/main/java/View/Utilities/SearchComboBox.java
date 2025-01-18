@@ -13,13 +13,12 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JList;
 import javax.swing.plaf.basic.BasicComboBoxUI;
-
+// Class to create another custom combo box 
 public class SearchComboBox extends JComboBox<String> {
 
     public SearchComboBox(String[] searchOptions) {
-        super(searchOptions);
-      
-        //setBackground(new Color(229, 9, 20));
+        super(searchOptions);      
+    
         setBackground(Color.WHITE);
         setForeground(Color.BLACK);
   

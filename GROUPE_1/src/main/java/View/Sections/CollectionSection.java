@@ -18,7 +18,7 @@ import javax.swing.SwingConstants;
 
 import Model.Issue;
 import View.Utilities.RoundedBorder;
-
+// Class to create the Collection section of the home page 
 public class CollectionSection {
 
     public JPanel createCollectionSection() {
