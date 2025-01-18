@@ -56,7 +56,9 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
+            CollectionPage collectionPage = view.getCollectionPage();
             refreshCollectionPage();
+            collectionPage.selectCollection("My Collection");
             view.showPage("MyCollectionPage");
         });
 

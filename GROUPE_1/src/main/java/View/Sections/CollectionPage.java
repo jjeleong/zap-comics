@@ -432,7 +432,7 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    private void selectCollection(String collectionName) {
+    public void selectCollection(String collectionName) {
         selectedCollection = collectionName;
 
         // Mise à jour du panneau de la collection sélectionnée
