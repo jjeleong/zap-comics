@@ -8,7 +8,7 @@ import javax.swing.JScrollPane;
 
 import Controller.MainController;
 import Model.Issue;
-
+// Class to create the Last 10 Comics section of the home page 
 public class LastComicsSection {
 
     public JPanel createLastComicsSection() {

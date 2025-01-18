@@ -15,21 +15,21 @@ import Controller.BDD.User;
 
 public class MainBDD {
 
-    // Informations de connexion pour H2
-    private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;"; // URL H2 (mode fichier)
-    private static final String USER = "sa"; // Utilisateur par défaut pour H2
-    private static final String PASSWORD = ""; // Mot de passe vide pour H2
+    //Login information for H2
+    private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;"; // H2 URL (file mode)
+    private static final String USER = "sa"; // Default user for H2
+    private static final String PASSWORD = ""; // Empty password for H2
     private Server h2ServerTcp;
     private Server h2ServerWeb;
 
-    // Constructeur par défaut
+    // Default Constructor
     public MainBDD() {
         initializeDatabase();
     }
 
     private void initializeDatabase() {
         try {
-            // Démarrer le serveur H2 en mode TCP
+            // Start H2 server in TCP mode
             h2ServerTcp = Server.createTcpServer("-tcp", "-tcpAllowOthers", "-tcpPort", "9092").start();
             h2ServerWeb = Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082").start();
             System.out.println("Serveur H2 démarré aux adresses suivantes :");
@@ -39,11 +39,11 @@ public class MainBDD {
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        // Test de connexion à la base de données H2
+        // H2 Database Connection Test
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             System.out.println("Connexion à la base de données H2 réussie !");
 
-            // Création des tables si elles n'existent pas
+            // Create tables if they do not exist
             createTables(conn);
 
             // Try to create admin user

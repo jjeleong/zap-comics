@@ -3,38 +3,32 @@ package View.Sections;
 import javax.swing.*;
 import java.awt.*;
 import View.Buttons.CTAButton;
-
+// Class to create the section of the home page whith the banner of Thor. 
 public class MarvelBannerSection {
 
     private CTAButton readNowButton;  
 
     public JPanel createMarvelBannerSection() {
+    	
         JPanel bannerSection = new JPanel(new BorderLayout());
         bannerSection.setBackground(new Color(18, 18, 18));
         bannerSection.setPreferredSize(new Dimension(1200, 500));
         bannerSection.setMaximumSize(new Dimension(1200, 500));
-
-        // Load the background image
+        
+        // Download and resize the image.       
         ImageIcon bannerIcon = new ImageIcon("src/resources/marvel-banner.jpg");
-        Image img = bannerIcon.getImage();
-
-        // Get original dimensions
+        Image img = bannerIcon.getImage();      
         int originalWidth = img.getWidth(null);
         int originalHeight = img.getHeight(null);
-
         double percentage = 0.8;
         int newWidth = (int) (originalWidth * percentage);
-        int newHeight = (int) (originalHeight * percentage);
-
-        // Resize the image
-        Image resizedImage = img.getScaledInstance(newWidth, newHeight, Image.SCALE_SMOOTH);
-
-        // Set the resized image as the background
+        int newHeight = (int) (originalHeight * percentage);       
+        Image resizedImage = img.getScaledInstance(newWidth, newHeight, Image.SCALE_SMOOTH);     
         JLabel backgroundLabel = new JLabel(new ImageIcon(resizedImage));
         backgroundLabel.setSize(newWidth, newHeight);
         backgroundLabel.setLayout(new BorderLayout());
-
-        // Badge "IMMORTAL THOR"
+        
+        // Add banner content.    
         JLabel badge = new JLabel("IMMORTAL THOR");
         badge.setFont(new Font("Arial", Font.BOLD, 12));
         badge.setForeground(Color.WHITE);
@@ -42,17 +36,14 @@ public class MarvelBannerSection {
         badge.setOpaque(true);
         badge.setBackground(new Color(50, 50, 50, 180));
         badge.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        // Title
+        
         JLabel title = new JLabel("THE ROXXON AGE OF MARVEL COMICS BEGINS");
         title.setFont(new Font("Arial", Font.BOLD, 36));
         title.setForeground(Color.WHITE);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        // Initialize the button
+       
         readNowButton = new CTAButton("READ NOW");
-
-        // Panel 
+        
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setOpaque(false);

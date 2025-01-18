@@ -16,23 +16,14 @@ import javax.swing.SwingConstants;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.RoundedBorder;
 
-/**
- * Template section class for creating standardized UI sections.
- */
+// Template to use in the different sections 
 public class TemplateSection {
 
-    /**
-     * Default constructor.
-     */
+    
     public TemplateSection() {
     }
-
-    /**
-     * Creates a template section with a title and scrollable content area.
-     * @param name The name identifier for the section
-     * @param title The display title for the section
-     * @return JPanel containing the complete template section
-     */
+     
+    // Creates a template section with a title and scrollable content area.    
     public JPanel createTemplateSection(String name, String title) {
         JPanel section = new JPanel();
         section.setBackground(new Color(18, 18, 18));

@@ -2,31 +2,25 @@ package View;
 
 import java.awt.*;
 import javax.swing.*;
-
-/**
- * LoginView class
- * 
- * Vue pour l'écran de connexion
- */
+/*
+* View for login screen
+*/
 public class LoginView extends JPanel {
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JButton loginButton;
-
     /**
-     * Constructeur de la vue de connexion
-     */
+    * Login view constructor
+    */
     public LoginView() {
         setLayout(new BorderLayout());
-
-        // Panel central avec dégradé similaire à la page d'accueil
+      
         JPanel centerPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
-
-                // Créer un dégradé noir profond similaire à la page d'accueil
+               
                 GradientPaint gradient = new GradientPaint(
                     0, 0, new Color(18, 18, 18),
                     0, getHeight(), new Color(0, 0, 0)
@@ -49,14 +43,13 @@ public class LoginView extends JPanel {
         gbc.anchor = GridBagConstraints.CENTER;
         centerPanel.add(logoLabel, gbc);
 
-        // Panel de formulaire
+        // Form Panel
         JPanel formPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
-
-                // Fond semi-transparent
+              
                 g2d.setColor(new Color(50, 50, 50, 150));
                 g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
             }
@@ -99,28 +92,23 @@ public class LoginView extends JPanel {
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
-
-                // Enable anti-aliasing for smoother text
+                
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                // Main text settings
+                
                 String zapText = "ZAP";
                 String comicsText = "COMICS";
                 Font zapFont = new Font("Arial Black", Font.BOLD, 120);
                 Font comicsFont = new Font("Arial Black", Font.BOLD, 100);
-
-                // Calculate center position - déplacé vers la gauche
+           
                 FontMetrics zapMetrics = g2d.getFontMetrics(zapFont);
                 FontMetrics comicsMetrics = g2d.getFontMetrics(comicsFont);
-                int leftOffset = 100; // Ajout d'un décalage depuis la gauche
+                int leftOffset = 100; 
                 int centerX = leftOffset + (zapMetrics.stringWidth(zapText) / 2);
-
-                // Calculate position for COMICS to align 'C' under 'A'
+        
                 int zapWidth = zapMetrics.stringWidth(zapText);
                 int aPosition = centerX - (zapWidth / 2) + zapMetrics.stringWidth("Z");
                 int adjustedComicsX = aPosition - (comicsMetrics.stringWidth("C"));
-
-                // Draw shadow for ZAP
+        
                 g2d.setFont(zapFont);
                 g2d.setColor(new Color(40, 40, 40));
                 for (int i = 1; i <= 5; i++) {
@@ -129,13 +117,11 @@ public class LoginView extends JPanel {
                         180 + i);
                 }
 
-                // Draw main ZAP text
                 g2d.setColor(new Color(229, 9, 20));
                 g2d.drawString(zapText,
                     centerX - (zapMetrics.stringWidth(zapText) / 2),
                     180);
-
-                // Draw shadow for COMICS
+            
                 g2d.setFont(comicsFont);
                 g2d.setColor(new Color(40, 40, 40));
                 for (int i = 1; i <= 5; i++) {
@@ -143,8 +129,7 @@ public class LoginView extends JPanel {
                         adjustedComicsX + i,
                         260 + i);
                 }
-
-                // Draw COMICS text
+              
                 g2d.setColor(new Color(229, 9, 20));
                 g2d.drawString(comicsText,
                     adjustedComicsX,
@@ -153,7 +138,7 @@ public class LoginView extends JPanel {
 
             @Override
             public Dimension getPreferredSize() {
-                return new Dimension(800, 300); // Largeur augmentée pour s'assurer que tout le texte est visible
+                return new Dimension(800, 300); 
             }
         };
         logoLabel.setOpaque(false);
@@ -209,13 +194,11 @@ public class LoginView extends JPanel {
         return button;
     }
 
-    // Méthode pour réinitialiser les champs
     public void resetFields() {
         usernameField.setText("");
         passwordField.setText("");
     }
-
-    // Getters
+ 
     public JTextField getUsernameField() {
         return usernameField;
     }

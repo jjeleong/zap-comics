@@ -24,11 +24,8 @@ import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
 
-/**
- * MainController class
- *
- * Classe principale pour gérer les actions de l'utilisateur
- */
+// Main class to handle user actions
+ 
 public class MainController {
 
     private SearchModel model;
@@ -75,7 +72,7 @@ public class MainController {
             view.showPage("LoginPage");
         });
 
-        // Ajouter un ActionListener au bouton "READ NOW"
+        // Add an ActionListener to the "READ NOW" button
         this.view.getMarvelBannerSection().getReadNowButton().addActionListener((ActionEvent e) -> {
             handleReadNow("31450");
         });
@@ -94,7 +91,7 @@ public class MainController {
             return;
         }
 
-        // Afficher la page de chargement avant de commencer la recherche
+        // Show loading page before starting search
         SwingUtilities.invokeLater(() -> view.showLoadingPage());
         view.showPage("SearchResultsPage");
 
@@ -107,16 +104,20 @@ public class MainController {
 
                     if (result != null && result.getIssues() != null) {
                         api.addImageUrlsToIssues(result.getIssues()).get();
-                    }
+                    } else if ("Title".equals(searchType)) {
+                        List<Issue> issues = api.searchByTitle(searchText, 20).get();
+                        result = new CharacterIssuesResult(null, issues);
                 } else {
-                    List<Issue> issues = api.searchByTitle(searchText, 20).get();
-                    result = new CharacterIssuesResult(null, issues);
+                    //edit with API tags
+                    //List<Issue> issues = api.searchByTags(searchText, 20).get();
+                    //result = new CharacterIssuesResult(null, issues);
                 }
+            }
 
                 ComicCharacter character = result.getCharacter();
                 List<Issue> issues = result.getIssues();
 
-                // Afficher les résultats une fois chargés
+                // Show results once loaded
                 SwingUtilities.invokeLater(() -> {
                     view.updateSearchResults(searchText, issues, character, this);
                     view.showPage("SearchResultsPage");
@@ -137,11 +138,11 @@ public class MainController {
     public void handleIssueDetails(String issueId) {
         executor.submit(() -> {
             try {
-                // Requête pour récupérer les détails de l'issue par ID
+                // Query to retrieve issue details by ID
                 Issue issueDetails = api.searchIssueById(issueId);
 
                 if (issueDetails != null) {
-                    // Appel d'une méthode dans la vue pour afficher les détails
+                    // Call a method in the view to display details
                     IssueDialog issueDialog = new IssueDialog(this, getCurrentUserId());
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
@@ -157,7 +158,7 @@ public class MainController {
     public void handleNextIssue(String currentIssueId) {
         executor.submit(() -> {
             try {
-                // Récupérer l'issue actuelle à partir de son ID
+                // Retrieve the current issue from its ID
                 Issue currentIssue = api.searchIssueById(currentIssueId);
 
                 if (currentIssue == null) {
@@ -165,11 +166,11 @@ public class MainController {
                     return;
                 }
 
-                // Appeler la méthode getNextIssueInVolume() pour obtenir l'issue suivante
+                // Call the getNextIssueInVolume() method to get the next issue
                 CompletableFuture<Issue> nextIssueFuture = api.getNextIssueInVolume(currentIssue);
                 nextIssueFuture.thenAccept(nextIssue -> {
                     if (nextIssue != null) {
-                        // Afficher l'issue suivante dans un dialog
+                        // Show the next issue in a dialog
                         SwingUtilities.invokeLater(() -> {
                             IssueDialog issueDialog = new IssueDialog(this, getCurrentUserId());
                             issueDialog.showIssueDetailsInDialog(nextIssue);
@@ -189,16 +190,16 @@ public class MainController {
     private void handleReadNow(String issueId) {
         executor.submit(() -> {
             try {
-                // Vérifier si l'ID est valide
+                // Check if the ID is valid
                 if (issueId == null || issueId.isEmpty()) {
                     JOptionPane.showMessageDialog(view, "No issue ID provided.", "Warning", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
-                // Appeler l'API pour obtenir les détails du comic via son ID
+                // Call the API to get comic details via its ID
                 Issue issueDetails = api.searchIssueById(issueId);
                 if (issueDetails != null) {
-                    // Afficher les détails dans la vue
+                    // Show details in view
                     IssueDialog issueDialog = new IssueDialog(this, getCurrentUserId());
                     issueDialog.showIssueDetailsInDialog(issueDetails);
                 } else {
@@ -229,11 +230,7 @@ public class MainController {
         updateLastComicsSection(latestComics);
     }
 
-    /**
-     * Updates the LastComicsSection with the fetched comics.
-     *
-     * @param latestComics the list of latest comics to be displayed.
-     */
+    //Updates the LastComicsSection with the fetched comics
     private void updateLastComicsSection(List<Issue> latestComics) {
         // Find the LastComicsSection in the view and update it with the new comics
         LastComicsSection lastComicsSection = view.getLastComicsSection();
