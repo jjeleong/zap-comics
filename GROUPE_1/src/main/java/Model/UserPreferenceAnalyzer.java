@@ -4,18 +4,16 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/* Classe permettant d'implémenter un algorithme qui permet d'identifier les préférences de 
-lecture d'un utilisateur. On analyse les caractéristiques des comics qu'il lit et ensuite on 
-détermine un pattern de lecture. Les caractéristiques qui reviennent le plus souvent sont 
-déterminées grâce à un algorithme de fréquence. */
+/* Class to implement an algorithm that identifies a user's reading preferences.
+ *  We analyze the characteristics of the comics he reads and then we determine a reading pattern.
+ *   The characteristics that come back most often are determined using a frequency algorithm. */
 
 public class UserPreferenceAnalyzer {
     
-
-    /**
-     * Méthode pour analyser les préférences de l'utilisateur en identifiant les éléments les plus fréquents
-     * parmi certaines caractéristiques(team_credits,stori_arc,...)des comics qu'il a lus . 
-     */
+	/**
+	* Method to analyze user preferences by identifying the most frequent elements
+	* among certain characteristics (team_credits, stori_arc, ...) of the comics he has read.
+	*/
     public static Map<String, String> analyzePreferences(List<Issue> issues) {
         Map<String, String> preferences = new HashMap<>();     
         preferences.put("team_credits", mostFrequent(issues, Issue::getTeamCredits));
@@ -25,12 +23,12 @@ public class UserPreferenceAnalyzer {
         return preferences;
     }
 
-    /* Méthode permettant de trouver l'élément le plus fréquent dans une liste d'issues pour une caractéristique 
-      spécifique qui est dans la plupart des cas (d'après la documentation de l'api comic vine)une liste .
-     */
+    /* Method to find the most frequent item in a list of issues for a specific feature
+    which is in most cases (according to the comic vine api documentation) a list .
+    */
     public static String mostFrequent(List<Issue> issues, Function<Issue, List<String>> fieldGetter) {
         List<String> allItems = issues.stream()
-                .flatMap(issue -> fieldGetter.apply(issue).stream()) // On fusionne les listes pour une charactéristique en particulier 
+                .flatMap(issue -> fieldGetter.apply(issue).stream()) 
                 .collect(Collectors.toList());
         Map<String, Long> frequencyMap = allItems.stream()
                 .collect(Collectors.groupingBy(e -> e, Collectors.counting()));
@@ -40,17 +38,13 @@ public class UserPreferenceAnalyzer {
                 .map(Map.Entry::getKey)
                 .orElse("No Preference"); 
     }
+       
     
     
     
-    
-    
-    // Méthodes de simulation afin de tester l'algorithme
-    
+ // Simulation methods to test the algorithm
 
-  
-     /*Méthode permettant de générer des issues basées sur les préférences 
-     d'un utilisateur afin de tester l'algorithme. */
+    /*Method to generate outcomes based on a user's preferences in order to test the algorithm. */
     
     public static List<Issue> generateIssuesBasedOnUserPreferences(int count) {
         List<Issue> issues = new ArrayList<>();
@@ -60,7 +54,7 @@ public class UserPreferenceAnalyzer {
         String[] characters = {"Spider-Man", "Batman", "Iron Man", "Superman", "Wonder Woman", "Captain America", "Hulk"};
         String[] storyArcs = {"Infinity War", "Civil War", "Dark Knight Rises", "Secret Wars", "Death of Superman", "Blackest Night"};
 
-        // On simule un profil d'utilisateur avec des préférences spécifiques
+        // We simulate a user profile with specific preferences
         Map<String, Double> userPreferences = new HashMap<>();
         userPreferences.put("Avengers", 0.4);
         userPreferences.put("Justice League", 0.2);
@@ -68,7 +62,7 @@ public class UserPreferenceAnalyzer {
         userPreferences.put("Fantastic Four", 0.1);
         userPreferences.put("Suicide Squad", 0.1);
 
-        // On va simuler le fait que l'utilisateur préfère certains personnages et arcs d'histoires
+        // We will simulate the fact that the user prefers certain characters and story arcs
         Map<String, Double> userCharacterPreferences = new HashMap<>();
         userCharacterPreferences.put("Spider-Man", 0.5);
         userCharacterPreferences.put("Iron Man", 0.3);
@@ -103,8 +97,8 @@ public class UserPreferenceAnalyzer {
         
     }
 
-    /* On Génère une liste d'éléments aléatoires en fonction des préférences de l'utilisateur
-     */
+    /* Generate a list of random items based on user preferences
+    */
     public static List<String> getWeightedRandomList(String[] array, Random random, Map<String, Double> preferences, int size) {
         List<String> list = new ArrayList<>();
         List<String> weightedList = new ArrayList<>();

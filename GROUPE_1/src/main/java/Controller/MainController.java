@@ -103,7 +103,7 @@ public class MainController {
                 CharacterIssuesResult result = null;
 
                 if ("Character".equals(searchType)) {
-                    result = api.searchIssuesWithCharacterAppearance(searchText, 20).get();
+                    result = api.searchByCharacter(searchText, 20).get();
 
                     if (result != null && result.getIssues() != null) {
                         api.addImageUrlsToIssues(result.getIssues()).get();
