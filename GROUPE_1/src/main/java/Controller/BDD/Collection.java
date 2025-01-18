@@ -1,7 +1,6 @@
 package Controller.BDD;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -26,8 +25,8 @@ public class Collection {
     public void addCollection() {
         String checkCollectionQuery = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
         String insertCollectionQuery = "INSERT INTO collection (name, user_id) VALUES (?, ?)";
-
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement checkStmt = conn.prepareStatement(checkCollectionQuery); PreparedStatement insertStmt = conn.prepareStatement(insertCollectionQuery, Statement.RETURN_GENERATED_KEYS)) {
+        Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+        try (PreparedStatement checkStmt = conn.prepareStatement(checkCollectionQuery); PreparedStatement insertStmt = conn.prepareStatement(insertCollectionQuery, Statement.RETURN_GENERATED_KEYS)) {
 
             // Vérifier si la collection existe déjà
             checkStmt.setString(1, name);
@@ -63,7 +62,7 @@ public class Collection {
         String checkCollectionQuery = "SELECT COUNT(*) FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
         String insertJointureQuery = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
 
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
+        try (Connection conn = CurrentUser.getInstance().getConnection()) {  // Utilisation de la connexion actuelle
             // Check if comic exists in comics table
             try (PreparedStatement checkStmt = conn.prepareStatement(checkComicQuery)) {
                 checkStmt.setInt(1, comicId);
@@ -101,7 +100,8 @@ public class Collection {
     public static void removeComicFromCollection(int userId, int collectionId, int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+                 PreparedStatement stmt = conn.prepareStatement(query)) {
 
             // Assurez-vous que la collection_id est déjà définie dans la classe
             stmt.setInt(1, collectionId);  // L'ID de la collection
@@ -128,7 +128,8 @@ public class Collection {
     public void removeComicFromCollection(int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+                 PreparedStatement stmt = conn.prepareStatement(query)) {
 
             // Assurez-vous que la collection_id est déjà définie dans la classe
             stmt.setInt(1, this.id);  // L'ID de la collection
@@ -145,6 +146,42 @@ public class Collection {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    public static int getCollectionId(String collectionName, int userId) {
+        String query = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
+        try (Connection conn = CurrentUser.getInstance().getConnection(); // Utilisation de la connexion actuelle
+                 PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setString(1, collectionName);
+            stmt.setInt(2, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt("id");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération de l'ID de la collection : " + e.getMessage());
+            e.printStackTrace();
+        }
+        return -1; // Retourne -1 si la collection n'est pas trouvée
+    }
+
+    public static String getCollectionNameById(Connection conn, int collectionId) {
+        String query = "SELECT name FROM collection WHERE id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, collectionId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("name");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération du nom de la collection : " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
     }
 
 }

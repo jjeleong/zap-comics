@@ -1,7 +1,8 @@
 package Controller;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -11,6 +12,8 @@ import java.util.concurrent.Executors;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+import Controller.BDD.Collection;
+import Controller.BDD.CurrentUser;
 import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
@@ -18,6 +21,7 @@ import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
 import View.MainView;
+import View.Sections.CollectionPage;
 import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
@@ -35,6 +39,7 @@ public class MainController {
     private ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
     private LoginApp loginApp;
+    private int currentuserid;
 
     public MainController(SearchModel model, MainView view, LoginApp loginApp) {
         this.model = model;
@@ -44,41 +49,35 @@ public class MainController {
         this.loginApp = loginApp;
 
         // Listeners for the search, navigation, collection and logout buttons
-        this.view.getSearchButton().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleSearch();
-            }
+        this.view.getSearchButton().addActionListener((ActionEvent e) -> {
+            handleSearch();
         });
 
-        this.view.getHomeButton().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                view.showPage("HomePage");
-            }
+        this.view.getHomeButton().addActionListener((ActionEvent e) -> {
+            view.showPage("HomePage");
         });
 
-        this.view.getCollectionButton().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                view.showPage("MyCollectionPage");
-            }
+        this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
+            CollectionPage collectionPage = view.getCollectionPage();
+            refreshCollectionPage();
+            try {
+				collectionPage.selectCollection("My Collection");
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+            view.showPage("MyCollectionPage");
         });
 
-        this.view.getLogoutButton().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                loginView.resetFields();
-                view.showPage("LoginPage");
-            }
+        this.view.getLogoutButton().addActionListener((ActionEvent e) -> {
+            CurrentUser.getInstance().logout();
+            loginView.resetFields();
+            view.showPage("LoginPage");
         });
 
         // Ajouter un ActionListener au bouton "READ NOW"
-        this.view.getMarvelBannerSection().getReadNowButton().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleReadNow("31450");
-            }
+        this.view.getMarvelBannerSection().getReadNowButton().addActionListener((ActionEvent e) -> {
+            handleReadNow("31450");
         });
 
         // Load the latest comics when the controller is initialized
@@ -104,7 +103,7 @@ public class MainController {
                 CharacterIssuesResult result = null;
 
                 if ("Character".equals(searchType)) {
-                    result = api.searchIssuesWithCharacterAppearance(searchText, 20);
+                    result = api.searchIssuesWithCharacterAppearance(searchText, 20).get();
 
                     if (result != null && result.getIssues() != null) {
                         api.addImageUrlsToIssues(result.getIssues()).get();
@@ -275,6 +274,28 @@ public class MainController {
 
     public int getCurrentUserId() {
         return loginApp.getUserId();
+    }
+
+    public void refreshCollectionPage() {
+        // Récupération de l'utilisateur actuel
+        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+        int userId = CurrentUser.getInstance().getUserId();
+        Connection conn = CurrentUser.getInstance().getConnection();
+
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+
+        System.out.println("User ID: " + userId);
+        System.out.println("User collection IDs: " + userCollectionIds);
+
+        for (Integer collectionId : userCollectionIds) {
+            String collectionName = Collection.getCollectionNameById(conn, collectionId);
+            if (collectionName != null) {
+                collectionPage.addCollection(collectionName);
+            }
+        }
+        collectionPage.revalidate();
+        collectionPage.repaint();
+
     }
 
 }
