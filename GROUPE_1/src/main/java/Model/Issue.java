@@ -21,6 +21,7 @@ import javax.swing.SwingConstants;
 import Controller.MainController;
 import View.Utilities.RoundedPanel;
 
+//Class modeling a comic issue
 public class Issue {
 
     private String id;
@@ -162,6 +163,8 @@ public class Issue {
     public JPanel createThumbnail() {
         return createThumbnail(null);
     }
+    
+ // Method to create the comic display thumbnail
 
     public JPanel createThumbnail(MainController controller) {
         RoundedPanel thumbnail = new RoundedPanel(40, Color.DARK_GRAY);
