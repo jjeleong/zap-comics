@@ -210,6 +210,12 @@ public class CollectionPage extends JPanel {
     }
 
     private void deleteCollection(String collectionName, JPanel collectionPanel) {
+        // Vérifier si la collection est "My Collection"
+        if (collectionName.equals("My Collection")) {
+            JOptionPane.showMessageDialog(this, "The collection \"My Collection\" cannot be deleted.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;  // Sortir de la méthode si "My Collection" est sélectionnée
+        }
+
         int confirm = JOptionPane.showConfirmDialog(
                 this,
                 "Are you sure you want to delete the collection \"" + collectionName + "\"?",
@@ -221,7 +227,7 @@ public class CollectionPage extends JPanel {
             // Récupérer l'ID de l'utilisateur actuel
             CurrentUser currentUser = CurrentUser.getInstance();
             int userId = currentUser.getUserId();
-            
+
             // Récupérer l'ID de la collection
             int collectionId = Collection.getCollectionId(collectionName, userId);
 
