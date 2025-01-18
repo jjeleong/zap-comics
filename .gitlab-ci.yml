@@ -17,4 +17,4 @@ lint-job:
   allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn -B checkstyle:checkstyle -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn -Dcheckstyle.consoleOutput=true -Dcheckstyle.maxLineLen=200
+    - mvn -B checkstyle:checkstyle -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn -Dcheckstyle.consoleOutput=true
