@@ -60,7 +60,7 @@ public class IssueDialog {
     private final Rating ratingManager;
     private int userId;
     private MainController controller;
-    private String selectedCollection = "";  // Variable pour stocker la collection sélectionnée
+    private String selectedCollection = "My Collection";  // Variable pour stocker la collection sélectionnée
 
     public IssueDialog(MainController controller, int userId) {
         this.ratingManager = new Rating();
