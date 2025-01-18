@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -243,6 +244,24 @@ public class IssueDialog {
         ratingPanel.add(starRating);
         gbc.gridy++;
         mainPanel.add(ratingPanel, gbc);
+
+        // Ajout du JComboBox pour sélectionner une collection
+        String[] collections = {"Collection 1", "Collection 2", "Collection 3", "Collection 4"};
+        JComboBox<String> collectionComboBox = new JComboBox<>(collections);
+
+        // Ajout du JLabel pour l'option "Select a Collection"
+        JLabel selectCollectionLabel = new JLabel("Select a Collection:");
+        selectCollectionLabel.setForeground(Color.WHITE);
+        selectCollectionLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        JPanel collectionPanel = new JPanel();
+        collectionPanel.setBackground(Color.BLACK);
+        collectionPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        collectionPanel.add(selectCollectionLabel);
+        collectionPanel.add(collectionComboBox);
+
+        gbc.gridy++;
+        mainPanel.add(collectionPanel, gbc);
 
         // Ajout du bouton d'ajout à la collection
         JButton addToCollectionButton = new JButton("Add to My Collection");
