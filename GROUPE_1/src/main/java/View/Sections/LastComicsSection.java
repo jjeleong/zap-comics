@@ -37,11 +37,11 @@ public class LastComicsSection {
                 }
             }
 
-            if (grid != null) {              
+            if (grid != null) {
                 grid.removeAll();
 
                 for (Issue comic : lastComics) {
-                    JPanel coverPanel = comic.createThumbnail(controller);  
+                    JPanel coverPanel = comic.createThumbnail(controller);
                     grid.add(coverPanel);
                 }
 

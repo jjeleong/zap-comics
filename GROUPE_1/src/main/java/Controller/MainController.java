@@ -1,6 +1,8 @@
 package Controller;
 
 import java.awt.event.ActionEvent;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -10,6 +12,8 @@ import java.util.concurrent.Executors;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+import Controller.BDD.Collection;
+import Controller.BDD.CurrentUser;
 import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
@@ -17,6 +21,7 @@ import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
 import View.MainView;
+import View.Sections.CollectionPage;
 import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
@@ -53,10 +58,19 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
+            CollectionPage collectionPage = view.getCollectionPage();
+            refreshCollectionPage();
+            try {
+				collectionPage.selectCollection("My Collection");
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
             view.showPage("MyCollectionPage");
         });
 
         this.view.getLogoutButton().addActionListener((ActionEvent e) -> {
+            CurrentUser.getInstance().logout();
             loginView.resetFields();
             view.showPage("LoginPage");
         });
@@ -110,10 +124,10 @@ public class MainController {
 
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
-                    view,
-                    "Error during API request: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
+                        view,
+                        "Error during API request: " + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
                 ));
             }
         });
@@ -260,6 +274,28 @@ public class MainController {
 
     public int getCurrentUserId() {
         return loginApp.getUserId();
+    }
+
+    public void refreshCollectionPage() {
+        // Récupération de l'utilisateur actuel
+        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+        int userId = CurrentUser.getInstance().getUserId();
+        Connection conn = CurrentUser.getInstance().getConnection();
+
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+
+        System.out.println("User ID: " + userId);
+        System.out.println("User collection IDs: " + userCollectionIds);
+
+        for (Integer collectionId : userCollectionIds) {
+            String collectionName = Collection.getCollectionNameById(conn, collectionId);
+            if (collectionName != null) {
+                collectionPage.addCollection(collectionName);
+            }
+        }
+        collectionPage.revalidate();
+        collectionPage.repaint();
+
     }
 
 }

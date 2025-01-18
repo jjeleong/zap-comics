@@ -8,16 +8,21 @@ import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URL;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import Controller.BDD.ComicDAO;
+import Controller.BDD.CurrentUser;
 import Controller.MainController;
 import View.Utilities.RoundedPanel;
 
@@ -211,4 +216,77 @@ public class Issue {
 
         return thumbnail;
     }
+
+    public JPanel createThumbnailCollection(MainController controller) {
+        RoundedPanel thumbnail = new RoundedPanel(40, Color.DARK_GRAY);
+        thumbnail.setLayout(new BorderLayout());
+        thumbnail.setPreferredSize(new Dimension(150, 250));
+        thumbnail.setBackground(new Color(45, 45, 45));
+
+        // Ajouter le titre
+        JLabel titleLabel = new JLabel(this.title, SwingConstants.CENTER);
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+        thumbnail.add(titleLabel, BorderLayout.NORTH);
+
+        // Ajouter l'image
+        try {
+            if (this.imageUrl != null && !this.imageUrl.isEmpty()) {
+                ImageIcon imageIcon = new ImageIcon(new URL(this.imageUrl));
+                Image scaledImage = imageIcon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
+                JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
+                imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
+                thumbnail.add(imageLabel, BorderLayout.CENTER);
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading image: " + e.getMessage());
+            JLabel errorLabel = new JLabel("No Image", SwingConstants.CENTER);
+            errorLabel.setForeground(Color.RED);
+            thumbnail.add(errorLabel, BorderLayout.CENTER);
+        }
+
+        // Ajouter le bouton "Delete"
+        JButton deleteButton = new JButton("Delete");
+        deleteButton.setBackground(new Color(200, 50, 50));
+        deleteButton.setForeground(Color.WHITE);
+        deleteButton.setFocusPainted(false);
+        deleteButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+        Connection conn = CurrentUser.getInstance().getConnection();
+
+        deleteButton.addActionListener(e -> {
+            try {
+                ComicDAO.deleteComic(conn, this.id);
+            } catch (SQLException e1) {
+                e1.printStackTrace();
+            }
+
+        });
+
+        thumbnail.add(deleteButton, BorderLayout.SOUTH);
+
+        // Ajouter les interactions via MouseListener
+        if (controller != null) {
+            thumbnail.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    thumbnail.setBackground(new Color(60, 60, 60));
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    thumbnail.setBackground(new Color(45, 45, 45));
+                }
+
+                @Override
+                public void mouseClicked(MouseEvent e) {
+
+                }
+            });
+        }
+
+        return thumbnail;
+    }
+
 }

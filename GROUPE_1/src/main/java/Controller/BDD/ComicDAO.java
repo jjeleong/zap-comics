@@ -1,7 +1,6 @@
 package Controller.BDD;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -23,49 +22,70 @@ public class ComicDAO {
         }
     }
 
-    // Méthode pour enregistrer un comic à partir d'un objet Issue
-    public static void saveComicFromIssue(Issue issue) {
-        String query = "INSERT INTO comics (id, title, image_url, description, release_date, issue_number, deck) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    public static void deleteComic(Connection conn, String comicId) throws SQLException {
+        // Vérifier si le comic existe avant de le supprimer
+        if (!comicExists(conn, comicId)) {
+            System.out.println("Comic avec l'ID " + comicId + " n'existe pas dans la base de données.");
+            return;
+        }
 
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
-            // Check if comic already exists
-            if (comicExists(conn, issue.getId())) {
-                System.out.println("Comic with ID " + issue.getId() + " already exists in database");
-                return;
-            }
+        // Supprimer le comic de la table de liaison collection_comics
+        String deleteCollectionQuery = "DELETE FROM collection_comics WHERE comic_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
+            stmt.setInt(1, Integer.parseInt(comicId));
+            stmt.executeUpdate();
+            System.out.println("Comic supprimé de la collection_comics.");
+        }
 
-            // Generate a unique title if null
-            String title = issue.getTitle();
-            if (title == null || title.isEmpty()) {
-                title = "Unknown Comic #" + issue.getId();
-            }
-
-            // Insert new comic
-            try (PreparedStatement stmt = conn.prepareStatement(query)) {
-                stmt.setInt(1, Integer.parseInt(issue.getId()));
-                stmt.setString(2, title);
-                stmt.setString(3, issue.getImageUrl() != null ? issue.getImageUrl() : "No Image");
-                stmt.setString(4, issue.getDescription() != null ? issue.getDescription() : "No Description");
-                stmt.setDate(5, issue.getDate() != null ? java.sql.Date.valueOf(issue.getDate()) : java.sql.Date.valueOf(LocalDate.now()));
-                stmt.setInt(6, issue.getNumberInVol());
-                stmt.setString(7, issue.getDeck() != null ? issue.getDeck() : "No Deck");
-
-                stmt.executeUpdate();
-                System.out.println("Comic ajouté avec succès dans la base de données !");
-            }
-        } catch (SQLException e) {
-            System.err.println("Erreur lors de l'ajout du comic : " + e.getMessage());
+        // Supprimer le comic de la table comics
+        String deleteComicQuery = "DELETE FROM comics WHERE id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(deleteComicQuery)) {
+            stmt.setInt(1, Integer.parseInt(comicId));
+            stmt.executeUpdate();
+            System.out.println("Comic avec ID " + comicId + " supprimé de la base de données.");
         }
     }
 
-    public static List<Issue> getComicsByCollection(int collectionId) {
+    // Save a comic from an Issue object
+    public static void saveComicFromIssue(Connection conn, Issue issue) throws SQLException {
+        String query = "INSERT INTO comics (id, title, image_url, description, release_date, issue_number, deck) VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+        // Check if comic already exists
+        if (comicExists(conn, issue.getId())) {
+            System.out.println("Comic with ID " + issue.getId() + " already exists in database");
+            return;
+        }
+
+        // Generate a unique title if null
+        String title = issue.getTitle();
+        if (title == null || title.isEmpty()) {
+            title = "Unknown Comic #" + issue.getId();
+        }
+
+        // Insert new comic
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, Integer.parseInt(issue.getId()));
+            stmt.setString(2, title);
+            stmt.setString(3, issue.getImageUrl() != null ? issue.getImageUrl() : "No Image");
+            stmt.setString(4, issue.getDescription() != null ? issue.getDescription() : "No Description");
+            stmt.setDate(5, issue.getDate() != null ? java.sql.Date.valueOf(issue.getDate()) : java.sql.Date.valueOf(LocalDate.now()));
+            stmt.setInt(6, issue.getNumberInVol());
+            stmt.setString(7, issue.getDeck() != null ? issue.getDeck() : "No Deck");
+
+            stmt.executeUpdate();
+            System.out.println("Comic ajouté avec succès dans la base de données !");
+        }
+    }
+
+    // Get comics by collection ID
+    public static List<Issue> getComicsByCollection(Connection conn, int collectionId) throws SQLException {
         List<Issue> comics = new ArrayList<>();
         String query = "SELECT c.id, c.title, c.image_url, c.description, c.release_date, c.issue_number, c.deck "
                 + "FROM comics c "
                 + "JOIN collection_comics cc ON c.id = cc.comic_id "
                 + "WHERE cc.collection_id = ?";
 
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setInt(1, collectionId);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
@@ -85,8 +105,6 @@ public class ComicDAO {
                 );
                 comics.add(comic);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return comics;
     }

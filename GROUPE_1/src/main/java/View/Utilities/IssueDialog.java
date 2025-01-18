@@ -18,9 +18,11 @@ import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.awt.Cursor;
 import java.net.URL;
-import java.util.Arrays;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.ArrayList;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -41,6 +43,7 @@ import javax.swing.JMenuItem;
 
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
+import Controller.BDD.CurrentUser;
 import Controller.BDD.Rating;
 import Controller.MainController;
 import Model.Issue;
@@ -216,7 +219,14 @@ public class IssueDialog {
         StarRatingPanel starRating = new StarRatingPanel(rating -> {
             int currentUserId = 1; //this.userId;
             int comicId = Integer.parseInt(issue.getId());
-            ComicDAO.saveComicFromIssue(issue);
+            
+            Connection conn = CurrentUser.getInstance().getConnection();
+            try {
+				ComicDAO.saveComicFromIssue(conn, issue);
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
 
             Rating ratingManager = new Rating();
             if (ratingManager.hasUserRated(currentUserId, comicId)) {
@@ -243,16 +253,15 @@ public class IssueDialog {
         addToCollectionButton.addActionListener(e -> {
             try {
 
-                int currentUserId = this.userId;
+                int currentUserId = CurrentUser.getInstance().getUserId();
+                Connection conn = CurrentUser.getInstance().getConnection();
 
-                ComicDAO.saveComicFromIssue(issue);
+                ComicDAO.saveComicFromIssue(conn, issue);
 
                 int comicId = Integer.parseInt(issue.getId());
 
-                Collection userCollection = new Collection("My Collection", currentUserId, Arrays.asList(comicId));
-                userCollection.addCollection();
-
-                int collectionId = 1;
+                String collectionName = "My Collection";
+                int collectionId = Collection.getCollectionId(collectionName, userId);
 
                 Collection.addComicToCollection(currentUserId, collectionId, comicId);
 
