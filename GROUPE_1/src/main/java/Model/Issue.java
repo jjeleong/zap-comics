@@ -8,8 +8,6 @@ import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URL;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +19,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import Controller.BDD.ComicDAO;
 import Controller.BDD.CurrentUser;
 import Controller.MainController;
 import View.Utilities.RoundedPanel;
@@ -253,12 +250,11 @@ public class Issue {
         deleteButton.setFocusPainted(false);
         deleteButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 
-        Connection conn = CurrentUser.getInstance().getConnection();
-
         deleteButton.addActionListener(e -> {
             try {
-                ComicDAO.deleteComic(conn, this.id);
-            } catch (SQLException e1) {
+                CurrentUser currentUser = CurrentUser.getInstance();
+                currentUser.deleteComic(this.id);
+            } catch (Exception e1) {
                 e1.printStackTrace();
             }
 

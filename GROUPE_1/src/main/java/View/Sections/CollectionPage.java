@@ -7,9 +7,6 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
@@ -18,7 +15,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -50,7 +46,6 @@ public class CollectionPage extends JPanel {
     private List<String> collections;
     private List<JPanel> comicPanels;
     private String selectedCollection;
-    private boolean isEditMode = false;
     private java.util.Map<String, List<Issue>> collectionComics;
 
     public CollectionPage() {
@@ -142,158 +137,6 @@ public class CollectionPage extends JPanel {
         return header;
     }
 
-    private JPanel createComicsGrid() {
-        JPanel grid = new JPanel(new WrapLayout(FlowLayout.LEFT, 20, 20));
-        grid.setBackground(new Color(18, 18, 18));
-        grid.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        List<Issue> collectionComics = getCollectionComics();
-        for (Issue comic : collectionComics) {
-            JPanel coverPanel = createCoverPanel(comic);
-            comicPanels.add(coverPanel);
-            grid.add(coverPanel);
-        }
-
-        return grid;
-    }
-
-    /* 
-    // Méthode pour rafraîchir l'affichage de la collection
-    private void updateComicPanels() {
-        comicPanels.clear();
-        if (selectedCollection != null) {
-            selectedCollectionPanel.removeAll();
-
-            JLabel collectionTitle = new JLabel(selectedCollection);
-            collectionTitle.setFont(new Font("Arial", Font.BOLD, 20));
-            collectionTitle.setForeground(Color.WHITE);
-            collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
-
-            List<Issue> currentComics = collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
-
-            if (currentComics.isEmpty()) {
-
-                JPanel emptyPanel = new JPanel(new GridBagLayout());
-                emptyPanel.setBackground(new Color(18, 18, 18));
-
-                JLabel emptyLabel = new JLabel("The collection is empty");
-                emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
-                emptyLabel.setForeground(Color.WHITE);
-
-                emptyPanel.add(emptyLabel);
-                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-                selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
-            } else {
-                JPanel comicsGrid = createComicsGrid();
-                JScrollPane scrollPane = new JScrollPane(comicsGrid);
-                scrollPane.setBorder(null);
-                scrollPane.getViewport().setBackground(new Color(18, 18, 18));
-
-                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-                selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
-            }
-
-            selectedCollectionPanel.revalidate();
-            selectedCollectionPanel.repaint();
-        }
-    }
-     */
-    public void displayComics(int collectionId) throws SQLException {
-        Connection conn = CurrentUser.getInstance().getConnection();
-        List<Issue> comics = ComicDAO.getComicsByCollection(conn, collectionId);
-        contentPanel.removeAll();
-        comics.stream().map(comic -> createCoverPanel(comic)).forEachOrdered(comicPanel -> {
-            contentPanel.add(comicPanel);
-        });
-        contentPanel.revalidate();
-        contentPanel.repaint();
-    }
-
-    private JPanel createCoverPanel(Issue comic) {
-        // Panel principal avec un BoxLayout vertical
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(new Color(24, 24, 24));
-        panel.setBorder(BorderFactory.createLineBorder(new Color(38, 38, 38), 1));
-
-        // Dimensions fixes pour la couverture
-        int coverWidth = 120;
-        int coverHeight = 150;
-
-        // Panel pour la couverture
-        JPanel coverImagePanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                // Dessiner un placeholder avec dégradé
-                GradientPaint gradient = new GradientPaint(
-                        0, 0, new Color(38, 38, 38),
-                        0, getHeight(), new Color(28, 28, 28)
-                );
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setPaint(gradient);
-                g2d.fillRect(0, 0, getWidth(), getHeight());
-            }
-        };
-        coverImagePanel.setPreferredSize(new Dimension(coverWidth, coverHeight));
-        coverImagePanel.setMaximumSize(new Dimension(coverWidth, coverHeight));
-        coverImagePanel.setMinimumSize(new Dimension(coverWidth, coverHeight));
-
-        // Panel pour le titre
-        JPanel titlePanel = new JPanel();
-        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
-        titlePanel.setBackground(new Color(24, 24, 24));
-
-        JLabel titleLabel = new JLabel(comic.getTitle());
-        titleLabel.setForeground(Color.WHITE);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        // Ajouter les composants au panel du titre
-        titlePanel.add(Box.createVerticalStrut(10));
-        titlePanel.add(titleLabel);
-        titlePanel.add(Box.createVerticalStrut(10));
-        titlePanel.setMaximumSize(new Dimension(coverWidth, 50));
-
-        // Bouton "Delete"
-        JButton deleteButton = new JButton("Delete");
-        deleteButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        deleteButton.setBackground(new Color(200, 50, 50));
-        deleteButton.setForeground(Color.WHITE);
-        deleteButton.setFocusPainted(false);
-        deleteButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-
-        // Ajouter un ActionListener pour supprimer l'issue
-        deleteButton.addActionListener(e -> {
-            // Supprimer l'issue et mettre à jour l'interface
-            deleteIssue(comic);
-        });
-
-        // Ajouter tous les composants au panel principal
-        panel.add(coverImagePanel);
-        panel.add(titlePanel);
-        panel.add(Box.createVerticalStrut(10)); // Espacement
-        panel.add(deleteButton);
-
-        // Définir la taille fixe du panel
-        panel.setPreferredSize(new Dimension(coverWidth, coverHeight + 90));
-        panel.setMaximumSize(new Dimension(coverWidth, coverHeight + 90));
-
-        return panel;
-    }
-
-    // Méthode pour supprimer une issue
-    private void deleteIssue(Issue comic) {
-        // Supprimer l'issue de la collection
-        List<Issue> collectionComics = getCollectionComics();
-        collectionComics.remove(comic);
-
-        // Réactualiser la grille principale
-        JPanel grid = createComicsGrid();
-        grid.revalidate();
-        grid.repaint();
-    }
-
     private void promptForCollection() {
         String collectionName = JOptionPane.showInputDialog(
                 this,
@@ -334,7 +177,6 @@ public class CollectionPage extends JPanel {
                 try {
                     selectCollection(collectionName);
                 } catch (SQLException e1) {
-                    // TODO Auto-generated catch block
                     e1.printStackTrace();
                 }
             });
@@ -455,6 +297,7 @@ public class CollectionPage extends JPanel {
             deleteSelectedComics();
         }
     }*/
+
     public void selectCollection(String collectionName) throws SQLException {
         selectedCollection = collectionName;
 
@@ -512,43 +355,6 @@ public class CollectionPage extends JPanel {
         selectedCollectionPanel.repaint();
     }
 
-    /* 
-    private void deleteSelectedComics() {
-        if (selectedCollection == null) {
-            return;
-        }
-
-        List<Issue> currentComics = collectionComics.get(selectedCollection);
-        List<Issue> comicsToRemove = new ArrayList<>();
-        int index = 0;
-
-        for (JPanel panel : comicPanels) {
-            Component[] components = panel.getComponents();
-            for (Component comp : components) {
-                if (comp instanceof JPanel) {
-                    JPanel checkBoxPanel = (JPanel) comp;
-                    for (Component checkBoxComp : checkBoxPanel.getComponents()) {
-                        if (checkBoxComp instanceof JCheckBox) {
-                            JCheckBox checkBox = (JCheckBox) checkBoxComp;
-                            if (checkBox.isSelected() && index < currentComics.size()) {
-                                comicsToRemove.add(currentComics.get(index));
-                            }
-                        }
-                    }
-                }
-            }
-            index++;
-        }
-
-        // Remove selected comics from the current collection
-        currentComics.removeAll(comicsToRemove);
-        collectionComics.put(selectedCollection, currentComics);
-
-        // Update the UI to reflect the changes
-        updateComicPanels();
-        repaint();
-    }
-     */
     public class WrapLayout extends FlowLayout {
 
         public WrapLayout(int align, int hgap, int vgap) {
@@ -615,19 +421,16 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    private List<Issue> getCollectionComics() {
-        if (selectedCollection == null) {
-            return Collections.emptyList();
-        }
-        return collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
-    }
-
     public Button1 getAddButton() {
         return newButton;
     }
 
     public Button1 getModifyButton() {
         return modifyButton;
+    }
+
+    public String getSelectedCollection() {
+        return this.selectedCollection;
     }
 
 }

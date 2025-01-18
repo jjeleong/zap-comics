@@ -8,12 +8,16 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import View.MainView;
+import View.Sections.CollectionPage;
+
 public class CurrentUser {
 
     private static CurrentUser instance;
     private int userId;
     private List<Integer> collectionIds;
     private Connection connection;
+    private MainView view;
 
     private CurrentUser() {
         collectionIds = new ArrayList<>();
@@ -23,6 +27,14 @@ public class CurrentUser {
         if (instance == null) {
             instance = new CurrentUser();
         }
+        return instance;
+    }
+
+    public static CurrentUser getInstance(MainView view) {
+        if (instance == null) {
+            instance = new CurrentUser();
+        }
+        instance.view = view;
         return instance;
     }
 
@@ -93,5 +105,27 @@ public class CurrentUser {
         }
         this.collectionIds = getCollectionIdsForUser(connection, userId);
     }
+
+    public void deleteComic(String comicId) {
+        try {
+            ComicDAO.deleteComic(this.getConnection(), comicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        refreshCollectionPage();
+    }
+
+    public void refreshCollectionPage() {
+        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+
+        if (collectionPage != null) {
+            System.out.println("Refreshing collection page " + collectionPage.getSelectedCollection());
+            try {
+                collectionPage.selectCollection(collectionPage.getSelectedCollection());
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }   
 
 }
