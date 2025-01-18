@@ -1,6 +1,8 @@
 package Controller;
 
 import java.awt.event.ActionEvent;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -58,7 +60,12 @@ public class MainController {
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
             CollectionPage collectionPage = view.getCollectionPage();
             refreshCollectionPage();
-            collectionPage.selectCollection("My Collection");
+            try {
+				collectionPage.selectCollection("My Collection");
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
             view.showPage("MyCollectionPage");
         });
 
@@ -273,7 +280,9 @@ public class MainController {
         // Récupération de l'utilisateur actuel
         CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
         int userId = CurrentUser.getInstance().getUserId();
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(userId);
+        Connection conn = CurrentUser.getInstance().getConnection();
+
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
 
         System.out.println("User ID: " + userId);
         System.out.println("User collection IDs: " + userCollectionIds);

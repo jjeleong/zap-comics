@@ -64,24 +64,21 @@ public class CollectionPage extends JPanel {
 
         createContentPanel();
 
-        // Utiliser une seule connexion pour tous les appels
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
-            int userId = CurrentUser.getInstance().getUserId();
-            List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+        // Récupérer les collections de l'utilisateur
+        int userId = CurrentUser.getInstance().getUserId();
+        Connection conn = CurrentUser.getInstance().getConnection();
 
-            if (userCollectionIds.isEmpty()) {
-                addCollection("My Collection");
-            } else {
-                for (Integer collectionId : userCollectionIds) {
-                    String collectionName = Collection.getCollectionNameById(conn, collectionId);
-                    if (collectionName != null) {
-                        addCollection(collectionName);
-                    }
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+
+        if (userCollectionIds.isEmpty()) {
+            addCollection("My Collection");
+        } else {
+            for (Integer collectionId : userCollectionIds) {
+                String collectionName = Collection.getCollectionNameById(conn, collectionId);
+                if (collectionName != null) {
+                    addCollection(collectionName);
                 }
             }
-        } catch (SQLException e) {
-            System.err.println("Erreur lors de la récupération des données utilisateur : " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -201,13 +198,13 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    public void displayComics(int collectionId) {
-        List<Issue> comics = ComicDAO.getComicsByCollection(collectionId);
+    public void displayComics(int collectionId) throws SQLException {
+        Connection conn = CurrentUser.getInstance().getConnection();
+        List<Issue> comics = ComicDAO.getComicsByCollection(conn, collectionId);
         contentPanel.removeAll();
-        for (Issue comic : comics) {
-            JPanel comicPanel = createCoverPanel(comic);
+        comics.stream().map(comic -> createCoverPanel(comic)).forEachOrdered(comicPanel -> {
             contentPanel.add(comicPanel);
-        }
+        });
         contentPanel.revalidate();
         contentPanel.repaint();
     }
@@ -314,7 +311,14 @@ public class CollectionPage extends JPanel {
             collectionButton.setFocusPainted(false);
 
             // Action lors du clic sur une collection
-            collectionButton.addActionListener(e -> selectCollection(collectionName));
+            collectionButton.addActionListener(e -> {
+				try {
+					selectCollection(collectionName);
+				} catch (SQLException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
+			});
 
             // Bouton "Delete"
             if (!collectionName.equals("Ma collection")) {
@@ -432,7 +436,7 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    public void selectCollection(String collectionName) {
+    public void selectCollection(String collectionName) throws SQLException {
         selectedCollection = collectionName;
 
         // Mise à jour du panneau de la collection sélectionnée
@@ -444,18 +448,22 @@ public class CollectionPage extends JPanel {
         collectionTitle.setForeground(Color.WHITE);
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
 
-        // Vérifier si la collection est vide
+        // Récupération de l'ID de la collection
         int userId = CurrentUser.getInstance().getUserId();
         int collectionId = Collection.getCollectionId(collectionName, userId);
 
-        List<Issue> collectionComics = ComicDAO.getComicsByCollection(collectionId);
+        // Connexion obtenue depuis CurrentUser
+        Connection conn = CurrentUser.getInstance().getConnection();
+
+        // Récupérer les comics pour cette collection
+        List<Issue> collectionComics = ComicDAO.getComicsByCollection(conn, collectionId);
 
         if (collectionComics.isEmpty()) {
             // Créer un panel pour le message "Collection vide"
             JPanel emptyPanel = new JPanel(new GridBagLayout());
             emptyPanel.setBackground(new Color(18, 18, 18));
 
-            JLabel emptyLabel = new JLabel("The collection is empty");
+            JLabel emptyLabel = new JLabel("La collection est vide");
             emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
             emptyLabel.setForeground(Color.WHITE);
 

@@ -14,6 +14,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.net.URL;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -174,7 +176,14 @@ public class IssueDialog {
         StarRatingPanel starRating = new StarRatingPanel(rating -> {
             int currentUserId = 1; //this.userId;
             int comicId = Integer.parseInt(issue.getId());
-            ComicDAO.saveComicFromIssue(issue);
+            
+            Connection conn = CurrentUser.getInstance().getConnection();
+            try {
+				ComicDAO.saveComicFromIssue(conn, issue);
+			} catch (SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
 
             Rating ratingManager = new Rating();
             if (ratingManager.hasUserRated(currentUserId, comicId)) {
@@ -202,8 +211,9 @@ public class IssueDialog {
             try {
 
                 int currentUserId = CurrentUser.getInstance().getUserId();
+                Connection conn = CurrentUser.getInstance().getConnection();
 
-                ComicDAO.saveComicFromIssue(issue);
+                ComicDAO.saveComicFromIssue(conn, issue);
 
                 int comicId = Integer.parseInt(issue.getId());
 

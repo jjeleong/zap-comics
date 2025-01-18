@@ -13,6 +13,7 @@ public class CurrentUser {
     private static CurrentUser instance;
     private int userId;
     private List<Integer> collectionIds;
+    private Connection connection;
 
     private CurrentUser() {
         collectionIds = new ArrayList<>();
@@ -28,7 +29,7 @@ public class CurrentUser {
     public void setUserId(int userId) {
         this.userId = userId;
         // Charger les collections de l'utilisateur
-        this.collectionIds = getCollectionIdsForUser(userId);
+        this.collectionIds = CurrentUser.getCollectionIdsForUser(this.getConnection(), userId);
     }
 
     public int getUserId() {
@@ -39,39 +40,33 @@ public class CurrentUser {
         return new ArrayList<>(collectionIds);
     }
 
-    // Méthode pour rafraîchir la liste des collections
-    public void refreshCollections() {
-        this.collectionIds = getCollectionIdsForUser(userId);
+    public Connection getConnection() {
+        try {
+            if (connection == null || connection.isClosed()) {
+                connection = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return connection;
+    }
+
+    public void closeConnection() {
+        if (connection != null) {
+            try {
+                connection.close();
+                connection = null;
+            } catch (SQLException e) {
+                System.err.println("Erreur lors de la fermeture de la connexion : " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
     }
 
     public void logout() {
         this.userId = -1;
         this.collectionIds.clear();
-    }
-
-    public void addCollectionId(int collectionId) {
-        collectionIds.add(collectionId);
-    }
-
-    public static List<Integer> getCollectionIdsForUser(int userId) {
-        List<Integer> collectionIds = new ArrayList<>();
-        String query = "SELECT id FROM collection WHERE user_id = ?";
-
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
-
-            stmt.setInt(1, userId);
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                collectionIds.add(rs.getInt("id"));
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Erreur lors de la récupération des collections : " + e.getMessage());
-            e.printStackTrace();
-        }
-
-        return collectionIds;
+        closeConnection();
     }
 
     public static List<Integer> getCollectionIdsForUser(Connection conn, int userId) {
@@ -87,10 +82,16 @@ public class CurrentUser {
             }
         } catch (SQLException e) {
             System.err.println("Erreur lors de la récupération des collections : " + e.getMessage());
-            e.printStackTrace();
         }
 
         return collectionIds;
+    }
+
+    public void refreshCollections() {
+        if (connection == null) {
+            connection = getConnection();
+        }
+        this.collectionIds = getCollectionIdsForUser(connection, userId);
     }
 
 }
