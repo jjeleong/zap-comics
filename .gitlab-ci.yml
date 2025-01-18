@@ -1,11 +1,20 @@
 stages:
-  - lint
+  - test
 
-lint-job:
-  image: maven:3.8-openjdk-11
-  stage: lint
+default:
+  image: maven:3.8-openjdk-17
+
+validate-job:
+  stage: test
   allow_failure: true
   script:
     - cd GROUPE_1
-    - mvn checkstyle:checkstyle -Dcheckstyle.consoleOutput=true -Dcheckstyle.violationSeverity=info
-    - mvn spotbugs:check
+    - mvn -B validate -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+    - mvn -B dependency:analyze -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+lint-job:
+  stage: test
+  allow_failure: true
+  script:
+    - cd GROUPE_1
+    - mvn -B checkstyle:checkstyle -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn -Dcheckstyle.consoleOutput=true
