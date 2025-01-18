@@ -92,20 +92,20 @@ public class IssueDialog {
         titleBar.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-            initialClick = e.getPoint();
+                initialClick = e.getPoint();
             }
         });
 
         titleBar.addMouseMotionListener(new MouseAdapter() {
             @Override
             public void mouseDragged(MouseEvent e) {
-            int thisX = issueDialog.getLocation().x;
-            int thisY = issueDialog.getLocation().y;
+                int thisX = issueDialog.getLocation().x;
+                int thisY = issueDialog.getLocation().y;
 
-            int xMoved = e.getX() - initialClick.x;
-            int yMoved = e.getY() - initialClick.y;
+                int xMoved = e.getX() - initialClick.x;
+                int yMoved = e.getY() - initialClick.y;
 
-            issueDialog.setLocation(thisX + xMoved, thisY + yMoved);
+                issueDialog.setLocation(thisX + xMoved, thisY + yMoved);
             }
         });
 
@@ -158,7 +158,6 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(dateLabel, gbc);
 
-        
         JPanel tagsContainer = new JPanel();
         tagsContainer.setLayout(new BorderLayout());
         tagsContainer.setBackground(Color.BLACK);
@@ -185,11 +184,11 @@ public class IssueDialog {
         }
 
         tagsContainer.add(tagsPanel, BorderLayout.CENTER);
-        
+
         gbc.gridy++;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         mainPanel.add(createTagsSection(), gbc);
-        
+
         JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
         deckLabel.setForeground(Color.WHITE);
         gbc.gridy++;
@@ -219,14 +218,14 @@ public class IssueDialog {
         StarRatingPanel starRating = new StarRatingPanel(rating -> {
             int currentUserId = 1; //this.userId;
             int comicId = Integer.parseInt(issue.getId());
-            
+
             Connection conn = CurrentUser.getInstance().getConnection();
             try {
-				ComicDAO.saveComicFromIssue(conn, issue);
-			} catch (SQLException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
+                ComicDAO.saveComicFromIssue(conn, issue);
+            } catch (SQLException e1) {
+                // TODO Auto-generated catch block
+                e1.printStackTrace();
+            }
 
             Rating ratingManager = new Rating();
             if (ratingManager.hasUserRated(currentUserId, comicId)) {
@@ -245,7 +244,31 @@ public class IssueDialog {
         mainPanel.add(ratingPanel, gbc);
 
         // Ajout du JComboBox pour sélectionner une collection
-        String[] collections = {"Collection 1", "Collection 2", "Collection 3", "Collection 4"};
+        int userId = CurrentUser.getInstance().getUserId();
+        Connection conn = CurrentUser.getInstance().getConnection();
+
+        // Liste temporaire pour stocker les noms des collections
+        List<String> collectionNames = new ArrayList<>();
+
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+
+        if (userCollectionIds.isEmpty()) {
+            // Ajouter une collection par défaut si l'utilisateur n'a pas de collections
+            collectionNames.add("My Collection");
+        } else {
+            // Ajouter les noms des collections de l'utilisateur
+            for (Integer collectionId : userCollectionIds) {
+                String collectionName = Collection.getCollectionNameById(conn, collectionId);
+                if (collectionName != null) {
+                    collectionNames.add(collectionName);
+                }
+            }
+        }
+
+        // Convertir la liste en tableau pour le JComboBox
+        String[] collections = collectionNames.toArray(new String[0]);
+
+        // Créer le JComboBox avec les collections
         JComboBox<String> collectionComboBox = new JComboBox<>(collections);
 
         // Ajout du JLabel pour l'option "Select a Collection"
@@ -272,7 +295,6 @@ public class IssueDialog {
             try {
 
                 int currentUserId = CurrentUser.getInstance().getUserId();
-                Connection conn = CurrentUser.getInstance().getConnection();
 
                 ComicDAO.saveComicFromIssue(conn, issue);
 
@@ -328,14 +350,14 @@ public class IssueDialog {
         tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
         tagPanel.setBackground(new Color(45, 45, 45));
         tagPanel.setBorder(BorderFactory.createCompoundBorder(
-            new LineBorder(new Color(70, 70, 70), 1, true),
-            BorderFactory.createEmptyBorder(2, 6, 2, 6)
+                new LineBorder(new Color(70, 70, 70), 1, true),
+                BorderFactory.createEmptyBorder(2, 6, 2, 6)
         ));
 
         JLabel tagLabel = new JLabel(text);
         tagLabel.setForeground(Color.WHITE);
         tagLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        
+
         tagPanel.add(tagLabel);
         return tagPanel;
     }
@@ -371,7 +393,7 @@ public class IssueDialog {
         currentTags.add("DC Comics");
 
         JButton addTagButton = createAddTagButton(tagsPanel, currentTags, existingTags);
-        
+
         updateTagsPanel(tagsPanel, currentTags, addTagButton);
 
         tagsContainer.add(tagsPanel, BorderLayout.CENTER);
@@ -381,7 +403,7 @@ public class IssueDialog {
     // Met à jour le panneau des tags
     private void updateTagsPanel(JPanel tagsPanel, List<String> currentTags, JButton addButton) {
         tagsPanel.removeAll();
-        
+
         // Add all current tags
         for (String tag : currentTags) {
             JPanel tagBox = createTagLabel(tag, e -> {
@@ -390,10 +412,10 @@ public class IssueDialog {
             });
             tagsPanel.add(tagBox);
         }
-        
+
         // Add the + button to add new tags
         tagsPanel.add(addButton);
-        
+
         tagsPanel.revalidate();
         tagsPanel.repaint();
     }
@@ -409,13 +431,13 @@ public class IssueDialog {
         addButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         addButton.addActionListener(e -> showTagSelectionPopup(addButton, tagsPanel, currentTags, existingTags, addButton));
-        
+
         return addButton;
     }
 
     // Affiche une popup pour sélectionner des tags
-    private void showTagSelectionPopup(JButton addButton, JPanel tagsPanel, List<String> currentTags, 
-        List<String> existingTags, JButton addTagButton) {
+    private void showTagSelectionPopup(JButton addButton, JPanel tagsPanel, List<String> currentTags,
+            List<String> existingTags, JButton addTagButton) {
         JPopupMenu popup = new JPopupMenu();
         popup.setBackground(Color.DARK_GRAY);
 
@@ -423,15 +445,15 @@ public class IssueDialog {
         searchField.setBackground(Color.DARK_GRAY);
         searchField.setForeground(Color.WHITE);
         searchField.setBorder(BorderFactory.createCompoundBorder(
-            new LineBorder(new Color(70, 70, 70), 1),
-            BorderFactory.createEmptyBorder(5, 5, 5, 5)
+                new LineBorder(new Color(70, 70, 70), 1),
+                BorderFactory.createEmptyBorder(5, 5, 5, 5)
         ));
 
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.setBackground(Color.DARK_GRAY);
         searchPanel.add(searchField, BorderLayout.CENTER);
         searchPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-        
+
         JButton createButton = new JButton("Create New Tag");
         createButton.setBackground(new Color(70, 130, 180));
         createButton.setForeground(Color.WHITE);
@@ -439,7 +461,7 @@ public class IssueDialog {
         createButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         createButton.setVisible(false);
         searchPanel.add(createButton, BorderLayout.SOUTH);
-        
+
         popup.add(searchPanel);
         popup.addSeparator();
 
@@ -447,7 +469,7 @@ public class IssueDialog {
             JMenuItem item = new JMenuItem(tag);
             item.setBackground(Color.DARK_GRAY);
             item.setForeground(Color.WHITE);
-            
+
             item.addActionListener(e -> {
                 if (!currentTags.contains(tag)) {
                     currentTags.add(tag);
@@ -455,21 +477,29 @@ public class IssueDialog {
                 }
                 popup.setVisible(false);
             });
-            
+
             popup.add(item);
         }
 
-        searchField.addActionListener(e -> updatePopupMenu(popup, searchField, createButton, 
-            existingTags, currentTags, tagsPanel, addTagButton));
-        
+        searchField.addActionListener(e -> updatePopupMenu(popup, searchField, createButton,
+                existingTags, currentTags, tagsPanel, addTagButton));
+
         searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { update(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { update(); }
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { update(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
 
             public void update() {
-                updatePopupMenu(popup, searchField, createButton, 
-                    existingTags, currentTags, tagsPanel, addTagButton);
+                updatePopupMenu(popup, searchField, createButton,
+                        existingTags, currentTags, tagsPanel, addTagButton);
             }
         });
 
@@ -489,10 +519,10 @@ public class IssueDialog {
 
     // Met à jour le contenu de la popup de sélection de tags
     private void updatePopupMenu(JPopupMenu popup, JTextField searchField, JButton createButton,
-                               List<String> existingTags, List<String> currentTags, 
-                               JPanel tagsPanel, JButton addTagButton) {
+            List<String> existingTags, List<String> currentTags,
+            JPanel tagsPanel, JButton addTagButton) {
         String searchText = searchField.getText().toLowerCase().trim();
-        
+
         // Remove all items except the search panel
         while (popup.getComponentCount() > 2) {
             popup.remove(popup.getComponentCount() - 1);
@@ -505,7 +535,7 @@ public class IssueDialog {
                 JMenuItem item = new JMenuItem(tag);
                 item.setBackground(Color.DARK_GRAY);
                 item.setForeground(Color.WHITE);
-                
+
                 item.addActionListener(e -> {
                     if (!currentTags.contains(tag)) {
                         currentTags.add(tag);
@@ -513,7 +543,7 @@ public class IssueDialog {
                     }
                     popup.setVisible(false);
                 });
-                
+
                 popup.add(item);
             }
         }
@@ -522,30 +552,30 @@ public class IssueDialog {
         popup.revalidate();
         popup.repaint();
     }
-    
+
     // Crée un label pour un tag
     private JPanel createTagLabel(String text, ActionListener removeAction) {
         JPanel tagPanel = new JPanel();
         tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
         tagPanel.setBackground(new Color(45, 45, 45));
         tagPanel.setBorder(BorderFactory.createCompoundBorder(
-            new LineBorder(new Color(70, 70, 70), 1, true),
-            BorderFactory.createEmptyBorder(2, 6, 2, 6)
+                new LineBorder(new Color(70, 70, 70), 1, true),
+                BorderFactory.createEmptyBorder(2, 6, 2, 6)
         ));
         tagPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         JLabel tagLabel = new JLabel(text);
         tagLabel.setForeground(Color.WHITE);
         tagLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        
+
         // Add remove (×) button
         JLabel removeLabel = new JLabel(" ×");
         removeLabel.setForeground(Color.WHITE);
         removeLabel.setFont(new Font("Arial", Font.BOLD, 12));
-        
+
         tagPanel.add(tagLabel);
         tagPanel.add(removeLabel);
-        
+
         tagPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -554,7 +584,7 @@ public class IssueDialog {
                 }
             }
         });
-        
+
         return tagPanel;
     }
 
