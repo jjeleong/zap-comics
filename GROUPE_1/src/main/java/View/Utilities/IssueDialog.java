@@ -60,6 +60,7 @@ public class IssueDialog {
     private final Rating ratingManager;
     private int userId;
     private MainController controller;
+    private String selectedCollection = "";  // Variable pour stocker la collection sélectionnée
 
     public IssueDialog(MainController controller, int userId) {
         this.ratingManager = new Rating();
@@ -271,6 +272,13 @@ public class IssueDialog {
         // Créer le JComboBox avec les collections
         JComboBox<String> collectionComboBox = new JComboBox<>(collections);
 
+        // Ajouter un écouteur pour récupérer la sélection
+        collectionComboBox.addActionListener(e -> {
+            // Récupérer la collection sélectionnée
+            selectedCollection = (String) collectionComboBox.getSelectedItem();
+            System.out.println("Collection sélectionnée : " + selectedCollection);
+        });
+
         // Ajout du JLabel pour l'option "Select a Collection"
         JLabel selectCollectionLabel = new JLabel("Select a Collection:");
         selectCollectionLabel.setForeground(Color.WHITE);
@@ -293,26 +301,39 @@ public class IssueDialog {
 
         addToCollectionButton.addActionListener(e -> {
             try {
-
                 int currentUserId = CurrentUser.getInstance().getUserId();
+
+                // Vérifier si une collection a bien été sélectionnée
+                if (selectedCollection.isEmpty()) {
+                    JOptionPane.showMessageDialog(null,
+                            "Veuillez sélectionner une collection.",
+                            "Erreur",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
 
                 ComicDAO.saveComicFromIssue(conn, issue);
 
                 int comicId = Integer.parseInt(issue.getId());
 
-                String collectionName = "My Collection";
-                int collectionId = Collection.getCollectionId(collectionName, userId);
+                // Utiliser la collection sélectionnée
+                int collectionId = Collection.getCollectionId(selectedCollection, currentUserId);
 
                 Collection.addComicToCollection(currentUserId, collectionId, comicId);
 
+                JOptionPane.showMessageDialog(null,
+                        "Comic ajouté à la collection " + selectedCollection + " avec succès.",
+                        "Succès",
+                        JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(null,
-                        "Error adding comic to your collection: " + ex.getMessage(),
-                        "Error",
+                        "Erreur lors de l'ajout du comic à la collection : " + ex.getMessage(),
+                        "Erreur",
                         JOptionPane.ERROR_MESSAGE);
                 ex.printStackTrace();
             }
         });
+
 
         gbc.gridy++;
         mainPanel.add(addToCollectionButton, gbc);
