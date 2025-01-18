@@ -1,8 +1,9 @@
 package View.Buttons;
 
 import javax.swing.*;
-import java.awt.*;
 
+import java.awt.*;
+// Class to create another custom button
 public class CTAButton extends JButton {
 
     public CTAButton(String text) {

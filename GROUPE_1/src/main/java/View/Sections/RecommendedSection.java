@@ -9,16 +9,16 @@ import javax.swing.SwingWorker;
 
 import Controller.MainController;
 import Model.Issue;
-
+// Class to create the Recommended section of the home page 
 public class RecommendedSection {
-
+	
     public JPanel createRecommendedSection() {
     	TemplateSection templateSection = new TemplateSection();
         return templateSection.createTemplateSection("RecommendedSection", "Recommended Comics");
     }
 
  
-
+    // Method to update the section
     public void update(List<Issue> recommendedComics, JPanel homePage, MainController controller) {
         JPanel recommendedSection = null;
 
@@ -43,12 +43,11 @@ public class RecommendedSection {
             if (grid != null) {
                 grid.removeAll();
 
-                // Création du SwingWorker pour charger les comics en arrière-plan
+                // Swing Worker to load the comics in the background 
                 JPanel finalGrid = grid;
                 new SwingWorker<Void, JPanel>() {
                     @Override
-                    protected Void doInBackground() throws Exception {
-                        // Chargement des vignettes en arrière-plan
+                    protected Void doInBackground() throws Exception {                       
                         for (Issue comic : recommendedComics) {
                             JPanel coverPanel = comic.createThumbnail(controller);
                             publish(coverPanel); 
@@ -57,8 +56,7 @@ public class RecommendedSection {
                     }
 
                     @Override
-                    protected void process(List<JPanel> chunks) {
-                        // Met à jour l'interface utilisateur avec les vignettes chargées
+                    protected void process(List<JPanel> chunks) {                       
                         for (JPanel coverPanel : chunks) {
                             finalGrid.add(coverPanel);
                             finalGrid.revalidate(); 

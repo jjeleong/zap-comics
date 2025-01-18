@@ -8,7 +8,7 @@ import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 
-// Classe permettant de personnaliser le bouton originel JButton
+//Class to customize the original JButton button
 
 public class Button1 extends JButton {
     private Color defaultColor;

@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import Controller.BDD.Rating;
-
+// Class to create the rating panel
 public class RatingPanel extends JPanel {
     private int currentRating = 0;
     private int maxStars = 5;
@@ -15,19 +15,17 @@ public class RatingPanel extends JPanel {
 
     public RatingPanel(int userId, int comicId) {
         this.userId = userId;
-        this.comicId = comicId;
-        
-        // Utilisation d'un espacement plus petit entre les étoiles
-        setLayout(new FlowLayout(FlowLayout.LEFT, 2, 0)); // espacement horizontal réduit
+        this.comicId = comicId;        
+       
+        setLayout(new FlowLayout(FlowLayout.LEFT, 2, 0)); 
         setBackground(new Color(45, 45, 45));
 
         stars = new JLabel[maxStars];
         for (int i = 0; i < maxStars; i++) {
             stars[i] = new JLabel("☆");
-            stars[i].setForeground(Color.YELLOW);
-            
-            // Réduction de la taille de la police
-            stars[i].setFont(new Font("Dialog", Font.PLAIN, 16)); // Taille de police réduite
+            stars[i].setForeground(Color.YELLOW);            
+          
+            stars[i].setFont(new Font("Dialog", Font.PLAIN, 16)); 
             final int starIndex = i;
             
             stars[i].addMouseListener(new MouseAdapter() {
