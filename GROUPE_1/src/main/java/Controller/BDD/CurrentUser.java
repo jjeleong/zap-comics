@@ -106,26 +106,41 @@ public class CurrentUser {
         this.collectionIds = getCollectionIdsForUser(connection, userId);
     }
 
-    public void deleteComic(String comicId) {
-        try {
-            ComicDAO.deleteComic(this.getConnection(), comicId);
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        refreshCollectionPage();
-    }
-
-    public void refreshCollectionPage() {
+    public void refreshCollectionComics() {
         CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
-
         if (collectionPage != null) {
-            System.out.println("Refreshing collection page " + collectionPage.getSelectedCollection());
             try {
                 collectionPage.selectCollection(collectionPage.getSelectedCollection());
             } catch (SQLException e) {
                 e.printStackTrace();
             }
         }
+    }
+
+    public void deleteComic(String comicId) {
+        try {
+            ComicDAO.deleteComic(this.getConnection(), comicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        refreshCollectionComics();
+    }
+
+    public void refreshCollectionPage() {
+        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+
+        if (collectionPage == null) {
+            return;
+        }
+
+        for (Integer collectionId : collectionIds) {
+            String collectionName = Collection.getCollectionNameById(connection, collectionId);
+            if (collectionName != null) {
+                collectionPage.addCollection(collectionName);
+            }
+        }
+        collectionPage.revalidate();
+        collectionPage.repaint();
     }   
 
 }

@@ -58,7 +58,7 @@ public class MainController {
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
             CollectionPage collectionPage = view.getCollectionPage();
-            //userController.refreshCollectionPage();
+            userController.refreshCollectionPage();
             try {
 				collectionPage.selectCollection("My Collection");
 			} catch (SQLException e1) {
