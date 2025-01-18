@@ -26,7 +26,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -129,13 +128,13 @@ public class CollectionPage extends JPanel {
         buttonsPanel.setBackground(new Color(18, 18, 18));
 
         newButton = new Button1("New");
-        modifyButton = new Button1("Modify");
+        //modifyButton = new Button1("Modify");
 
         newButton.addActionListener(e -> promptForCollection());
-        modifyButton.addActionListener(e -> toggleEditMode());
+        // modifyButton.addActionListener(e -> toggleEditMode());
 
         buttonsPanel.add(newButton);
-        buttonsPanel.add(modifyButton);
+        //buttonsPanel.add(modifyButton);
 
         header.add(titleLabel, BorderLayout.WEST);
         header.add(buttonsPanel, BorderLayout.EAST);
@@ -158,6 +157,7 @@ public class CollectionPage extends JPanel {
         return grid;
     }
 
+    /* 
     // Méthode pour rafraîchir l'affichage de la collection
     private void updateComicPanels() {
         comicPanels.clear();
@@ -197,7 +197,7 @@ public class CollectionPage extends JPanel {
             selectedCollectionPanel.repaint();
         }
     }
-
+     */
     public void displayComics(int collectionId) throws SQLException {
         Connection conn = CurrentUser.getInstance().getConnection();
         List<Issue> comics = ComicDAO.getComicsByCollection(conn, collectionId);
@@ -219,15 +219,6 @@ public class CollectionPage extends JPanel {
         // Dimensions fixes pour la couverture
         int coverWidth = 120;
         int coverHeight = 150;
-
-        // Panel pour la checkbox (en mode édition)
-        JPanel checkBoxPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        checkBoxPanel.setBackground(new Color(24, 24, 24));
-        JCheckBox selectBox = new JCheckBox();
-        selectBox.setBackground(new Color(24, 24, 24));
-        selectBox.setVisible(false);
-        checkBoxPanel.add(selectBox);
-        checkBoxPanel.setMaximumSize(new Dimension(coverWidth, 20));
 
         // Panel pour la couverture
         JPanel coverImagePanel = new JPanel() {
@@ -258,21 +249,49 @@ public class CollectionPage extends JPanel {
         titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Ajouter les composants
+        // Ajouter les composants au panel du titre
         titlePanel.add(Box.createVerticalStrut(10));
         titlePanel.add(titleLabel);
         titlePanel.add(Box.createVerticalStrut(10));
         titlePanel.setMaximumSize(new Dimension(coverWidth, 50));
 
-        panel.add(checkBoxPanel);
+        // Bouton "Delete"
+        JButton deleteButton = new JButton("Delete");
+        deleteButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        deleteButton.setBackground(new Color(200, 50, 50));
+        deleteButton.setForeground(Color.WHITE);
+        deleteButton.setFocusPainted(false);
+        deleteButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+        // Ajouter un ActionListener pour supprimer l'issue
+        deleteButton.addActionListener(e -> {
+            // Supprimer l'issue et mettre à jour l'interface
+            deleteIssue(comic);
+        });
+
+        // Ajouter tous les composants au panel principal
         panel.add(coverImagePanel);
         panel.add(titlePanel);
+        panel.add(Box.createVerticalStrut(10)); // Espacement
+        panel.add(deleteButton);
 
         // Définir la taille fixe du panel
-        panel.setPreferredSize(new Dimension(coverWidth, coverHeight + 70));
-        panel.setMaximumSize(new Dimension(coverWidth, coverHeight + 70));
+        panel.setPreferredSize(new Dimension(coverWidth, coverHeight + 90));
+        panel.setMaximumSize(new Dimension(coverWidth, coverHeight + 90));
 
         return panel;
+    }
+
+    // Méthode pour supprimer une issue
+    private void deleteIssue(Issue comic) {
+        // Supprimer l'issue de la collection
+        List<Issue> collectionComics = getCollectionComics();
+        collectionComics.remove(comic);
+
+        // Réactualiser la grille principale
+        JPanel grid = createComicsGrid();
+        grid.revalidate();
+        grid.repaint();
     }
 
     private void promptForCollection() {
@@ -312,13 +331,13 @@ public class CollectionPage extends JPanel {
 
             // Action lors du clic sur une collection
             collectionButton.addActionListener(e -> {
-				try {
-					selectCollection(collectionName);
-				} catch (SQLException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-			});
+                try {
+                    selectCollection(collectionName);
+                } catch (SQLException e1) {
+                    // TODO Auto-generated catch block
+                    e1.printStackTrace();
+                }
+            });
 
             // Bouton "Delete"
             if (!collectionName.equals("Ma collection")) {
@@ -412,6 +431,7 @@ public class CollectionPage extends JPanel {
         }
     }
 
+    /* 
     private void toggleEditMode() {
         isEditMode = !isEditMode;
         modifyButton.setText(isEditMode ? "Done" : "Modify");
@@ -434,8 +454,7 @@ public class CollectionPage extends JPanel {
         if (!isEditMode) {
             deleteSelectedComics();
         }
-    }
-
+    }*/
     public void selectCollection(String collectionName) throws SQLException {
         selectedCollection = collectionName;
 
@@ -477,7 +496,7 @@ public class CollectionPage extends JPanel {
             comicsGrid.setBackground(new Color(18, 18, 18));
 
             for (Issue comic : collectionComics) {
-                JPanel comicPanel = comic.createThumbnail();
+                JPanel comicPanel = comic.createThumbnailCollection(null);
                 comicsGrid.add(comicPanel);
             }
 
@@ -493,6 +512,7 @@ public class CollectionPage extends JPanel {
         selectedCollectionPanel.repaint();
     }
 
+    /* 
     private void deleteSelectedComics() {
         if (selectedCollection == null) {
             return;
@@ -528,7 +548,7 @@ public class CollectionPage extends JPanel {
         updateComicPanels();
         repaint();
     }
-
+     */
     public class WrapLayout extends FlowLayout {
 
         public WrapLayout(int align, int hgap, int vgap) {
@@ -609,4 +629,5 @@ public class CollectionPage extends JPanel {
     public Button1 getModifyButton() {
         return modifyButton;
     }
+
 }

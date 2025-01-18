@@ -288,7 +288,7 @@ public class MainController {
         System.out.println("User collection IDs: " + userCollectionIds);
 
         for (Integer collectionId : userCollectionIds) {
-            String collectionName = Collection.getCollectionNameById(collectionId);
+            String collectionName = Collection.getCollectionNameById(conn, collectionId);
             if (collectionName != null) {
                 collectionPage.addCollection(collectionName);
             }

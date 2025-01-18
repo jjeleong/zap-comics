@@ -22,6 +22,30 @@ public class ComicDAO {
         }
     }
 
+    public static void deleteComic(Connection conn, String comicId) throws SQLException {
+        // Vérifier si le comic existe avant de le supprimer
+        if (!comicExists(conn, comicId)) {
+            System.out.println("Comic avec l'ID " + comicId + " n'existe pas dans la base de données.");
+            return;
+        }
+
+        // Supprimer le comic de la table de liaison collection_comics
+        String deleteCollectionQuery = "DELETE FROM collection_comics WHERE comic_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
+            stmt.setInt(1, Integer.parseInt(comicId));
+            stmt.executeUpdate();
+            System.out.println("Comic supprimé de la collection_comics.");
+        }
+
+        // Supprimer le comic de la table comics
+        String deleteComicQuery = "DELETE FROM comics WHERE id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(deleteComicQuery)) {
+            stmt.setInt(1, Integer.parseInt(comicId));
+            stmt.executeUpdate();
+            System.out.println("Comic avec ID " + comicId + " supprimé de la base de données.");
+        }
+    }
+
     // Save a comic from an Issue object
     public static void saveComicFromIssue(Connection conn, Issue issue) throws SQLException {
         String query = "INSERT INTO comics (id, title, image_url, description, release_date, issue_number, deck) VALUES (?, ?, ?, ?, ?, ?, ?)";
