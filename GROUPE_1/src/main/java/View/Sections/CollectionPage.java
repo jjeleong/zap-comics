@@ -10,6 +10,8 @@ import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -33,6 +35,7 @@ import Controller.BDD.ComicDAO;
 import Controller.BDD.CurrentUser;
 import Model.Issue;
 import View.Buttons.Button1;
+import View.Utilities.IssueDialog;
 
 public class CollectionPage extends JPanel {
 
@@ -322,6 +325,19 @@ public class CollectionPage extends JPanel {
 
             for (Issue comic : collectionComics) {
                 JPanel comicPanel = comic.createThumbnailCollection(null);
+
+                // Ajoutez un MouseListener pour ouvrir le dialog au clic sur un comic
+                comicPanel.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+
+                        IssueDialog issueDialog = new IssueDialog(null, CurrentUser.getInstance().getUserId());
+                        issueDialog.showIssueDetailsInDialog(comic);
+
+                    }
+                }
+                );
+
                 comicsGrid.add(comicPanel);
             }
 
