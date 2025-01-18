@@ -18,15 +18,15 @@ import javax.swing.SwingConstants;
 
 import Model.Issue;
 import View.Utilities.RoundedBorder;
-
+// Class to create the Collection section of the home page 
 public class CollectionSection {
 
     public JPanel createCollectionSection() {
         JPanel section = new JPanel();
         section.setBackground(new Color(18, 18, 18));
         section.setBorder(BorderFactory.createCompoundBorder(
-            new RoundedBorder(Color.DARK_GRAY, 20, 2),
-            BorderFactory.createEmptyBorder(20, 20, 20, 20)
+                new RoundedBorder(Color.DARK_GRAY, 20, 2),
+                BorderFactory.createEmptyBorder(20, 20, 20, 20)
         ));
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
         section.setPreferredSize(new Dimension(1200, 400));
@@ -58,8 +58,8 @@ public class CollectionSection {
         JPanel panel = new JPanel();
         panel.setBackground(new Color(18, 18, 18));
         panel.setBorder(BorderFactory.createCompoundBorder(
-            new RoundedBorder(Color.DARK_GRAY, 15, 2),
-            BorderFactory.createEmptyBorder(10, 10, 10, 10)
+                new RoundedBorder(Color.DARK_GRAY, 15, 2),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
         ));
 
         ImageIcon coverIcon = new ImageIcon(imagePath);

@@ -15,7 +15,7 @@ import javax.swing.JFrame;
 import javax.swing.JList;
 import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicComboBoxUI;
-
+// Class to create a custom combo box 
 public class ComboBoxPerso {
 
     private JComboBox<String> searchTypeComboBox;
@@ -47,11 +47,11 @@ public class ComboBoxPerso {
         	        public void paintComponent(Graphics g) {
         	            super.paintComponent(g);
 
-        	            // Dessiner l'arrière-plan
+        	            // Draw the background
         	            g.setColor(Color.BLACK);
         	            g.fillRect(0, 0, getWidth(), getHeight());
 
-        	            // Dessiner la flèche
+        	            // Draw the arrow 
         	            g.setColor(Color.GRAY);
         	            int[] xPoints = {getWidth() / 2 - 5, getWidth() / 2 + 5, getWidth() / 2};
         	            int[] yPoints = {getHeight() / 2 - 3, getHeight() / 2 - 3, getHeight() / 2 + 3};

@@ -1,11 +1,13 @@
 package View.Components;
 
 import javax.swing.*;
+
+
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import View.Utilities.RoundedPanel;  // Utilisation du RoundedPanel existant
-
+import View.Utilities.RoundedPanel;  
+// Class creating the panel used to rate comics
 public class RatingPanel extends RoundedPanel {
     private int rating = 0;
     private final JLabel[] stars = new JLabel[5];
@@ -25,7 +27,7 @@ public class RatingPanel extends RoundedPanel {
 
         for (int i = 0; i < 5; i++) {
             stars[i] = new JLabel("☆");
-            stars[i].setForeground(new Color(229, 9, 20));  // Couleur rouge ZapComics
+            stars[i].setForeground(new Color(229, 9, 20));  
             stars[i].setFont(new Font("Dialog", Font.BOLD, 24));
             final int starIndex = i;
 

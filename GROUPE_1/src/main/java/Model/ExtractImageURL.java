@@ -3,7 +3,6 @@ package Model;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-
 import java.util.List;
 import java.util.ArrayList;
 import java.util.concurrent.Callable;
@@ -11,23 +10,23 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+/* This class allows the extraction of images from comics URLs.
+* Indeed, for the search by character, it is necessary to make additional requests
+* in order to remove the images, it is an expensive process in requests. This method allows to bypass
+* the API by retrieving the links of the images by analyzing the HTML page associated with the comic endpoint.
+*/
+
 public class ExtractImageURL {
 
-    /**
-     * Méthode pour extraire l'URL d'une image depuis une page HTML.
-     *
-     * @param pageUrl L'URL de la page à analyser.
-     * @return L'URL de l'image ou un message d'erreur.
-     */
+   
+	//Method to extract the URL of an image from an HTML page. 
+	   
     public static String extractImageFromPage(String pageUrl) {
-        try {
-            // Charger le contenu HTML de la page
+        try {    
             Document document = Jsoup.connect(pageUrl).get();
-
-            // Trouver la balise <img> avec une classe spécifique
+            
             Element imageElement = document.selectFirst("div.imgboxart.issue-cover img");
-
-            // Extraire l'attribut src (URL de l'image)
+    
             if (imageElement != null) {
                 return imageElement.attr("src");
             } else {
@@ -38,45 +37,34 @@ public class ExtractImageURL {
         }
     }
 
-    /**
-     * Méthode pour extraire les URLs d'images à partir d'une liste d'URLs.
-     *
-     * @param pageUrls Liste d'URLs des pages à analyser.
-     * @return Une liste des résultats d'extraction des URLs d'images.
-     */
-    public static List<String> extractImagesFromPages(List<String> pageUrls) {
-        // Création d'un ExecutorService pour gérer les threads
+ // Method to extract image URLs from a list of URLs.
+     
+    public static List<String> extractImagesFromPages(List<String> pageUrls) { 
         ExecutorService executorService = Executors.newFixedThreadPool(pageUrls.size());
         List<Callable<String>> tasks = new ArrayList<>();
-
-        // Créer une tâche pour chaque URL dans la liste
         for (String url : pageUrls) {
             tasks.add(() -> extractImageFromPage(url));
         }
 
-        try {
-            // Exécuter les tâches en parallèle
+        try {  
             List<Future<String>> results = executorService.invokeAll(tasks);
 
-            // Récupérer les résultats
             List<String> imageUrls = new ArrayList<>();
             for (Future<String> result : results) {
-                imageUrls.add(result.get());  // Ajouter l'URL d'image (ou l'erreur)
+                imageUrls.add(result.get());  
             }
-
             return imageUrls;
 
         } catch (Exception e) {
             e.printStackTrace();
             return List.of("Erreur lors de l'exécution des tâches.");
-        } finally {
-            // Arrêter l'executor
+        } finally {        
             executorService.shutdown();
         }
     }
 
     public static void main(String[] args) {
-        // Exemple de liste d'URLs de pages à analyser
+    	// Example list of page URLs to analyze
         List<String> urls = List.of(
             "https://comicvine.gamespot.com/the-amazing-spider-man-65-the-8-deaths-of-spider-m/4000-1089473/",
             "https://comicvine.gamespot.com/the-amazing-spider-man-66-the-spider-wars/4000-1089474/",
@@ -87,10 +75,10 @@ public class ExtractImageURL {
             "https://comicvine.gamespot.com/the-amazing-spider-man-71-the-spider-man-legacy/4000-1089479/"
         );
 
-        // Appeler la méthode pour extraire les URLs des images
+    
         List<String> imageUrls = extractImagesFromPages(urls);
 
-        // Afficher les résultats
+
         for (String imageUrl : imageUrls) {
             System.out.println("URL de l'image : " + imageUrl);
         }

@@ -6,9 +6,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 
 import org.h2.tools.Server;
 
+import Controller.BDD.Collection;
 import Controller.BDD.User;
 
 public class MainBDD {
@@ -48,15 +50,29 @@ public class MainBDD {
             if (!doesUserExist(conn, "admin")) {
                 User admin = new User("admin", "test");
                 admin.addUser();
+                Collection newCollection = new Collection("My Collection", admin.getId(), new ArrayList<>());
+                newCollection.addCollection();
                 System.out.println("Admin user created successfully");
             } else {
                 System.out.println("Admin user already exists");
+            }
+
+            if (!doesUserExist(conn, "bob")) {
+                User bob = new User("bob", "bob");
+                bob.addUser();
+                Collection newCollection = new Collection("My Collection", bob.getId(), new ArrayList<>());
+                newCollection.addCollection();
+                System.out.println("bob user created successfully");
+            } else {
+                System.out.println("bob user already exists");
             }
 
             // Try to create test user
             if (!doesUserExist(conn, "test")) {
                 User testUser = new User("test", "test");
                 testUser.addUser();
+                Collection newCollection = new Collection("My Collection", testUser.getId(), new ArrayList<>());
+                newCollection.addCollection();
                 System.out.println("Test user created successfully");
             } else {
                 System.out.println("Test user already exists");

@@ -1,4 +1,4 @@
-﻿package View.Utilities;
+package View.Utilities;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -9,7 +9,7 @@ import java.awt.Insets;
 import java.awt.RenderingHints;
 
 import javax.swing.border.AbstractBorder;
-
+// Class to create a custom border
 public class RoundedBorder extends AbstractBorder {
     private final Color color;
     private final int cornerRadius;

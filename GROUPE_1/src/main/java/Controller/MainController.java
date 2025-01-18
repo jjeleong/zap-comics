@@ -1,6 +1,7 @@
 package Controller;
 
 import java.awt.event.ActionEvent;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -10,6 +11,7 @@ import java.util.concurrent.Executors;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+import Controller.BDD.CurrentUser;
 import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
@@ -17,6 +19,7 @@ import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
 import View.MainView;
+import View.Sections.CollectionPage;
 import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
@@ -31,10 +34,10 @@ public class MainController {
     private SearchModel model;
     private MainView view;
     private Api api;
+    private CurrentUser userController;
     private ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
     private LoginApp loginApp;
-    private int currentuserid;
 
     public MainController(SearchModel model, MainView view, LoginApp loginApp) {
         this.model = model;
@@ -42,6 +45,7 @@ public class MainController {
         this.api = new Api();
         this.loginView = view.getLoginView();
         this.loginApp = loginApp;
+        this.userController = CurrentUser.getInstance(view);
 
         // Listeners for the search, navigation, collection and logout buttons
         this.view.getSearchButton().addActionListener((ActionEvent e) -> {
@@ -53,10 +57,20 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
+            userController.getConnection();
+
+            CollectionPage collectionPage = view.getCollectionPage();
+            userController.refreshCollectionPage();
+            try {
+				collectionPage.selectCollection("My Collection");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
             view.showPage("MyCollectionPage");
         });
 
         this.view.getLogoutButton().addActionListener((ActionEvent e) -> {
+            CurrentUser.getInstance().logout();
             loginView.resetFields();
             view.showPage("LoginPage");
         });
@@ -89,7 +103,7 @@ public class MainController {
                 CharacterIssuesResult result = null;
 
                 if ("Character".equals(searchType)) {
-                    result = api.searchIssuesWithCharacterAppearance(searchText, 20).get();
+                    result = api.searchByCharacter(searchText, 20).get();
 
                     if (result != null && result.getIssues() != null) {
                         api.addImageUrlsToIssues(result.getIssues()).get();
@@ -114,10 +128,10 @@ public class MainController {
 
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
-                    view,
-                    "Error during API request: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
+                        view,
+                        "Error during API request: " + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
                 ));
             }
         });
@@ -265,5 +279,4 @@ public class MainController {
     public int getCurrentUserId() {
         return loginApp.getUserId();
     }
-
 }

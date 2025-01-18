@@ -2,6 +2,7 @@ package Controller;
 
 import javax.swing.JOptionPane;
 
+import Controller.BDD.CurrentUser;
 import Controller.BDD.User;
 import View.LoginView;
 import View.MainView;
@@ -32,19 +33,17 @@ public class LoginApp {
         String username = loginView.getUsernameField().getText();
         String password = new String(loginView.getPasswordField().getPassword());
 
-        // Utilisation de la nouvelle méthode pour récupérer l'ID de l'utilisateur
         this.userId = User.authenticateUserAndGetId(username, password);
 
         if (userId != -1) {
-            // Naviguer vers la page d'accueil après la connexion réussie
-            // JOptionPane.showMessageDialog(loginView, "Connexion réussie ! ID de l'utilisateur : " + userId, "Succès", JOptionPane.INFORMATION_MESSAGE);
-            System.out.println("Connexion réussie ! ID de l'utilisateur : " + userId);
+            // Mettre à jour CurrentUser avec l'ID de l'utilisateur authentifié
+            CurrentUser.getInstance().setUserId(userId);
+            
+            System.out.println("Connexion réussie ! ID de l'utilisateur : " + userId);
             mainView.showPage("HomePage");
         } else {
-            // Afficher un message d'erreur si les informations sont incorrectes
             JOptionPane.showMessageDialog(loginView, "Identifiant ou mot de passe incorrect.", "Erreur", JOptionPane.ERROR_MESSAGE);
         }
-
     }
 
     public int getUserId() {
