@@ -116,16 +116,7 @@ public class CurrentUser {
             }
         }
     }
-
-    public void deleteComic(String comicId) {
-        try {
-            ComicDAO.deleteComic(this.getConnection(), comicId);
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        refreshCollectionComics();
-    }
-
+    
     public void refreshCollectionPage() {
         CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
 
@@ -143,4 +134,12 @@ public class CurrentUser {
         collectionPage.repaint();
     }   
 
+    public void deleteComic(String comicId) {
+        try {
+            ComicDAO.deleteComic(this.getConnection(), comicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        refreshCollectionComics();
+    }
 }

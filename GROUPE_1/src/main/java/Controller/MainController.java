@@ -57,6 +57,8 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
+            userController.getConnection();
+
             CollectionPage collectionPage = view.getCollectionPage();
             userController.refreshCollectionPage();
             try {

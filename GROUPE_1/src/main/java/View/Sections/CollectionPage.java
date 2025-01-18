@@ -11,7 +11,6 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -220,8 +219,9 @@ public class CollectionPage extends JPanel {
 
         if (confirm == JOptionPane.YES_OPTION) {
             // Récupérer l'ID de l'utilisateur actuel
-            int userId = CurrentUser.getInstance().getUserId();
-
+            CurrentUser currentUser = CurrentUser.getInstance();
+            int userId = currentUser.getUserId();
+            
             // Récupérer l'ID de la collection
             int collectionId = Collection.getCollectionId(collectionName, userId);
 
@@ -230,8 +230,9 @@ public class CollectionPage extends JPanel {
                 return;
             }
 
-            try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
+            try {
                 // Supprimer les comics liés à la collection
+                Connection conn = currentUser.getConnection();
                 String deleteCollectionComicsQuery = "DELETE FROM collection_comics WHERE collection_id = ?";
                 try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionComicsQuery)) {
                     stmt.setInt(1, collectionId);
@@ -272,31 +273,6 @@ public class CollectionPage extends JPanel {
             }
         }
     }
-
-    /* 
-    private void toggleEditMode() {
-        isEditMode = !isEditMode;
-        modifyButton.setText(isEditMode ? "Done" : "Modify");
-
-        // Show/hide checkboxes
-        for (JPanel panel : comicPanels) {
-            Component[] components = panel.getComponents();
-            for (Component comp : components) {
-                if (comp instanceof JPanel) {
-                    JPanel checkBoxPanel = (JPanel) comp;
-                    for (Component checkBoxComp : checkBoxPanel.getComponents()) {
-                        if (checkBoxComp instanceof JCheckBox) {
-                            checkBoxComp.setVisible(isEditMode);
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!isEditMode) {
-            deleteSelectedComics();
-        }
-    }*/
 
     public void selectCollection(String collectionName) throws SQLException {
         selectedCollection = collectionName;
