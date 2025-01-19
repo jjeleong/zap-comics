@@ -1,16 +1,12 @@
 package Model.BDD;
 
-import java.sql.Connection;
-import java.sql.Date;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-// Class to handle a comic in the database 
+
+import Controller.UserController;
+
 public class Comic {
 
     private int id;
@@ -110,11 +106,14 @@ public class Comic {
         this.storyArcCredits = storyArcCredits;
     }
 
-    // Method to add a comic to the database
-    public void addComic(Connection conn) {
-        String query = "INSERT INTO comics (title, date_of_release, image_url, description, issue_number, deck) "
+    // Method to add a comic to the database using the UserController's connection
+    public void addComic() {
+        String query = "INSERT INTO comics (title, release_date, image_url, description, issue_number, deck) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+        
+        try (Connection conn = UserController.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+            
             stmt.setString(1, title);
             stmt.setDate(2, Date.valueOf(dateOfRelease));
             stmt.setString(3, imageUrl);
@@ -134,9 +133,11 @@ public class Comic {
         }
     }
 
-    public boolean isComicExists(Connection conn) {
-        String query = "SELECT COUNT(*) FROM comics WHERE title = ? AND date_of_release = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+    // Check if the comic exists in the database using the UserController's connection
+    public boolean isComicExists() {
+        String query = "SELECT COUNT(*) FROM comics WHERE title = ? AND release_date = ?";
+        try (Connection conn = UserController.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, this.title);
             stmt.setDate(2, Date.valueOf(this.dateOfRelease));
             ResultSet rs = stmt.executeQuery();
@@ -149,11 +150,13 @@ public class Comic {
         return false;
     }
 
-    //Method to retrieve the average ratings of a comic
+    // Method to retrieve the average ratings of a comic using the UserController's connection
     public double getAverageRating() {
         String query = "SELECT AVG(rating) AS average_rating FROM ratings WHERE comic_id = ?";
-        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
-
+        
+        try (Connection conn = UserController.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            
             stmt.setInt(1, this.id); // ID of the comic 
             ResultSet rs = stmt.executeQuery();
 
@@ -170,8 +173,33 @@ public class Comic {
 
     @Override
     public String toString() {
-        return "Comic [id=" + id + ", title=" + title + ", dateOfRelease=" + dateOfRelease
+        return "Comic [id=" + id + ", title=" + title + ", release_date=" + dateOfRelease
                 + ", imageUrl=" + imageUrl + ", description=" + description
                 + ", issueNumber=" + issueNumber + ", deck=" + deck + "]";
+    }
+
+    // Method to retrieve a comic by its ID using the UserController's connection
+    public static Comic getComicById(int comicId) {
+        String query = "SELECT * FROM comics WHERE id = ?";
+        try (Connection conn = UserController.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            
+            stmt.setInt(1, comicId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                String title = rs.getString("title");
+                LocalDate dateOfRelease = rs.getDate("release_date").toLocalDate();
+                String imageUrl = rs.getString("image_url");
+                String description = rs.getString("description");
+                int issueNumber = rs.getInt("issue_number");
+                String deck = rs.getString("deck");
+
+                return new Comic(title, dateOfRelease, imageUrl, description, issueNumber, deck);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
