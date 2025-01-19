@@ -43,7 +43,7 @@ import View.Utilities.SearchComboBox;
 public final class MainView extends JFrame {
 
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage, signUpPage;
-    private Button1 homeButton, collectionButton, newButton, searchButton, logoutButton;
+    private Button1 homeButton, collectionButton, tagsButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;
     private JLabel logoLabel, footerLabel;
@@ -97,10 +97,10 @@ public final class MainView extends JFrame {
         JPanel tabPanel = new JPanel();
         tabPanel.setBackground(new Color(18, 18, 18));
         homeButton = new Button1("Home");
-        newButton = new Button1("News");
+        tagsButton = new Button1("Tags");
         collectionButton = new Button1("My Collection");
         tabPanel.add(homeButton);
-        tabPanel.add(newButton);
+        tabPanel.add(tagsButton);
         tabPanel.add(collectionButton);
         tabPanel.add(Box.createVerticalStrut(40));
 
@@ -180,6 +180,7 @@ public final class MainView extends JFrame {
 
         // Add pages 
         loginPage = new LoginView();
+        TagsView tagsPage = new TagsView();
         signUpView = new SignUpView();
         signUpPage = signUpView;
         signUpApp = new SignUpApp(signUpView, this);

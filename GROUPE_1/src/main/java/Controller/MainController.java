@@ -113,8 +113,6 @@ public class MainController {
                         List<Issue> issues = api.searchByTitle(searchText, 20).get();
                         result = new CharacterIssuesResult(null, issues);
                     }
-                    default -> {
-                    }
                 }
 
                 final ComicCharacter character;
