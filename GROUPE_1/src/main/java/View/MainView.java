@@ -41,7 +41,7 @@ import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
 
-    private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
+    private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage, signUpPage;
     private Button1 homeButton, collectionButton, newButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;
@@ -176,9 +176,11 @@ public final class MainView extends JFrame {
 
         // Add pages 
         loginPage = new LoginView();
+        signUpPage = new SignUpView();
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(loginPage, "LoginPage");
+        cardPanel.add(signUpPage, "SignUpPage");
 
         // Add to the main components
         getContentPane().add(cardPanel, BorderLayout.CENTER);

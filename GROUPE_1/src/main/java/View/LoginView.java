@@ -9,6 +9,7 @@ public class LoginView extends JPanel {
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JButton loginButton;
+    private JButton signUpButton;
     /**
     * Login view constructor
     */
@@ -79,6 +80,9 @@ public class LoginView extends JPanel {
         // Bouton de connexion
         loginButton = createLoginButton();
         formPanel.add(loginButton, formGbc);
+
+        signUpButton = createSignUpButton();
+        formPanel.add(signUpButton, formGbc);
 
         gbc.weighty = 1.0;
         centerPanel.add(formPanel, gbc);
@@ -194,6 +198,18 @@ public class LoginView extends JPanel {
         return button;
     }
 
+    private JButton createSignUpButton() {
+        JButton button = new JButton("Create Account");
+        button.setForeground(Color.WHITE);
+        button.setBackground(new Color(70, 130, 180));
+        button.setFont(new Font("Arial", Font.BOLD, 16));
+        button.setPreferredSize(new Dimension(300, 50));
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+
+        return button;
+    }
+
     public void resetFields() {
         usernameField.setText("");
         passwordField.setText("");
@@ -209,5 +225,9 @@ public class LoginView extends JPanel {
 
     public JButton getLoginButton() {
         return loginButton;
+    }
+
+    public JButton getSignUpButton() {
+        return signUpButton;
     }
 }

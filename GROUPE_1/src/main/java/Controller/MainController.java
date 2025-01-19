@@ -42,6 +42,7 @@ public class MainController {
         this.api = new Api();
         this.loginView = view.getLoginView();
         this.loginApp = loginApp;
+        this.view.getLoginView().getSignUpButton().addActionListener(e -> showSignUpPage());
         this.userController = CurrentUser.getInstance(view);
 
         // Listeners for the search, navigation, collection and logout buttons
@@ -113,9 +114,6 @@ public class MainController {
                     default -> {
                     }
                 }
-                //edit with API tags
-                //List<Issue> issues = api.searchByTags(searchText, 20).get();
-                //result = new CharacterIssuesResult(null, issues);
 
                 final ComicCharacter character;
                 final List<Issue> issues;
@@ -281,5 +279,9 @@ public class MainController {
 
     public int getCurrentUserId() {
         return loginApp.getUserId();
+    }
+
+    private void showSignUpPage() {
+        view.showPage("SignUpPage");
     }
 }
