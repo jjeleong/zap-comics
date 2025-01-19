@@ -16,7 +16,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -30,10 +29,10 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
 
-import Controller.UserController;
 import Controller.BDD.ComicDAO;
-import Model.Issue;
+import Controller.UserController;
 import Model.BDD.Collection;
+import Model.Issue;
 import View.Buttons.Button1;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.IssueDialog;
@@ -47,17 +46,15 @@ public class CollectionView extends JPanel {
     private Button1 modifyButton;
     private Button1 newButton;
     private List<String> collections;
-    private List<JPanel> comicPanels;
+    // private List<JPanel> comicPanels;
     private String selectedCollection;
-    private java.util.Map<String, List<Issue>> collectionComics;
 
     public CollectionView() {
         setBackground(new Color(18, 18, 18));
         setLayout(new BorderLayout());
 
         collections = new ArrayList<>();
-        comicPanels = new ArrayList<>();
-        collectionComics = new HashMap<>();
+        // comicPanels = new ArrayList<>();
 
         createContentPanel();
 
@@ -186,7 +183,7 @@ public class CollectionView extends JPanel {
                 try {
                     selectCollection(collectionName);
                 } catch (SQLException e1) {
-                    e1.printStackTrace();
+                    System.err.println("Error while selecting collection: " + e1.getMessage());
                 }
             });
 
@@ -283,7 +280,7 @@ public class CollectionView extends JPanel {
                 JOptionPane.showMessageDialog(this, "Collection deleted successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
             } catch (SQLException e) {
                 JOptionPane.showMessageDialog(this, "An error occurred while deleting the collection: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                e.printStackTrace();
+                System.err.println("Error while deleting collection: " + e.getMessage());
             }
         }
     }
