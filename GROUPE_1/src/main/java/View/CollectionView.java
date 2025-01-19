@@ -57,6 +57,7 @@ public class CollectionView extends JPanel {
     private String selectedCollection;
     private java.util.Map<String, List<Issue>> collectionComics;
 
+    
     public CollectionView() {
         setBackground(new Color(18, 18, 18));
         setLayout(new BorderLayout());
@@ -65,7 +66,19 @@ public class CollectionView extends JPanel {
         comicPanels = new ArrayList<>();
         collectionComics = new HashMap<>();
 
+        // Create a parent panel with padding
+        JPanel paddedPanel = new JPanel(new BorderLayout());
+        paddedPanel.setBackground(new Color(18, 18, 18));
+        paddedPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 0, 20)); 
+
+        // Create contentPanel
         createContentPanel();
+
+        // Add contentPanel inside the paddedPanel
+        paddedPanel.add(contentPanel, BorderLayout.CENTER);
+
+        // Add the paddedPanel to the main panel
+        add(paddedPanel, BorderLayout.CENTER);
 
         // Retrieve user collections
         int userId = UserController.getInstance().getUserId();
@@ -84,6 +97,7 @@ public class CollectionView extends JPanel {
             }
         }
     }
+
 
     private JPanel createContentPanel() {
         contentPanel = new JPanel(new BorderLayout());
