@@ -109,6 +109,7 @@ public class TagsView extends JPanel {
      * Affiche les comics dans le panneau comicsPanel en utilisant createThumbnail pour chaque issue.
      */
     private void displayComics(List<Issue> issues) {
+    	int userId = UserController.getInstance().getUserId();
         comicsPanel.removeAll(); // Vider le panneau avant d'afficher de nouveaux résultats
         if (issues.isEmpty()) {
             JLabel noComicsLabel = new JLabel("Aucun comic trouvé pour ce tag.");
@@ -121,6 +122,14 @@ public class TagsView extends JPanel {
 
             for (Issue issue : issues) {
                 JPanel issuePanel = issue.createThumbnail(null);  // Crée le thumbnail pour chaque issue
+                issuePanel.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        // Appel à la méthode pour afficher les détails dans une fenêtre modale (JDialog)
+                        IssueDialog issueDialog = new IssueDialog(null, userId);
+                        issueDialog.showIssueDetailsInDialog(issue);  // Afficher les détails du comic dans le dialog
+                    }
+                });
                 grid.add(issuePanel);
             }
             comicsPanel.add(grid, BorderLayout.CENTER);
@@ -128,43 +137,6 @@ public class TagsView extends JPanel {
         comicsPanel.revalidate();
         comicsPanel.repaint();
     }
-    private JPanel createComicPanel(Issue comic) {
-    	int userId = UserController.getInstance().getUserId();
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
-        panel.setBackground(new Color(30, 30, 30));
-        panel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
-
-        JLabel titleLabel = new JLabel(comic.getTitle());
-        titleLabel.setForeground(Color.WHITE);
-        titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
-
-        JLabel imageLabel;
-        if (comic.getImageUrl() != null && !comic.getImageUrl().isEmpty()) {
-            ImageIcon icon = new ImageIcon(comic.getImageUrl());
-            Image scaledImage = icon.getImage().getScaledInstance(150, 225, Image.SCALE_SMOOTH);
-            imageLabel = new JLabel(new ImageIcon(scaledImage));
-        } else {
-            imageLabel = new JLabel("No Image");
-            imageLabel.setForeground(Color.WHITE);
-            imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        }
-
-        panel.add(imageLabel, BorderLayout.CENTER);
-        panel.add(titleLabel, BorderLayout.SOUTH);
-        
-
-        // Ajout de l'événement de clic sur la vignette pour afficher les détails
-        panel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                // Appel à la méthode pour afficher les détails dans une fenêtre modale (JDialog)
-                IssueDialog issueDialog = new IssueDialog(null, userId);
-                issueDialog.showIssueDetailsInDialog(comic);  // Afficher les détails du comic dans le dialog
-            }
-        });
-
-        return panel;
-    }
+   
 
 }
