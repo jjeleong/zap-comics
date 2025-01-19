@@ -122,12 +122,27 @@ public class MainBDD {
                 + "FOREIGN KEY (user_id) REFERENCES users(id), "
                 + "FOREIGN KEY (comic_id) REFERENCES comics(id))";
 
+        String createTagsTable = "CREATE TABLE IF NOT EXISTS tags ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "name VARCHAR(255) NOT NULL UNIQUE"
+                + ");";
+            
+        String createComicTagsTable = "CREATE TABLE IF NOT EXISTS comic_tags ("
+                + "comic_id INT, "
+                + "tag_id INT, "
+                + "PRIMARY KEY (comic_id, tag_id), "
+                + "FOREIGN KEY (comic_id) REFERENCES comics(id), "
+                + "FOREIGN KEY (tag_id) REFERENCES tags(id)"
+                + ");";
+
         try (Statement stmt = conn.createStatement()) {
             stmt.executeUpdate(createComicsTable);
             stmt.executeUpdate(createUsersTable);
             stmt.executeUpdate(createCollectionTable);
             stmt.executeUpdate(createCollectionComicsTable);
             stmt.executeUpdate(createRatingsTable);
+            stmt.executeUpdate(createTagsTable);
+            stmt.executeUpdate(createComicTagsTable);
             System.out.println("Tables créées avec succès.");
         } catch (SQLException e) {
             System.err.println("Erreur lors de la création des tables : " + e.getMessage());
