@@ -13,8 +13,8 @@ import java.util.List;
 
 import org.h2.tools.Server;
 
-import Controller.BDD.Collection;
-import Controller.BDD.User;
+import Model.BDD.Collection;
+import Model.BDD.User;
 
 public class MainBDD {
 

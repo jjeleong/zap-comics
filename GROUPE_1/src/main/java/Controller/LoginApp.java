@@ -2,8 +2,7 @@ package Controller;
 
 import javax.swing.JOptionPane;
 
-import Controller.BDD.CurrentUser;
-import Controller.BDD.User;
+import Model.BDD.User;
 import View.LoginView;
 import View.MainView;
 
@@ -33,7 +32,7 @@ public class LoginApp {
 
         if (userId != -1) {
             // Update CurrentUser with the authenticated user ID
-            CurrentUser.getInstance().setUserId(userId);
+            UserController.getInstance().setUserId(userId);
             
             System.out.println("Connexion réussie ! ID de l'utilisateur : " + userId);
             mainView.showPage("HomePage");

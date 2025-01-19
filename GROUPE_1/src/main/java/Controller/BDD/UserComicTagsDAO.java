@@ -8,12 +8,14 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import Controller.UserController;
+
 public class UserComicTagsDAO {
 
     private Connection connection;
 
     public UserComicTagsDAO(Connection connection) {
-        this.connection = CurrentUser.getInstance().getConnection();
+        this.connection = UserController.getInstance().getConnection();
     }
 
     // Créer la table des tags

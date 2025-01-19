@@ -31,12 +31,10 @@ import Controller.MainController;
 import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
-import View.Sections.CollectionPage;
 import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
-import View.Sections.TagsPage;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.SearchComboBox;
 
@@ -169,7 +167,7 @@ public final class MainView extends JFrame {
         cardPanel.add(homePageScrollPane, "HomePage");
 
         // Additional pages
-        collectionPage = new CollectionPage(); 
+        collectionPage = new CollectionView(); 
         cardPanel.add(collectionPage, "CollectionPage");
 
         searchResultsPage = new JPanel(new BorderLayout());
@@ -177,7 +175,7 @@ public final class MainView extends JFrame {
 
         // Add pages 
         loginPage = new LoginView();
-        TagsPage tagsPage = new TagsPage();
+        TagsView tagsPage = new TagsView();
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(tagsPage, "TagsPage");
@@ -391,8 +389,8 @@ public final class MainView extends JFrame {
     }
     // Dans MainView
 
-    public CollectionPage getCollectionPage() {
-        return (CollectionPage) collectionPage;
+    public CollectionView getCollectionPage() {
+        return (CollectionView) collectionPage;
     }
 
 }

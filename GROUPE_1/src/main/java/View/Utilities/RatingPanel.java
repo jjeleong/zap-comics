@@ -1,67 +1,78 @@
 package View.Utilities;
 
 import javax.swing.*;
+
+
 import java.awt.*;
 import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import Controller.BDD.Rating;
-// Class to create the rating panel
-public class RatingPanel extends JPanel {
-    private int currentRating = 0;
-    private int maxStars = 5;
-    private JLabel[] stars;
-    private int userId;
-    private int comicId;
+import java.awt.event.MouseEvent;  
+// Class creating the panel used to rate comics
+public class RatingPanel extends RoundedPanel {
+    private int rating = 0;
+    private final JLabel[] stars = new JLabel[5];
+    private RatingChangeListener listener;
 
-    public RatingPanel(int userId, int comicId) {
-        this.userId = userId;
-        this.comicId = comicId;        
-       
-        setLayout(new FlowLayout(FlowLayout.LEFT, 2, 0)); 
-        setBackground(new Color(45, 45, 45));
+    public interface RatingChangeListener {
+        void onRatingChanged(int newRating);
+    }
 
-        stars = new JLabel[maxStars];
-        for (int i = 0; i < maxStars; i++) {
+    public RatingPanel() {
+        super(15, new Color(45, 45, 45));
+        setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
+        setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+        JPanel starsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 2, 0));
+        starsPanel.setOpaque(false);
+
+        for (int i = 0; i < 5; i++) {
             stars[i] = new JLabel("☆");
-            stars[i].setForeground(Color.YELLOW);            
-          
-            stars[i].setFont(new Font("Dialog", Font.PLAIN, 16)); 
+            stars[i].setForeground(new Color(229, 9, 20));  
+            stars[i].setFont(new Font("Dialog", Font.BOLD, 24));
             final int starIndex = i;
-            
+
             stars[i].addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
                     setRating(starIndex + 1);
-                    saveRating();
+                    if (listener != null) {
+                        listener.onRatingChanged(starIndex + 1);
+                    }
                 }
 
                 @Override
                 public void mouseEntered(MouseEvent e) {
-                    updateStars(starIndex + 1);
+                    showStars(starIndex + 1);
                 }
 
                 @Override
                 public void mouseExited(MouseEvent e) {
-                    updateStars(currentRating);
+                    showStars(rating);
                 }
             });
-            add(stars[i]);
+
+            starsPanel.add(stars[i]);
+        }
+
+        add(new JLabel("Noter:  "));
+        add(starsPanel);
+    }
+
+    public void setRatingChangeListener(RatingChangeListener listener) {
+        this.listener = listener;
+    }
+
+    public void setRating(int rating) {
+        this.rating = rating;
+        showStars(rating);
+    }
+
+    private void showStars(int count) {
+        for (int i = 0; i < stars.length; i++) {
+            stars[i].setText(i < count ? "★" : "☆");
         }
     }
 
-    private void updateStars(int rating) {
-        for (int i = 0; i < maxStars; i++) {
-            stars[i].setText(i < rating ? "★" : "☆");
-        }
-    }
-
-    private void setRating(int rating) {
-        currentRating = rating;
-        updateStars(rating);
-    }
-
-    private void saveRating() {
-        Rating ratingController = new Rating();
-        ratingController.addRating(userId, comicId, currentRating);
+    public int getRating() {
+        return rating;
     }
 }

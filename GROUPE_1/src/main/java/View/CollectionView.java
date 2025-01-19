@@ -1,4 +1,4 @@
-package View.Sections;
+package View;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -30,15 +30,15 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
 
-import Controller.BDD.Collection;
+import Controller.UserController;
 import Controller.BDD.ComicDAO;
-import Controller.BDD.CurrentUser;
 import Model.Issue;
+import Model.BDD.Collection;
 import View.Buttons.Button1;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.IssueDialog;
 
-public class CollectionPage extends JPanel {
+public class CollectionView extends JPanel {
 
     private JPanel headerPanel;
     private JPanel contentPanel;
@@ -51,7 +51,7 @@ public class CollectionPage extends JPanel {
     private String selectedCollection;
     private java.util.Map<String, List<Issue>> collectionComics;
 
-    public CollectionPage() {
+    public CollectionView() {
         setBackground(new Color(18, 18, 18));
         setLayout(new BorderLayout());
 
@@ -62,10 +62,10 @@ public class CollectionPage extends JPanel {
         createContentPanel();
 
         // Retrieve user collections
-        int userId = CurrentUser.getInstance().getUserId();
-        Connection conn = CurrentUser.getInstance().getConnection();
+        int userId = UserController.getInstance().getUserId();
+        Connection conn = UserController.getInstance().getConnection();
 
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+        List<Integer> userCollectionIds = UserController.getCollectionIdsForUser(conn, userId);
 
         if (userCollectionIds.isEmpty()) {
             addCollection("My Collection");
@@ -155,10 +155,10 @@ public class CollectionPage extends JPanel {
         );
 
         if (collectionName != null && !collectionName.trim().isEmpty()) {
-            int currentUserId = CurrentUser.getInstance().getUserId();
+            int currentUserId = UserController.getInstance().getUserId();
             Collection newCollection = new Collection(collectionName.trim(), currentUserId, new ArrayList<>());
             newCollection.addCollection();
-            CurrentUser.getInstance().refreshCollections();
+            UserController.getInstance().refreshCollections();
             addCollection(collectionName.trim());
         }
     }
@@ -233,7 +233,7 @@ public class CollectionPage extends JPanel {
 
         if (confirm == JOptionPane.YES_OPTION) {
             // Retrieve current user ID
-            CurrentUser currentUser = CurrentUser.getInstance();
+            UserController currentUser = UserController.getInstance();
             int userId = currentUser.getUserId();
 
             // Retrieve collection ID
@@ -275,7 +275,7 @@ public class CollectionPage extends JPanel {
                 }
 
                 // Refresh user's collection list
-                CurrentUser.getInstance().refreshCollections();
+                UserController.getInstance().refreshCollections();
 
                 revalidate();
                 repaint();
@@ -301,11 +301,11 @@ public class CollectionPage extends JPanel {
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
 
         //Retrieving the collection ID
-        int userId = CurrentUser.getInstance().getUserId();
+        int userId = UserController.getInstance().getUserId();
         int collectionId = Collection.getCollectionId(collectionName, userId);
 
         //Connection obtained from CurrentUser
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
 
         // Collect comics for this collection
         List<Issue> collectionComics = ComicDAO.getComicsByCollection(conn, collectionId);
@@ -336,7 +336,7 @@ public class CollectionPage extends JPanel {
                     @Override
                     public void mouseClicked(MouseEvent e) {
 
-                        IssueDialog issueDialog = new IssueDialog(null, CurrentUser.getInstance().getUserId());
+                        IssueDialog issueDialog = new IssueDialog(null, UserController.getInstance().getUserId());
                         issueDialog.showIssueDetailsInDialog(comic);
 
                     }

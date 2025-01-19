@@ -1,4 +1,4 @@
-package Controller.BDD;
+package Model.BDD;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
+
+import Controller.UserController;
 // Class to handle collections in the database 
 public class Collection {
 
@@ -24,7 +26,7 @@ public class Collection {
     public void addCollection() {
         String checkCollectionQuery = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
         String insertCollectionQuery = "INSERT INTO collection (name, user_id) VALUES (?, ?)";
-        Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
+        Connection conn = UserController.getInstance().getConnection(); // Using current connection
         try (PreparedStatement checkStmt = conn.prepareStatement(checkCollectionQuery); PreparedStatement insertStmt = conn.prepareStatement(insertCollectionQuery, Statement.RETURN_GENERATED_KEYS)) {
 
             // Check if collection already exists
@@ -61,7 +63,7 @@ public class Collection {
         String checkCollectionQuery = "SELECT COUNT(*) FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
         String insertJointureQuery = "INSERT INTO collection_comics (collection_id, comic_id) VALUES (?, ?)";
 
-        try (Connection conn = CurrentUser.getInstance().getConnection()) {  // Using current connection
+        try (Connection conn = UserController.getInstance().getConnection()) {  // Using current connection
             // Check if comic exists in comics table
             try (PreparedStatement checkStmt = conn.prepareStatement(checkComicQuery)) {
                 checkStmt.setInt(1, comicId);
@@ -99,7 +101,7 @@ public class Collection {
     public static void removeComicFromCollection(int userId, int collectionId, int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
-        try (Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
+        try (Connection conn = UserController.getInstance().getConnection(); // Using current connection
                  PreparedStatement stmt = conn.prepareStatement(query)) {
 
             // Make sure the collection_id is already defined in the class
@@ -127,7 +129,7 @@ public class Collection {
     public void removeComicFromCollection(int comicId) {
         String query = "DELETE FROM collection_comics WHERE collection_id = ? AND comic_id = ?";
 
-        try (Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
+        try (Connection conn = UserController.getInstance().getConnection(); // Using current connection
                  PreparedStatement stmt = conn.prepareStatement(query)) {
             
             stmt.setInt(1, this.id);  // ID of the collection
@@ -148,7 +150,7 @@ public class Collection {
 
     public static int getCollectionId(String collectionName, int userId) {
         String query = "SELECT id FROM collection WHERE name = ? AND user_id = ?";
-        try (Connection conn = CurrentUser.getInstance().getConnection(); // Using current connection
+        try (Connection conn = UserController.getInstance().getConnection(); // Using current connection
                  PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setString(1, collectionName);

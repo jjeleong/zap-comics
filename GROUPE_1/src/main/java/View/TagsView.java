@@ -1,4 +1,4 @@
-package View.Sections;
+package View;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -20,7 +20,7 @@ import javax.swing.SwingConstants;
 
 import View.Buttons.Button1;
 
-public class TagsPage extends JPanel {
+public class TagsView extends JPanel {
     private JPanel tagsFlowPanel;
     private List<String> tags;
     private List<JPanel> tagPanels;
@@ -28,7 +28,7 @@ public class TagsPage extends JPanel {
     private JPanel selectedTagPanel;
     
     
-    public TagsPage() {
+    public TagsView() {
         setLayout(new BorderLayout());
         setBackground(new Color(18, 18, 18));
 

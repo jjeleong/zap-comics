@@ -42,30 +42,31 @@ import javax.swing.SwingConstants;
 import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 
-import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
 import static Controller.BDD.ComicDAO.saveComicFromIssue;
-import Controller.BDD.CurrentUser;
-import Controller.BDD.Rating;
+
+import Controller.BDD.RatingDAO;
 import Controller.BDD.UserComicTagsDAO;
+import Controller.UserController;
 import Controller.MainController;
 import Model.Issue;
 // Class to display the detailed information about a comic in a window  
+import Model.BDD.Collection;
 
 public class IssueDialog {
 
     private Point initialClick;
-    private final Rating ratingManager;
+    private final RatingDAO ratingManager;
     private int userId;
     private MainController controller;
     private String selectedCollection = "My Collection";  // Variable pour stocker la collection sélectionnée
     private UserComicTagsDAO userComicTagsDAO;
 
     public IssueDialog(MainController controller, int userId) {
-        this.ratingManager = new Rating();
+        this.ratingManager = new RatingDAO();
         this.controller = controller;
         this.userId = userId;
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
         // Vérifiez que la connexion est valide
         if (conn != null) {
             // Initialisez UserComicTagsDAO avec la connexion
@@ -188,9 +189,9 @@ public class IssueDialog {
 
         //-----------------------------------------------------------------------------------------------------
         //Temporary tags 
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
         UserComicTagsDAO userComicTagsDAO = new UserComicTagsDAO(conn);
-        int userId = CurrentUser.getInstance().getUserId();
+        int userId = UserController.getInstance().getUserId();
         List<String> tags = new ArrayList<>();
         int comicId = Integer.parseInt(issue.getId());
         // Liste des tags par défaut
@@ -255,7 +256,7 @@ public class IssueDialog {
                 e1.printStackTrace();
             }
 
-            Rating ratingManager = new Rating();
+            RatingDAO ratingManager = new RatingDAO();
             if (ratingManager.hasUserRated(currentUserId, comicId)) {
                 ratingManager.updateRating(currentUserId, comicId, rating);
             } else {
@@ -275,7 +276,7 @@ public class IssueDialog {
         // Liste temporaire pour stocker les noms des collections
         List<String> collectionNames = new ArrayList<>();
 
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(CurrentUser.getInstance().getConnection(), userId);
+        List<Integer> userCollectionIds = UserController.getCollectionIdsForUser(UserController.getInstance().getConnection(), userId);
 
         if (userCollectionIds.isEmpty()) {
             // Add the default collection name
@@ -283,7 +284,7 @@ public class IssueDialog {
         } else {
             // Get the collection names
             for (Integer collectionId : userCollectionIds) {
-                String collectionName = Collection.getCollectionNameById(CurrentUser.getInstance().getConnection(), collectionId);
+                String collectionName = Collection.getCollectionNameById(UserController.getInstance().getConnection(), collectionId);
                 if (collectionName != null) {
                     collectionNames.add(collectionName);
                 }
@@ -325,7 +326,7 @@ public class IssueDialog {
 
         addToCollectionButton.addActionListener(e -> {
             try {
-                int currentUserId = CurrentUser.getInstance().getUserId();
+                int currentUserId = UserController.getInstance().getUserId();
 
                 // Check if a collection is selected
                 if (selectedCollection.isEmpty()) {
@@ -336,7 +337,7 @@ public class IssueDialog {
                     return;
                 }
 
-                ComicDAO.saveComicFromIssue(CurrentUser.getInstance().getConnection(), issue);
+                ComicDAO.saveComicFromIssue(UserController.getInstance().getConnection(), issue);
 
                 // Utiliser la collection sélectionnée
                 int collectionId = Collection.getCollectionId(selectedCollection, currentUserId);
@@ -425,7 +426,7 @@ public class IssueDialog {
         List<String> currentTags = new ArrayList<>();
         try {
             // Connexion à la base de données
-            Connection conn = CurrentUser.getInstance().getConnection();
+            Connection conn = UserController.getInstance().getConnection();
             UserComicTagsDAO userComicTagsDAO = new UserComicTagsDAO(conn);
 
             // Récupérer tous les tags de l'utilisateur
@@ -524,7 +525,7 @@ public class IssueDialog {
                     currentTags.add(tag);
                     updateTagsPanel(tagsPanel, currentTags, addTagButton);
                     // Ajouter le tag à la base de données
-                    int userId = CurrentUser.getInstance().getUserId();
+                    int userId = UserController.getInstance().getUserId();
                     try {
                         userComicTagsDAO.addTag(userId, comicId, tag); // Ajout à la base de données
                     } catch (SQLException ex) {
@@ -565,7 +566,7 @@ public class IssueDialog {
                 existingTags.add(newTag);
                 currentTags.add(newTag);
                 updateTagsPanel(tagsPanel, currentTags, addTagButton);
-                int userId = CurrentUser.getInstance().getUserId();
+                int userId = UserController.getInstance().getUserId();
                 try {
                     userComicTagsDAO.addTag(userId, comicId, newTag); // Ajout à la base de données
                 } catch (SQLException ex) {
