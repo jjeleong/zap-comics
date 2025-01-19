@@ -37,13 +37,6 @@ public class ComicDAO {
             System.out.println("Comic supprimé de la collection_comics.");
         }
 
-        // Delete comic from comics table
-        String deleteComicQuery = "DELETE FROM comics WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(deleteComicQuery)) {
-            stmt.setInt(1, Integer.parseInt(comicId));
-            stmt.executeUpdate();
-            System.out.println("Comic avec ID " + comicId + " supprimé de la base de données.");
-        }
     }
 
     // Save a comic from an Issue object
