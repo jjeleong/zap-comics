@@ -7,6 +7,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
@@ -116,9 +117,26 @@ public class CollectionView extends JPanel {
         );
 
         splitPane.setDividerLocation(200);
-        splitPane.setDividerSize(1);
+        splitPane.setDividerSize(0);
         splitPane.setBackground(new Color(18, 18, 18));
-        splitPane.setBorder(BorderFactory.createEmptyBorder());       
+        splitPane.setBorder(BorderFactory.createEmptyBorder()); 
+      
+        
+     // Created the split pane to separate the collection list and the content   ;
+        splitPane.setUI(new javax.swing.plaf.basic.BasicSplitPaneUI() {
+            @Override
+            public BasicSplitPaneDivider createDefaultDivider() {
+                return new BasicSplitPaneDivider(this) {
+                    @Override
+                    public void paint(Graphics g) {
+                        g.setColor(new Color(18, 18, 18)); 
+                        g.fillRect(0, 0, getWidth(), getHeight());
+                        super.paint(g);
+                    }
+                };
+            }
+        });   
+
 
         contentPanel.add(headerPanel, BorderLayout.NORTH);
         contentPanel.add(splitPane, BorderLayout.CENTER);
@@ -132,10 +150,6 @@ public class CollectionView extends JPanel {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(new Color(18, 18, 18));
 
-        JLabel titleLabel = new JLabel("My Collection");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setForeground(Color.WHITE);
-        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 0));
 
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttonsPanel.setBackground(new Color(18, 18, 18));
@@ -147,9 +161,7 @@ public class CollectionView extends JPanel {
         // modifyButton.addActionListener(e -> toggleEditMode());
 
         buttonsPanel.add(newButton);
-        //buttonsPanel.add(modifyButton);
-
-        header.add(titleLabel, BorderLayout.WEST);
+        //buttonsPanel.add(modifyButton);    
         header.add(buttonsPanel, BorderLayout.EAST);
 
         return header;
@@ -309,7 +321,7 @@ public class CollectionView extends JPanel {
         JLabel collectionTitle = new JLabel(collectionName);
         collectionTitle.setFont(new Font("Arial", Font.BOLD, 20));
         collectionTitle.setForeground(Color.WHITE);
-        collectionTitle.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
 
         //Retrieving the collection ID
         int userId = UserController.getInstance().getUserId();
