@@ -54,6 +54,10 @@ public class MainController {
             view.showPage("HomePage");
         });
 
+        this.view.getTagsButton().addActionListener((ActionEvent e) -> {
+            view.showPage("TagsPage");
+        });
+
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
             userController.getConnection();
 
