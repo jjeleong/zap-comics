@@ -35,6 +35,7 @@ import Controller.BDD.ComicDAO;
 import Controller.BDD.CurrentUser;
 import Model.Issue;
 import View.Buttons.Button1;
+import View.Utilities.CustomScrollBar;
 import View.Utilities.IssueDialog;
 
 public class CollectionPage extends JPanel {
@@ -94,15 +95,21 @@ public class CollectionPage extends JPanel {
         // Panel for the selected collection
         selectedCollectionPanel = new JPanel(new BorderLayout());
         selectedCollectionPanel.setBackground(new Color(18, 18, 18));
+        selectedCollectionPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
+
+        // Scroll pane for the collection list
+        JScrollPane selectedScrollPanel = new JScrollPane(selectedCollectionPanel);
+        selectedScrollPanel.getVerticalScrollBar().setUI(new CustomScrollBar());
+        selectedScrollPanel.setBorder(null);
 
         // Created the split pane to separate the collection list and the content
         JSplitPane splitPane = new JSplitPane(
-                JSplitPane.HORIZONTAL_SPLIT,
-                collectionListPanel,
-                selectedCollectionPanel
+            JSplitPane.HORIZONTAL_SPLIT,
+            collectionListPanel,
+            selectedScrollPanel
         );
-        splitPane.setDividerLocation(200); 
-        splitPane.setDividerSize(1); 
+        splitPane.setDividerLocation(200);
+        splitPane.setDividerSize(1);
         splitPane.setBackground(new Color(18, 18, 18));
 
         contentPanel.add(headerPanel, BorderLayout.NORTH);
@@ -186,7 +193,7 @@ public class CollectionPage extends JPanel {
             // "Delete" button
             if (!collectionName.equals("Ma collection")) {
                 JButton deleteButton = new JButton("X");
-                deleteButton.setBackground(new Color(255, 69, 58)); 
+                deleteButton.setBackground(new Color(255, 69, 58));
                 deleteButton.setForeground(Color.WHITE);
                 deleteButton.setFocusPainted(false);
                 deleteButton.setBorderPainted(false);
@@ -197,9 +204,9 @@ public class CollectionPage extends JPanel {
                 deleteButton.addActionListener(e -> deleteCollection(collectionName, collectionPanel));
                 collectionPanel.add(deleteButton, BorderLayout.EAST);
             }
-       
+
             collectionPanel.add(collectionButton, BorderLayout.CENTER);
-            
+
             collectionListPanel.add(Box.createVerticalStrut(10));
             collectionListPanel.add(collectionPanel);
 
@@ -228,7 +235,7 @@ public class CollectionPage extends JPanel {
             // Retrieve current user ID
             CurrentUser currentUser = CurrentUser.getInstance();
             int userId = currentUser.getUserId();
-            
+
             // Retrieve collection ID
             int collectionId = Collection.getCollectionId(collectionName, userId);
 
@@ -318,11 +325,11 @@ public class CollectionPage extends JPanel {
             selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
         } else {
             // Comic grid if collection is not empty
-            JPanel comicsGrid = new JPanel(new GridLayout(0, 3, 10, 10)); 
+            JPanel comicsGrid = new JPanel(new GridLayout(0, 3, 10, 10));
             comicsGrid.setBackground(new Color(18, 18, 18));
 
             for (Issue comic : collectionComics) {
-                JPanel comicPanel = comic.createThumbnailCollection(null);
+                JPanel comicPanel = comic.createThumbnailCollection(null, collectionName);
 
                 // Ajoutez un MouseListener pour ouvrir le dialog au clic sur un comic
                 comicPanel.addMouseListener(new MouseAdapter() {

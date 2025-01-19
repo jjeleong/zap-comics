@@ -21,6 +21,7 @@ import java.net.URL;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -43,30 +44,36 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 import Controller.BDD.Collection;
 import Controller.BDD.ComicDAO;
+import static Controller.BDD.ComicDAO.saveComicFromIssue;
 import Controller.BDD.CurrentUser;
 import Controller.BDD.Rating;
+import Controller.BDD.UserComicTagsDAO;
 import Controller.MainController;
 import Model.Issue;
-import View.Utilities.TagsPanel;
-
 // Class to display the detailed information about a comic in a window  
+
 public class IssueDialog {
 
     private Point initialClick;
     private final Rating ratingManager;
     private int userId;
     private MainController controller;
-    // Collection selection
-    private String selectedCollection = "My Collection";
-    private List<String> currentTags;
-    private List<String> existingTags;
+    private String selectedCollection = "My Collection";  // Variable pour stocker la collection sélectionnée
+    private UserComicTagsDAO userComicTagsDAO;
 
     public IssueDialog(MainController controller, int userId) {
         this.ratingManager = new Rating();
         this.controller = controller;
         this.userId = userId;
-        currentTags = new ArrayList<>();
-        existingTags = new ArrayList<>();
+        Connection conn = CurrentUser.getInstance().getConnection();
+        // Vérifiez que la connexion est valide
+        if (conn != null) {
+            // Initialisez UserComicTagsDAO avec la connexion
+            this.userComicTagsDAO = new UserComicTagsDAO(conn);
+        } else {
+            System.out.println("Erreur: la connexion à la base de données est nulle.");
+        }
+
     }
 
     // Method to display the detailed information about a comic in a window
@@ -165,10 +172,52 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(dateLabel, gbc);
 
-        // Tags panel
-        TagsPanel tagsPanel = new TagsPanel(currentTags, existingTags);
+        JPanel tagsContainer = new JPanel();
+        tagsContainer.setLayout(new BorderLayout());
+        tagsContainer.setBackground(Color.BLACK);
+
+        JLabel tagsHeader = new JLabel("Tags:");
+        tagsHeader.setForeground(Color.WHITE);
+        tagsHeader.setFont(new Font("Arial", Font.BOLD, 14));
+        tagsHeader.setBorder(BorderFactory.createEmptyBorder(0, 0, 5, 0));
+        tagsContainer.add(tagsHeader, BorderLayout.NORTH);
+
+        JPanel tagsPanel = new JPanel();
+        tagsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 5));
+        tagsPanel.setBackground(Color.BLACK);
+
+        //-----------------------------------------------------------------------------------------------------
+        //Temporary tags 
+        Connection conn = CurrentUser.getInstance().getConnection();
+        UserComicTagsDAO userComicTagsDAO = new UserComicTagsDAO(conn);
+        int userId = CurrentUser.getInstance().getUserId();
+        List<String> tags = new ArrayList<>();
+        int comicId = Integer.parseInt(issue.getId());
+        // Liste des tags par défaut
+        List<String> defaultTags = Arrays.asList();
+        // c'est les tags "qu'on voit"
+
+        try {
+            // Save comic first to ensure comic is in the database
+            saveComicFromIssue(conn, issue);
+            userComicTagsDAO.addDefaultTagsForComic(userId, comicId, defaultTags);
+            tags = userComicTagsDAO.getTagsFromDatabase(userId, Integer.parseInt(issue.getId()));
+            System.out.println("Tags liés au comic : " + tags);
+        } catch (NumberFormatException | SQLException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+
+        for (String tag : tags) {
+            JPanel tagBox = createTagLabel(tag);
+            tagsPanel.add(tagBox);
+        }
+        //-----------------------------------------------------------------------------------------------------
+        tagsContainer.add(tagsPanel, BorderLayout.CENTER);
+
         gbc.gridy++;
-        mainPanel.add(tagsPanel, gbc);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        mainPanel.add(createTagsSection(userId, Integer.parseInt(issue.getId())), gbc);
 
         // Summary and Description label
         JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
@@ -198,10 +247,8 @@ public class IssueDialog {
         ratingLabel.setForeground(Color.WHITE);
 
         StarRatingPanel starRating = new StarRatingPanel(rating -> {
-            int currentUserId = 1; //this.userId;
-            int comicId = Integer.parseInt(issue.getId());
+            int currentUserId = userId;
 
-            Connection conn = CurrentUser.getInstance().getConnection();
             try {
                 ComicDAO.saveComicFromIssue(conn, issue);
             } catch (SQLException e1) {
@@ -224,10 +271,8 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(ratingPanel, gbc);
 
-        // Collection selection panel
-        int userId = CurrentUser.getInstance().getUserId();
-
-        //Take the collection names of the user
+        // Ajout du JComboBox pour sélectionner une collection
+        // Liste temporaire pour stocker les noms des collections
         List<String> collectionNames = new ArrayList<>();
 
         List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(CurrentUser.getInstance().getConnection(), userId);
@@ -293,9 +338,7 @@ public class IssueDialog {
 
                 ComicDAO.saveComicFromIssue(CurrentUser.getInstance().getConnection(), issue);
 
-                int comicId = Integer.parseInt(issue.getId());
-
-                // Get the collection id
+                // Utiliser la collection sélectionnée
                 int collectionId = Collection.getCollectionId(selectedCollection, currentUserId);
 
                 Collection.addComicToCollection(currentUserId, collectionId, comicId);
@@ -312,7 +355,6 @@ public class IssueDialog {
                 ex.printStackTrace();
             }
         });
-
 
         gbc.gridy++;
         mainPanel.add(addToCollectionButton, gbc);
@@ -343,6 +385,269 @@ public class IssueDialog {
         issueDialog.setShape(new RoundRectangle2D.Double(0, 0, issueDialog.getWidth(), issueDialog.getHeight(), 30, 30));
         issueDialog.setLocationRelativeTo(null);
         issueDialog.setVisible(true);
+    }
+
+    private JPanel createTagLabel(String text) {
+        JPanel tagPanel = new JPanel();
+        tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        tagPanel.setBackground(new Color(45, 45, 45));
+        tagPanel.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(70, 70, 70), 1, true),
+                BorderFactory.createEmptyBorder(2, 6, 2, 6)
+        ));
+
+        JLabel tagLabel = new JLabel(text);
+        tagLabel.setForeground(Color.WHITE);
+        tagLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+
+        tagPanel.add(tagLabel);
+        return tagPanel;
+    }
+
+    //Section to diaplay and add tags 
+    private JPanel createTagsSection(int userId, int comicId) {
+        JPanel tagsContainer = new JPanel();
+        tagsContainer.setLayout(new BorderLayout());
+        tagsContainer.setBackground(Color.BLACK);
+
+        JLabel tagsHeader = new JLabel("Tags:");
+        tagsHeader.setForeground(Color.WHITE);
+        tagsHeader.setFont(new Font("Arial", Font.BOLD, 14));
+        tagsHeader.setBorder(BorderFactory.createEmptyBorder(0, 0, 5, 0));
+        tagsContainer.add(tagsHeader, BorderLayout.NORTH);
+
+        JPanel tagsPanel = new JPanel();
+        tagsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 5));
+        tagsPanel.setBackground(Color.BLACK);
+
+        //Temporary tags, delete when connected to BDD
+        List<String> existingTags = new ArrayList<>();
+        List<String> currentTags = new ArrayList<>();
+        try {
+            // Connexion à la base de données
+            Connection conn = CurrentUser.getInstance().getConnection();
+            UserComicTagsDAO userComicTagsDAO = new UserComicTagsDAO(conn);
+
+            // Récupérer tous les tags de l'utilisateur
+            existingTags = userComicTagsDAO.getAllTagsForUser(userId);
+
+            // Récupérer les tags spécifiques au comic
+            currentTags = userComicTagsDAO.getTagsFromDatabase(userId, comicId);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.err.println("Erreur lors de la récupération des tags depuis la base de données : " + e.getMessage());
+        }
+
+        // Bouton pour ajouter un nouveau tag
+        JButton addTagButton = createAddTagButton(tagsPanel, currentTags, existingTags, comicId);
+
+        // Mettre à jour le panneau des tags avec les tags récupérés
+        updateTagsPanel(tagsPanel, currentTags, addTagButton);
+
+        tagsContainer.add(tagsPanel, BorderLayout.CENTER);
+        return tagsContainer;
+    }
+
+    // Update the tags panel 
+    private void updateTagsPanel(JPanel tagsPanel, List<String> currentTags, JButton addButton) {
+        tagsPanel.removeAll();
+
+        // Add all current tags
+        for (String tag : currentTags) {
+            JPanel tagBox = createTagLabel(tag, e -> {
+                currentTags.remove(tag);
+                updateTagsPanel(tagsPanel, currentTags, addButton);
+            });
+            tagsPanel.add(tagBox);
+        }
+
+        // Add the + button to add new tags
+        tagsPanel.add(addButton);
+
+        tagsPanel.revalidate();
+        tagsPanel.repaint();
+    }
+
+    // Button to add the tags 
+    private JButton createAddTagButton(JPanel tagsPanel, List<String> currentTags, List<String> existingTags, int comicId) {
+        JButton addButton = new JButton("+");
+        addButton.setPreferredSize(new Dimension(30, 30));
+        addButton.setBackground(new Color(45, 45, 45));
+        addButton.setForeground(Color.WHITE);
+        addButton.setFocusPainted(false);
+        addButton.setBorder(new LineBorder(new Color(70, 70, 70), 1, true));
+        addButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        addButton.addActionListener(e -> showTagSelectionPopup(addButton, tagsPanel, currentTags, existingTags, addButton, comicId));
+
+        return addButton;
+    }
+
+    // Affiche une popup pour sélectionner des tags
+    private void showTagSelectionPopup(JButton addButton, JPanel tagsPanel, List<String> currentTags,
+            List<String> existingTags, JButton addTagButton, int comicId) {
+        JPopupMenu popup = new JPopupMenu();
+        popup.setBackground(Color.DARK_GRAY);
+
+        JTextField searchField = new JTextField(15);
+        searchField.setBackground(Color.DARK_GRAY);
+        searchField.setForeground(Color.WHITE);
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(70, 70, 70), 1),
+                BorderFactory.createEmptyBorder(5, 5, 5, 5)
+        ));
+
+        JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
+        searchPanel.setBackground(Color.DARK_GRAY);
+        searchPanel.add(searchField, BorderLayout.CENTER);
+        searchPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+        JButton createButton = new JButton("Create New Tag");
+        createButton.setBackground(new Color(70, 130, 180));
+        createButton.setForeground(Color.WHITE);
+        createButton.setFocusPainted(false);
+        createButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        createButton.setVisible(false);
+        searchPanel.add(createButton, BorderLayout.SOUTH);
+
+        popup.add(searchPanel);
+        popup.addSeparator();
+
+        for (String tag : existingTags) {
+            JMenuItem item = new JMenuItem(tag);
+            item.setBackground(Color.DARK_GRAY);
+            item.setForeground(Color.WHITE);
+
+            item.addActionListener((var e) -> {
+                if (!currentTags.contains(tag)) {
+                    currentTags.add(tag);
+                    updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                    // Ajouter le tag à la base de données
+                    int userId = CurrentUser.getInstance().getUserId();
+                    try {
+                        userComicTagsDAO.addTag(userId, comicId, tag); // Ajout à la base de données
+                    } catch (SQLException ex) {
+                    }
+
+                }
+                popup.setVisible(false);
+            });
+
+            popup.add(item);
+        }
+
+        searchField.addActionListener(e -> updatePopupMenu(popup, searchField, createButton,
+                existingTags, currentTags, tagsPanel, addTagButton));
+
+        searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            public void update() {
+                updatePopupMenu(popup, searchField, createButton,
+                        existingTags, currentTags, tagsPanel, addTagButton);
+            }
+        });
+
+        createButton.addActionListener(e -> {
+            String newTag = searchField.getText().trim();
+            if (!newTag.isEmpty() && !existingTags.contains(newTag)) {
+                existingTags.add(newTag);
+                currentTags.add(newTag);
+                updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                int userId = CurrentUser.getInstance().getUserId();
+                try {
+                    userComicTagsDAO.addTag(userId, comicId, newTag); // Ajout à la base de données
+                } catch (SQLException ex) {
+                }
+
+                popup.setVisible(false);
+            }
+        });
+
+        popup.show(addButton, 0, addButton.getHeight());
+        searchField.requestFocusInWindow();
+    }
+
+    //Update the pop up menu of the tags 
+    private void updatePopupMenu(JPopupMenu popup, JTextField searchField, JButton createButton,
+            List<String> existingTags, List<String> currentTags,
+            JPanel tagsPanel, JButton addTagButton) {
+        String searchText = searchField.getText().toLowerCase().trim();
+
+        // Remove all items except the search panel
+        while (popup.getComponentCount() > 2) {
+            popup.remove(popup.getComponentCount() - 1);
+        }
+
+        boolean foundMatch = false;
+        for (String tag : existingTags) {
+            if (tag.toLowerCase().contains(searchText)) {
+                foundMatch = true;
+                JMenuItem item = new JMenuItem(tag);
+                item.setBackground(Color.DARK_GRAY);
+                item.setForeground(Color.WHITE);
+
+                item.addActionListener(e -> {
+                    if (!currentTags.contains(tag)) {
+                        currentTags.add(tag);
+                        updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                    }
+                    popup.setVisible(false);
+                });
+
+                popup.add(item);
+            }
+        }
+
+        createButton.setVisible(!searchText.isEmpty() && !foundMatch);
+        popup.revalidate();
+        popup.repaint();
+    }
+
+    // Crée un label pour un tag
+    private JPanel createTagLabel(String text, ActionListener removeAction) {
+        JPanel tagPanel = new JPanel();
+        tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        tagPanel.setBackground(new Color(45, 45, 45));
+        tagPanel.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(70, 70, 70), 1, true),
+                BorderFactory.createEmptyBorder(2, 6, 2, 6)
+        ));
+        tagPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        JLabel tagLabel = new JLabel(text);
+        tagLabel.setForeground(Color.WHITE);
+        tagLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+
+        // Add remove (×) button
+        JLabel removeLabel = new JLabel(" ×");
+        removeLabel.setForeground(Color.WHITE);
+        removeLabel.setFont(new Font("Arial", Font.BOLD, 12));
+
+        tagPanel.add(tagLabel);
+        tagPanel.add(removeLabel);
+
+        tagPanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (removeAction != null) {
+                    removeAction.actionPerformed(new ActionEvent(tagPanel, ActionEvent.ACTION_PERFORMED, "remove"));
+                }
+            }
+        });
+
+        return tagPanel;
     }
 
     private static class DarkScrollBarUI extends BasicScrollBarUI {

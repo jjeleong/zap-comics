@@ -43,6 +43,7 @@ public class TemplateSection {
         JPanel grid = new JPanel(new GridLayout(1, 10, 10, 0));
         grid.setBackground(new Color(18, 18, 18));
         grid.setName("LastComicsGrid");
+        grid.setBorder(BorderFactory.createEmptyBorder(0, 10, 20, 10));
 
         JScrollPane scrollPane = new JScrollPane(grid,
             JScrollPane.VERTICAL_SCROLLBAR_NEVER, 
