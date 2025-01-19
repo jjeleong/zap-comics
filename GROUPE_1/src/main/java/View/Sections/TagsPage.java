@@ -25,6 +25,10 @@ public class TagsPage extends JPanel {
         tags = new ArrayList<>();
         tagPanels = new ArrayList<>();
         
+        JPanel contentPanel = new JPanel(new GridBagLayout());
+        contentPanel.setBackground(new Color(18, 18, 18));
+        GridBagConstraints gbc = new GridBagConstraints();
+
         // Title
         JLabel titleLabel = new JLabel("Tags List");
         titleLabel.setForeground(Color.WHITE);
@@ -35,6 +39,17 @@ public class TagsPage extends JPanel {
         // Tags Panel
         tagsFlowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         tagsFlowPanel.setBackground(new Color(18, 18, 18));
+        JScrollPane scrollPane = new JScrollPane(tagsFlowPanel);
+        scrollPane.setPreferredSize(new Dimension(getWidth(), 150));
+        scrollPane.setBorder(null);
+
+        // Comics Panel
+        JPanel comicsPanel = new JPanel(new BorderLayout());
+        comicsPanel.setBackground(new Color(18, 18, 18));
+        JLabel comicsLabel = new JLabel("No comics found with this tag");
+        comicsLabel.setForeground(Color.WHITE);
+        comicsLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        comicsPanel.add(comicsLabel, BorderLayout.CENTER);
         
         // Buttons Panel
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
@@ -47,9 +62,33 @@ public class TagsPage extends JPanel {
         buttonsPanel.add(editButton);
         buttonsPanel.add(deleteButton);
         
-        // Add components
-        add(titleLabel, BorderLayout.NORTH);
-        add(new JScrollPane(tagsFlowPanel), BorderLayout.CENTER);
+        scrollPane.setPreferredSize(new Dimension(getWidth(), 80));
+        scrollPane.setMinimumSize(new Dimension(200, 80));
+
+        // Add components with GridBagLayout
+        gbc.gridy = 0;  
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.weightx = 0;
+        gbc.weighty = 0;
+        gbc.insets = new Insets(2, 5, 2, 5);
+        contentPanel.add(titleLabel, gbc);
+        
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        gbc.weighty = 0.1;
+        gbc.insets = new Insets(5, 5, 0, 5);
+        contentPanel.add(scrollPane, gbc);
+
+        gbc.gridy = 2;
+        gbc.weighty = 0.9; 
+        gbc.fill = GridBagConstraints.BOTH;
+        contentPanel.add(comicsPanel, gbc);
+    
+        // Add main panels to frame
+        add(contentPanel, BorderLayout.CENTER);
         add(buttonsPanel, BorderLayout.SOUTH);
         
         // Add listeners
@@ -70,13 +109,7 @@ public class TagsPage extends JPanel {
             "Shonen", "Shojo", "Seinen", "Josei", "Slice of life", "Urban fantasy",
             "Batman", "Superman", "Wonder Woman", "Spider-Man", "Iron Man", "Captain America",
             "Hulk", "Thor", "Black Widow", "Doctor Strange", "Deadpool", "Wolverine",
-            "Cyclops", "Jean Grey (Phoenix)", "The Joker", "Harley Quinn", "Lex Luthor",
-            "Green Lantern", "Flash", "Aquaman", "Goku", "Vegeta", "Naruto Uzumaki", 
-            "Sasuke", "Luffy", "Zoro", "Ichigo Kurosaki", "Edward Elric", "Saitama",
-            "Light Yagami", "Levi Ackerman", "Eren Yeager", "Gon Freecss", "Killua Zoldyck",
-            "Asterix", "Obelix", "Tintin", "Captain Haddock", "Lucky Luke", "The Dalton",
-            "Spirou", "Fantasio", "Blake", "Mortimer", "Rorschach", "V", "The Comedian",
-            "Dr. Manhattan", "Hellboy", "Sandman", "Spawn", "Judge Dredd", "Constantine",
+            "Cyclops", "Jean Grey", "Storm", "Magneto", "Professor X", "Mystique",
         };
         
         for (String tag : initialTags) {
