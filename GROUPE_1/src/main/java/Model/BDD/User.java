@@ -1,26 +1,24 @@
 package Model.BDD;
 
-import java.sql.*;
-import org.mindrot.jbcrypt.BCrypt;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+
+import org.mindrot.jbcrypt.BCrypt;
 
 public class User {
     private int id;
-    private String username;
-    private String password;
-    
-    // Connection information for H2
-    private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;";  // H2 URL (file mode)
-    private static final String USER = "sa";  // Default user for H2
-    private static final String PASSWORD = "";  // Empty password for H2
+    private final String username;
+    private final String password;
 
     public User(String username, String password) {
         this.username = username;
         this.password = password;
     }
+
     // Method to add a user in the database
     public void addUser() {
     	// Password hash
@@ -30,7 +28,7 @@ public class User {
         String query = "INSERT INTO users (username, password) VALUES (?, ?)";
         
         try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-             PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+            PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             
             stmt.setString(1, username);  // Set the username
             stmt.setString(2, hashedPassword);  // Set the hashed password
@@ -44,19 +42,14 @@ public class User {
                 System.out.println("Utilisateur ajouté avec succès : " + username + " (ID: " + this.id + ")");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("SQL Error: " + e.getMessage());
         }
     }
-
 
     public int getId() {
         return id;
     }
-    
-    // Method to hash password
-    private String hashPassword(String plainPassword) {
-        return BCrypt.hashpw(plainPassword, BCrypt.gensalt());
-    }
+
     //Method to verify password
     public static boolean checkPassword(String plainPassword, String hashedPassword) {
         try {
@@ -80,7 +73,7 @@ public class User {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("SQL Error: " + e.getMessage());
         }
         return -1; // Returns -1 if authentication fails
     }
