@@ -10,7 +10,9 @@ import java.util.List;
 
 import View.MainView;
 import View.Sections.CollectionPage;
-
+/*This class manages the current user's session, including their ID,
+ *  collections, database connection, and interactions with the view.
+ */
 public class CurrentUser {
 
     private static CurrentUser instance;

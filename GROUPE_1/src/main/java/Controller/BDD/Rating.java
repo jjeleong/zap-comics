@@ -7,10 +7,10 @@ import java.sql.SQLException;
 
 public class Rating {
 
-    // Ajouter une note pour un comic
+    // Rate the comic 
     public void addRating(int userId, int comicId, int rating) {
         Connection conn = CurrentUser.getInstance().getConnection();
-        // Vérifier si la note est valide (par exemple, entre 1 et 5)
+        // Check if the rating is valid 
         if (rating < 1 || rating > 5) {
             System.out.println("La note doit être comprise entre 1 et 5.");
             return;
@@ -19,10 +19,10 @@ public class Rating {
         String query = "INSERT INTO ratings (user_id, comic_id, rating) VALUES (?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
 
-            stmt.setInt(1, userId);  // ID de l'utilisateur
-            stmt.setInt(2, comicId); // ID du comic
-            stmt.setInt(3, rating);  // La note donnée
-            stmt.executeUpdate();     // Exécution de la requête
+            stmt.setInt(1, userId);  // ID of the user 
+            stmt.setInt(2, comicId); // ID of the comic
+            stmt.setInt(3, rating);  // The given rate 
+            stmt.executeUpdate();     // Execution of the request
             System.out.println("Note ajoutée avec succès pour le comic " + comicId);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -62,7 +62,7 @@ public class Rating {
         }
     }
 
-    // Mettre à jour une note existante
+    // Update an existent rating 
     public void updateRating(int userId, int comicId, int rating) {
         if (rating < 1 || rating > 5) {
             System.out.println("La note doit être comprise entre 1 et 5.");

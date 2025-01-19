@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import Model.Issue;
-
+//Class to handle saving and retrieving comics in the database.
 public class ComicDAO {
 
     // Check if comic exists by ID
@@ -23,13 +23,13 @@ public class ComicDAO {
     }
 
     public static void deleteComic(Connection conn, String comicId) throws SQLException {
-        // Vérifier si le comic existe avant de le supprimer
+        // Check if the comic exists before deleting it
         if (!comicExists(conn, comicId)) {
             System.out.println("Comic avec l'ID " + comicId + " n'existe pas dans la base de données.");
             return;
         }
 
-        // Supprimer le comic de la table de liaison collection_comics
+        // Delete comic from collection_comics link table
         String deleteCollectionQuery = "DELETE FROM collection_comics WHERE comic_id = ?";
         try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
             stmt.setInt(1, Integer.parseInt(comicId));
@@ -37,7 +37,7 @@ public class ComicDAO {
             System.out.println("Comic supprimé de la collection_comics.");
         }
 
-        // Supprimer le comic de la table comics
+        // Delete comic from comics table
         String deleteComicQuery = "DELETE FROM comics WHERE id = ?";
         try (PreparedStatement stmt = conn.prepareStatement(deleteComicQuery)) {
             stmt.setInt(1, Integer.parseInt(comicId));
