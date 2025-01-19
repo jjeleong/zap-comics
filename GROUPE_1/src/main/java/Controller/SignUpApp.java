@@ -1,7 +1,12 @@
 package Controller;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
-import Controller.BDD.User;
+import org.mindrot.jbcrypt.BCrypt;
 import View.SignUpView;
 import View.MainView;
 
@@ -16,6 +21,31 @@ public class SignUpApp {
         // Listeners for the buttons
         this.signUpView.getSignUpButton().addActionListener(e -> handleSignUp());
         this.signUpView.getBackButton().addActionListener(e -> mainView.showPage("LoginPage"));
+    }
+
+    private boolean createUser(String username, String password, String email) {
+        try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE", "sa", "")) {
+            String checkQuery = "SELECT COUNT(*) FROM users WHERE username = ?";
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkQuery)) {
+                checkStmt.setString(1, username);
+                ResultSet rs = checkStmt.executeQuery();
+                if (rs.next() && rs.getInt(1) > 0) {
+                    return false;
+                }
+            }
+
+            String insertQuery = "INSERT INTO users (username, password, email) VALUES (?, ?, ?)";
+            try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
+                insertStmt.setString(1, username);
+                insertStmt.setString(2, BCrypt.hashpw(password, BCrypt.gensalt()));
+                insertStmt.setString(3, email);
+                insertStmt.executeUpdate();
+                return true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     private void handleSignUp() {
@@ -55,17 +85,19 @@ public class SignUpApp {
         }
 
         // Create the user
-        if (User.createUser(username, password, email)) {
+        if (createUser(username, password, email)) {
             JOptionPane.showMessageDialog(signUpView, 
-            "Compte créé avec succès !", 
-            "Succès", 
-            JOptionPane.INFORMATION_MESSAGE);
+                "Compte créé avec succès !", 
+                "Succès", 
+                JOptionPane.INFORMATION_MESSAGE);
+            signUpView.clearFields();
             mainView.showPage("LoginPage");
         } else {
             JOptionPane.showMessageDialog(signUpView, 
-            "Erreur lors de la création du compte. L'utilisateur existe peut-être déjà.", 
-            "Erreur", 
-            JOptionPane.ERROR_MESSAGE);
+                "Erreur lors de la création du compte. L'utilisateur existe peut-être déjà.", 
+                "Erreur", 
+                JOptionPane.ERROR_MESSAGE);
+            signUpView.clearFields();
         }
     }
 }
