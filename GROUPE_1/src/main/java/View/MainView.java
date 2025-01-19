@@ -28,6 +28,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 
 import Controller.MainController;
+import Controller.SignUpApp;
 import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
@@ -51,6 +52,9 @@ public final class MainView extends JFrame {
     private MarvelBannerSection marvelBannerSection;
     private CollectionSection collectionSection;
     private RecommendedSection recommendedSection;
+    private SignUpView signUpView;
+    private SignUpApp signUpApp;
+    
 
     public MainView() {
 
@@ -176,7 +180,9 @@ public final class MainView extends JFrame {
 
         // Add pages 
         loginPage = new LoginView();
-        signUpPage = new SignUpView();
+        signUpView = new SignUpView();
+        signUpPage = signUpView;
+        signUpApp = new SignUpApp(signUpView, this);
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(loginPage, "LoginPage");

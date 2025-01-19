@@ -55,17 +55,17 @@ public class SignUpApp {
         }
 
         // Create the user
-        // if (User.createUser(username, password, email)) {
-        //     JOptionPane.showMessageDialog(signUpView, 
-        //         "Compte créé avec succès !", 
-        //         "Succès", 
-        //         JOptionPane.INFORMATION_MESSAGE);
-        //     mainView.showPage("LoginPage");
-        // } else {
-        //     JOptionPane.showMessageDialog(signUpView, 
-        //         "Erreur lors de la création du compte. L'utilisateur existe peut-être déjà.", 
-        //         "Erreur", 
-        //         JOptionPane.ERROR_MESSAGE);
-        // }
+        if (User.createUser(username, password, email)) {
+            JOptionPane.showMessageDialog(signUpView, 
+            "Compte créé avec succès !", 
+            "Succès", 
+            JOptionPane.INFORMATION_MESSAGE);
+            mainView.showPage("LoginPage");
+        } else {
+            JOptionPane.showMessageDialog(signUpView, 
+            "Erreur lors de la création du compte. L'utilisateur existe peut-être déjà.", 
+            "Erreur", 
+            JOptionPane.ERROR_MESSAGE);
+        }
     }
 }
