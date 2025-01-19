@@ -16,7 +16,6 @@ import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
 import Model.Issue;
-import Model.IssueImageAssigner;
 import Model.SearchModel;
 import View.LoginView;
 import View.MainView;
@@ -100,24 +99,33 @@ public class MainController {
             try {
                 CharacterIssuesResult result = null;
 
-                if ("Character".equals(searchType)) {
-                    result = api.searchByCharacter(searchText, 20).get();
-
-                    if (result != null && result.getIssues() != null) {
-                        //api.addImageUrlsToIssues(result.getIssues()).get();
-                    	IssueImageAssigner.assignImagesToIssues(result.getIssues());
-                    } else if ("Title".equals(searchType)) {
+                switch (searchType) {
+                    case "Character" -> {
+                        result = api.searchByCharacter(searchText, 20).get();
+                        if (result != null && result.getIssues() != null) {
+                            api.addImageUrlsToIssues(result.getIssues()).get();
+                        }
+                    }
+                    case "Title" -> {
                         List<Issue> issues = api.searchByTitle(searchText, 20).get();
                         result = new CharacterIssuesResult(null, issues);
-                } else {
-                    //edit with API tags
-                    //List<Issue> issues = api.searchByTags(searchText, 20).get();
-                    //result = new CharacterIssuesResult(null, issues);
+                    }
+                    default -> {
+                    }
                 }
-            }
+                //edit with API tags
+                //List<Issue> issues = api.searchByTags(searchText, 20).get();
+                //result = new CharacterIssuesResult(null, issues);
 
-                ComicCharacter character = result.getCharacter();
-                List<Issue> issues = result.getIssues();
+                final ComicCharacter character;
+                final List<Issue> issues;
+                if (result != null) {
+                    character = result.getCharacter();
+                    issues = result.getIssues();
+                } else {
+                    character = null;
+                    issues = null;
+                }
 
                 // Show results once loaded
                 SwingUtilities.invokeLater(() -> {
