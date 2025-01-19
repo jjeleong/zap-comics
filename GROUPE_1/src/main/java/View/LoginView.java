@@ -10,7 +10,6 @@ public class LoginView extends JPanel {
     private JPasswordField passwordField;
     private JButton loginButton;
     private JButton signUpButton;
-    private GuestButtonView guestButton;
     /**
     * Login view constructor
     */
@@ -84,12 +83,6 @@ public class LoginView extends JPanel {
 
         signUpButton = createSignUpButton();
         formPanel.add(signUpButton, formGbc);
-        
-        // Bouton de se connectet en tant qu invité
-        guestButton = new GuestButtonView();
-        formPanel.add(Box.createVerticalStrut(10), formGbc);
-        formPanel.add(guestButton, formGbc);
-
 
         gbc.weighty = 1.0;
         centerPanel.add(formPanel, gbc);
@@ -236,9 +229,5 @@ public class LoginView extends JPanel {
 
     public JButton getSignUpButton() {
         return signUpButton;
-    }
-    
-    public GuestButtonView getGuestButton() {
-        return guestButton;
     }
 }

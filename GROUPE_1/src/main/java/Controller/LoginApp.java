@@ -15,18 +15,15 @@ public class LoginApp {
 
     private LoginView loginView;
     private MainView mainView;
-    private GuestController guestController;
     private int userId;
 
     public LoginApp(LoginView loginView, MainView mainView) {
         this.loginView = loginView;
         this.mainView = mainView;
-        this.guestController = new GuestController(mainView);
 
         // Listener for the connexion button 
         this.loginView.getLoginButton().addActionListener(e -> handleLogin());
         this.loginView.getSignUpButton().addActionListener(e -> mainView.showPage("SignUpPage"));
-        this.loginView.getGuestButton().addActionListener(e -> guestController.handleGuestLogin());
     }
 
     private void handleLogin() {
