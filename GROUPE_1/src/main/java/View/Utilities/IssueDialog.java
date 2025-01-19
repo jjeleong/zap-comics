@@ -205,7 +205,7 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(descriptionScroll, gbc);
 
-        // Ratinf panel 
+        // Rating panel 
         JPanel ratingPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         ratingPanel.setBackground(Color.BLACK);
         JLabel ratingLabel = new JLabel("Rate this comic: ");
@@ -219,7 +219,6 @@ public class IssueDialog {
             try {
                 ComicDAO.saveComicFromIssue(conn, issue);
             } catch (SQLException e1) {
-                // TODO Auto-generated catch block
                 e1.printStackTrace();
             }
 
@@ -241,12 +240,11 @@ public class IssueDialog {
 
         // Ajout du JComboBox pour sélectionner une collection
         int userId = CurrentUser.getInstance().getUserId();
-        Connection conn = CurrentUser.getInstance().getConnection();
 
         // Liste temporaire pour stocker les noms des collections
         List<String> collectionNames = new ArrayList<>();
 
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(CurrentUser.getInstance().getConnection(), userId);
 
         if (userCollectionIds.isEmpty()) {
             // Ajouter une collection par défaut si l'utilisateur n'a pas de collections
@@ -254,7 +252,7 @@ public class IssueDialog {
         } else {
             // Ajouter les noms des collections de l'utilisateur
             for (Integer collectionId : userCollectionIds) {
-                String collectionName = Collection.getCollectionNameById(conn, collectionId);
+                String collectionName = Collection.getCollectionNameById(CurrentUser.getInstance().getConnection(), collectionId);
                 if (collectionName != null) {
                     collectionNames.add(collectionName);
                 }
@@ -307,7 +305,7 @@ public class IssueDialog {
                     return;
                 }
 
-                ComicDAO.saveComicFromIssue(conn, issue);
+                ComicDAO.saveComicFromIssue(CurrentUser.getInstance().getConnection(), issue);
 
                 int comicId = Integer.parseInt(issue.getId());
 
