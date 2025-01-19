@@ -205,7 +205,6 @@ public class IssueDialog {
             try {
                 ComicDAO.saveComicFromIssue(conn, issue);
             } catch (SQLException e1) {
-                // TODO Auto-generated catch block
                 e1.printStackTrace();
             }
 
@@ -227,12 +226,11 @@ public class IssueDialog {
 
         // Collection selection panel
         int userId = CurrentUser.getInstance().getUserId();
-        Connection conn = CurrentUser.getInstance().getConnection();
 
         //Take the collection names of the user
         List<String> collectionNames = new ArrayList<>();
 
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(CurrentUser.getInstance().getConnection(), userId);
 
         if (userCollectionIds.isEmpty()) {
             // Add the default collection name
@@ -240,7 +238,7 @@ public class IssueDialog {
         } else {
             // Get the collection names
             for (Integer collectionId : userCollectionIds) {
-                String collectionName = Collection.getCollectionNameById(conn, collectionId);
+                String collectionName = Collection.getCollectionNameById(CurrentUser.getInstance().getConnection(), collectionId);
                 if (collectionName != null) {
                     collectionNames.add(collectionName);
                 }
@@ -293,7 +291,7 @@ public class IssueDialog {
                     return;
                 }
 
-                ComicDAO.saveComicFromIssue(conn, issue);
+                ComicDAO.saveComicFromIssue(CurrentUser.getInstance().getConnection(), issue);
 
                 int comicId = Integer.parseInt(issue.getId());
 
