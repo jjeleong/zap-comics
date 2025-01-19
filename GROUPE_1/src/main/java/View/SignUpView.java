@@ -22,8 +22,8 @@ public class SignUpView extends JPanel {
                 Graphics2D g2d = (Graphics2D) g;
 
                 GradientPaint gradient = new GradientPaint(
-                    0, 0, new Color(0, 0, 0),
-                    0, getHeight(), new Color(10, 10, 10)
+                    0, 0, new Color(18, 18, 18),
+                    0, getHeight(), new Color(0, 0, 0)
                 );
                 g2d.setPaint(gradient);
                 g2d.fillRect(0, 0, getWidth(), getHeight());
@@ -44,59 +44,75 @@ public class SignUpView extends JPanel {
         centerPanel.add(logoLabel, gbc);
 
         // Form Panel
-        JPanel formPanel = new JPanel() {
+        JPanel formContainer = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
-
-                g2d.setColor(new Color(50, 50, 50, 150));
+                g2d.setColor(new Color(30, 30, 30, 230));
                 g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
             }
         };
-        formPanel.setOpaque(false);
-        formPanel.setLayout(new GridBagLayout());
+        formContainer.setLayout(new GridBagLayout());
+        formContainer.setOpaque(false);
 
-        GridBagConstraints formGbc = new GridBagConstraints();
-        formGbc.gridwidth = GridBagConstraints.REMAINDER;
-        formGbc.fill = GridBagConstraints.HORIZONTAL;
-        formGbc.insets = new Insets(10, 20, 10, 20);
+        // Create two columns
+        JPanel leftColumn = new JPanel(new GridBagLayout());
+        JPanel rightColumn = new JPanel(new GridBagLayout());
+        leftColumn.setOpaque(false);
+        rightColumn.setOpaque(false);
 
-        JLabel emailLabel = createLabel("Email:");
-        formPanel.add(emailLabel, gbc);
+        GridBagConstraints columnGbc = new GridBagConstraints();
+        columnGbc.gridwidth = GridBagConstraints.REMAINDER;
+        columnGbc.fill = GridBagConstraints.HORIZONTAL;
+        columnGbc.insets = new Insets(5, 15, 5, 15);
 
+        // Left column components
+        leftColumn.add(createLabel("Email:"), columnGbc);
         emailField = createTextField();
-        formPanel.add(emailField, gbc);
+        leftColumn.add(emailField, columnGbc);
 
-        //Sign Up Form
-        JLabel usernameLabel = createLabel("Username:");
-        formPanel.add(usernameLabel, gbc);
-
+        leftColumn.add(createLabel("Username:"), columnGbc);
         usernameField = createTextField();
-        formPanel.add(usernameField, gbc);
+        leftColumn.add(usernameField, columnGbc);
 
-        //Password Field
-        JLabel passwordLabel = createLabel("Password:");
-        formPanel.add(passwordLabel, gbc);
-
+        // Right column components
+        rightColumn.add(createLabel("Password:"), columnGbc);
         passwordField = createPasswordField();
-        formPanel.add(passwordField, gbc);
+        rightColumn.add(passwordField, columnGbc);
 
-        // Password Confirmation Field
-        JLabel confirmPasswordLabel = createLabel("Confirm Password:");
-        formPanel.add(confirmPasswordLabel, gbc);
-
+        rightColumn.add(createLabel("Confirm Password:"), columnGbc);
         confirmPasswordField = createPasswordField();
-        formPanel.add(confirmPasswordField, gbc);
+        rightColumn.add(confirmPasswordField, columnGbc);
 
-        signUpButton = createSignUpButton();
-        formPanel.add(signUpButton, formGbc);
+        // Add columns to form container
+        GridBagConstraints containerGbc = new GridBagConstraints();
+        containerGbc.insets = new Insets(10, 10, 10, 10);
+        containerGbc.fill = GridBagConstraints.BOTH;
+        
+        containerGbc.gridx = 0;
+        formContainer.add(leftColumn, containerGbc);
+        
+        containerGbc.gridx = 1;
+        formContainer.add(rightColumn, containerGbc);
 
+        // Buttons panel
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+        buttonPanel.setOpaque(false);
+        
         backButton = createBackButton();
-        formPanel.add(backButton, formGbc);
+        signUpButton = createSignUpButton();
+        
+        buttonPanel.add(backButton);
+        buttonPanel.add(signUpButton);
+
+        containerGbc.gridx = 0;
+        containerGbc.gridwidth = 2;
+        containerGbc.gridy = 1;
+        formContainer.add(buttonPanel, containerGbc);
 
         gbc.weighty = 1.0;
-        centerPanel.add(formPanel, gbc);
+        centerPanel.add(formContainer, gbc);
 
         add(centerPanel, BorderLayout.CENTER);
     }
