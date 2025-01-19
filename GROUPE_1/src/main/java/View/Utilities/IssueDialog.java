@@ -76,6 +76,7 @@ public class IssueDialog {
 
     }
 
+    // Method to display the detailed information about a comic in a window
     public void showIssueDetailsInDialog(Issue issue) {
         JDialog issueDialog = new JDialog((JFrame) null, null, true);
         issueDialog.setUndecorated(true);
@@ -128,6 +129,7 @@ public class IssueDialog {
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.CENTER;
 
+        // Title panel
         JLabel titleLabel = new JLabel("<html><h2 style='text-align:center;'>Title: " + issue.getTitle() + "</h2></html>");
 
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -135,6 +137,7 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(titleLabel, gbc);
 
+        // Image panel
         JLabel imageLabel = new JLabel();
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         try {
@@ -155,12 +158,14 @@ public class IssueDialog {
         gbc.gridy++;
         mainPanel.add(imageLabel, gbc);
 
+        // Issue number panel
         JLabel issueNumberLabel = new JLabel("Issue Number: " + issue.getNumberInVol());
         issueNumberLabel.setHorizontalAlignment(SwingConstants.CENTER);
         issueNumberLabel.setForeground(Color.WHITE);
         gbc.gridy++;
         mainPanel.add(issueNumberLabel, gbc);
 
+        // Date panel
         JLabel dateLabel = new JLabel("Date: " + (issue.getDate() != null ? issue.getDate() : "Unknown"));
         dateLabel.setHorizontalAlignment(SwingConstants.CENTER);
         dateLabel.setForeground(Color.WHITE);
@@ -214,6 +219,7 @@ public class IssueDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         mainPanel.add(createTagsSection(userId, Integer.parseInt(issue.getId())), gbc);
 
+        // Summary and Description label
         JLabel deckLabel = new JLabel("<html><h3>Summary:</h3> " + (issue.getDeck() != null ? issue.getDeck() : "No summary available") + "</html>");
         deckLabel.setForeground(Color.WHITE);
         gbc.gridy++;
@@ -272,10 +278,10 @@ public class IssueDialog {
         List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(CurrentUser.getInstance().getConnection(), userId);
 
         if (userCollectionIds.isEmpty()) {
-            // Ajouter une collection par défaut si l'utilisateur n'a pas de collections
+            // Add the default collection name
             collectionNames.add("My Collection");
         } else {
-            // Ajouter les noms des collections de l'utilisateur
+            // Get the collection names
             for (Integer collectionId : userCollectionIds) {
                 String collectionName = Collection.getCollectionNameById(CurrentUser.getInstance().getConnection(), collectionId);
                 if (collectionName != null) {
@@ -284,20 +290,20 @@ public class IssueDialog {
             }
         }
 
-        // Convertir la liste en tableau pour le JComboBox
+        // Convert the list to an array
         String[] collections = collectionNames.toArray(new String[0]);
 
-        // Créer le JComboBox avec les collections
+        // Create a JComboBox to display the collections
         JComboBox<String> collectionComboBox = new JComboBox<>(collections);
 
-        // Ajouter un écouteur pour récupérer la sélection
+        // Add an action listener to the JComboBox
         collectionComboBox.addActionListener(e -> {
-            // Récupérer la collection sélectionnée
+            // Get the selected collection
             selectedCollection = (String) collectionComboBox.getSelectedItem();
             System.out.println("Collection sélectionnée : " + selectedCollection);
         });
 
-        // Ajout du JLabel pour l'option "Select a Collection"
+        // Label for the collection selection
         JLabel selectCollectionLabel = new JLabel("Select a Collection:");
         selectCollectionLabel.setForeground(Color.WHITE);
         selectCollectionLabel.setFont(new Font("Arial", Font.PLAIN, 14));
@@ -321,11 +327,11 @@ public class IssueDialog {
             try {
                 int currentUserId = CurrentUser.getInstance().getUserId();
 
-                // Vérifier si une collection a bien été sélectionnée
+                // Check if a collection is selected
                 if (selectedCollection.isEmpty()) {
                     JOptionPane.showMessageDialog(null,
-                            "Veuillez sélectionner une collection.",
-                            "Erreur",
+                            "Please choose a collection.",
+                            "Error",
                             JOptionPane.ERROR_MESSAGE);
                     return;
                 }

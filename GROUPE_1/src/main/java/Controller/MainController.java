@@ -53,6 +53,10 @@ public class MainController {
             view.showPage("HomePage");
         });
 
+        this.view.getTagsButton().addActionListener((ActionEvent e) -> {
+            view.showPage("TagsPage");
+        });
+
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
             userController.getConnection();
 
@@ -109,13 +113,8 @@ public class MainController {
                     case "Title" -> {
                         List<Issue> issues = api.searchByTitle(searchText, 20).get();
                         result = new CharacterIssuesResult(null, issues);
-                    }
-                    default -> {
-                    }
-                }
-                //edit with API tags
-                //List<Issue> issues = api.searchByTags(searchText, 20).get();
-                //result = new CharacterIssuesResult(null, issues);
+                } 
+            }
 
                 final ComicCharacter character;
                 final List<Issue> issues;

@@ -36,13 +36,14 @@ import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
+import View.Sections.TagsPage;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
 
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
-    private Button1 homeButton, collectionButton, newButton, searchButton, logoutButton;
+    private Button1 homeButton, collectionButton, tagsButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;
     private JLabel logoLabel, footerLabel;
@@ -93,17 +94,17 @@ public final class MainView extends JFrame {
         JPanel tabPanel = new JPanel();
         tabPanel.setBackground(new Color(18, 18, 18));
         homeButton = new Button1("Home");
-        newButton = new Button1("News");
+        tagsButton = new Button1("Tags");
         collectionButton = new Button1("My Collection");
         tabPanel.add(homeButton);
-        tabPanel.add(newButton);
+        tabPanel.add(tagsButton);
         tabPanel.add(collectionButton);
         tabPanel.add(Box.createVerticalStrut(40));
 
         // Search
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
-        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title", "Tags" });
+        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
 
         // logout button
         logoutButton = new Button1("Logout");
@@ -176,8 +177,10 @@ public final class MainView extends JFrame {
 
         // Add pages 
         loginPage = new LoginView();
+        TagsPage tagsPage = new TagsPage();
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
+        cardPanel.add(tagsPage, "TagsPage");
         cardPanel.add(loginPage, "LoginPage");
 
         // Add to the main components
@@ -333,6 +336,10 @@ public final class MainView extends JFrame {
 
     public Button1 getHomeButton() {
         return homeButton;
+    }
+
+    public Button1 getTagsButton() {
+        return tagsButton;
     }
 
     public Button1 getCollectionButton() {
