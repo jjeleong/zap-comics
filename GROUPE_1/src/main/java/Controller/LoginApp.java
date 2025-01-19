@@ -22,6 +22,7 @@ public class LoginApp {
 
         // Listener for the connexion button 
         this.loginView.getLoginButton().addActionListener(e -> handleLogin());
+        this.loginView.getSignUpButton().addActionListener(e -> mainView.showPage("SignUpPage"));
     }
 
     private void handleLogin() {

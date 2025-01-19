@@ -28,6 +28,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 
 import Controller.MainController;
+import Controller.SignUpApp;
 import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
@@ -41,7 +42,7 @@ import View.Utilities.RoundedSearchField;
 
 public final class MainView extends JFrame {
 
-    private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
+    private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage, signUpPage;
     private Button1 homeButton, collectionButton, tagsButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;
@@ -51,6 +52,9 @@ public final class MainView extends JFrame {
     private MarvelBannerSection marvelBannerSection;
     private CollectionSection collectionSection;
     private RecommendedSection recommendedSection;
+    private SignUpView signUpView;
+    private SignUpApp signUpApp;
+    
 
     public MainView() {
 
@@ -180,10 +184,14 @@ public final class MainView extends JFrame {
         // Add pages 
         loginPage = new LoginView();
         TagsView tagsPage = new TagsView();
+        signUpView = new SignUpView();
+        signUpPage = signUpView;
+        signUpApp = new SignUpApp(signUpView, this);
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(tagsPage, "TagsPage");
         cardPanel.add(loginPage, "LoginPage");
+        cardPanel.add(signUpPage, "SignUpPage");
 
         // Add to the main components
         getContentPane().add(cardPanel, BorderLayout.CENTER);
@@ -198,7 +206,7 @@ public final class MainView extends JFrame {
 
     // Method to display a specific page in the CardLayout
     public void showPage(String pageName) {
-        if ("LoginPage".equals(pageName)) {
+        if ("LoginPage".equals(pageName) || "SignUpPage".equals(pageName)) {
             getContentPane().remove(headerPanel);
         } else {
             getContentPane().add(headerPanel, BorderLayout.NORTH);
@@ -366,6 +374,10 @@ public final class MainView extends JFrame {
 
     public LoginView getLoginView() {
         return (LoginView) loginPage;
+    }
+
+    public SignUpView getSignUpView() {
+        return (SignUpView) signUpPage;
     }
 
     public JComboBox<String> getSearchTypeComboBox() {
