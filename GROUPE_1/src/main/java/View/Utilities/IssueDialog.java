@@ -17,6 +17,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -44,21 +47,19 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 import Controller.BDD.ComicDAO;
 import static Controller.BDD.ComicDAO.saveComicFromIssue;
-
 import Controller.BDD.RatingDAO;
 import Controller.BDD.UserComicTagsDAO;
-import Controller.UserController;
 import Controller.MainController;
-import Model.Issue;
-// Class to display the detailed information about a comic in a window  
+import Controller.UserController;
 import Model.BDD.Collection;
+import Model.Issue;
 
 public class IssueDialog {
 
     private Point initialClick;
     private final RatingDAO ratingManager;
     private int userId;
-    private MainController controller;
+    private final MainController controller;
     private String selectedCollection = "My Collection";  // Variable pour stocker la collection sélectionnée
     private UserComicTagsDAO userComicTagsDAO;
 
@@ -143,7 +144,7 @@ public class IssueDialog {
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         try {
             if (issue.getImageUrl() != null && !issue.getImageUrl().isEmpty()) {
-                URL imageUrl = new URL(issue.getImageUrl());
+                URL imageUrl = new URI(issue.getImageUrl()).toURL();
                 ImageIcon icon = new ImageIcon(imageUrl);
                 Image scaledImage = icon.getImage().getScaledInstance(200, 300, Image.SCALE_SMOOTH);
                 imageLabel.setIcon(new ImageIcon(scaledImage));
@@ -151,7 +152,11 @@ public class IssueDialog {
                 imageLabel.setText("Image not available");
                 imageLabel.setForeground(Color.WHITE);
             }
-        } catch (Exception e) {
+        } catch (URISyntaxException e) {
+            imageLabel.setText("Invalid image URL");
+            imageLabel.setForeground(Color.WHITE);
+            System.err.println("Invalid image URL: " + e.getMessage());
+        } catch (IOException e) {
             imageLabel.setText("Failed to load image");
             imageLabel.setForeground(Color.WHITE);
             System.err.println("Failed to load image: " + e.getMessage());
@@ -190,8 +195,8 @@ public class IssueDialog {
         //-----------------------------------------------------------------------------------------------------
         //Temporary tags 
         Connection conn = UserController.getInstance().getConnection();
-        UserComicTagsDAO userComicTagsDAO = new UserComicTagsDAO(conn);
-        int userId = UserController.getInstance().getUserId();
+        userComicTagsDAO = new UserComicTagsDAO(conn);
+        userId = UserController.getInstance().getUserId();
         List<String> tags = new ArrayList<>();
         int comicId = Integer.parseInt(issue.getId());
         // Liste des tags par défaut
@@ -205,8 +210,7 @@ public class IssueDialog {
             tags = userComicTagsDAO.getTagsFromDatabase(userId, Integer.parseInt(issue.getId()));
             System.out.println("Tags liés au comic : " + tags);
         } catch (NumberFormatException | SQLException e1) {
-            // TODO Auto-generated catch block
-            e1.printStackTrace();
+            System.err.println("Error: " + e1.getMessage());
         }
 
         for (String tag : tags) {
@@ -253,17 +257,16 @@ public class IssueDialog {
             try {
                 ComicDAO.saveComicFromIssue(conn, issue);
             } catch (SQLException e1) {
-                e1.printStackTrace();
+                System.err.println("Erreur lors de la sauvegarde du comic dans la base de données : " + e1.getMessage());
             }
 
-            RatingDAO ratingManager = new RatingDAO();
             if (ratingManager.hasUserRated(currentUserId, comicId)) {
                 ratingManager.updateRating(currentUserId, comicId, rating);
             } else {
                 ratingManager.addRating(currentUserId, comicId, rating);
             }
 
-            double avgRating = ratingManager.getAverageRating(comicId);
+            // double avgRating = ratingManager.getAverageRating(comicId);
 
         });
 
@@ -292,7 +295,7 @@ public class IssueDialog {
         }
 
         // Convert the list to an array
-        String[] collections = collectionNames.toArray(new String[0]);
+        String[] collections = collectionNames.toArray(String[]::new);
 
         // Create a JComboBox to display the collections
         JComboBox<String> collectionComboBox = new JComboBox<>(collections);
@@ -348,12 +351,13 @@ public class IssueDialog {
                         "Comic ajouté à la collection " + selectedCollection + " avec succès.",
                         "Succès",
                         JOptionPane.INFORMATION_MESSAGE);
-            } catch (Exception ex) {
+            } catch (SQLException | NumberFormatException ex) {
                 JOptionPane.showMessageDialog(null,
                         "Erreur lors de l'ajout du comic à la collection : " + ex.getMessage(),
                         "Erreur",
-                        JOptionPane.ERROR_MESSAGE);
-                ex.printStackTrace();
+                        JOptionPane.ERROR_MESSAGE
+                );
+                System.err.println("Erreur lors de l'ajout du comic à la collection : " + ex.getMessage());
             }
         });
 
@@ -425,9 +429,8 @@ public class IssueDialog {
         List<String> existingTags = new ArrayList<>();
         List<String> currentTags = new ArrayList<>();
         try {
-            // Connexion à la base de données
-            Connection conn = UserController.getInstance().getConnection();
-            UserComicTagsDAO userComicTagsDAO = new UserComicTagsDAO(conn);
+            // Refresh the connection
+            UserController.getInstance().getConnection();
 
             // Récupérer tous les tags de l'utilisateur
             existingTags = userComicTagsDAO.getAllTagsForUser(userId);
@@ -436,7 +439,6 @@ public class IssueDialog {
             currentTags = userComicTagsDAO.getTagsFromDatabase(userId, comicId);
 
         } catch (SQLException e) {
-            e.printStackTrace();
             System.err.println("Erreur lors de la récupération des tags depuis la base de données : " + e.getMessage());
         }
 
@@ -525,7 +527,6 @@ public class IssueDialog {
                     currentTags.add(tag);
                     updateTagsPanel(tagsPanel, currentTags, addTagButton);
                     // Ajouter le tag à la base de données
-                    int userId = UserController.getInstance().getUserId();
                     try {
                         userComicTagsDAO.addTag(userId, comicId, tag); // Ajout à la base de données
                     } catch (SQLException ex) {
@@ -542,14 +543,17 @@ public class IssueDialog {
                 existingTags, currentTags, tagsPanel, addTagButton));
 
         searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
             public void changedUpdate(javax.swing.event.DocumentEvent e) {
                 update();
             }
 
+            @Override
             public void removeUpdate(javax.swing.event.DocumentEvent e) {
                 update();
             }
 
+            @Override
             public void insertUpdate(javax.swing.event.DocumentEvent e) {
                 update();
             }
@@ -566,7 +570,6 @@ public class IssueDialog {
                 existingTags.add(newTag);
                 currentTags.add(newTag);
                 updateTagsPanel(tagsPanel, currentTags, addTagButton);
-                int userId = UserController.getInstance().getUserId();
                 try {
                     userComicTagsDAO.addTag(userId, comicId, newTag); // Ajout à la base de données
                 } catch (SQLException ex) {
