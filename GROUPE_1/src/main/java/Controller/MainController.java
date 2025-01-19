@@ -27,16 +27,16 @@ import View.Utilities.IssueDialog;
  
 public class MainController {
 
-    private SearchModel model;
-    private MainView view;
-    private Api api;
+    // private SearchModel model;
+    private final MainView view;
+    private final Api api;
     private UserController userController;
-    private ExecutorService executor = Executors.newFixedThreadPool(3);
+    private final ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
-    private LoginApp loginApp;
+    private final LoginApp loginApp;
 
     public MainController(SearchModel model, MainView view, LoginApp loginApp) {
-        this.model = model;
+        // this.model = model;
         this.view = view;
         this.api = new Api();
         this.loginView = view.getLoginView();
@@ -64,7 +64,7 @@ public class MainController {
             try {
 				collectionPage.selectCollection("My Collection");
 			} catch (SQLException e1) {
-				e1.printStackTrace();
+                System.err.println("Error selecting collection: " + e1.getMessage());
 			}
             view.showPage("MyCollectionPage");
         });
@@ -230,7 +230,7 @@ public class MainController {
         try {
             latestComics = api.getLatestComics(10);
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Error fetching latest comics: " + e.getMessage());
             JOptionPane.showMessageDialog(view, "Failed to load the latest comics.", "Error", JOptionPane.ERROR_MESSAGE);
         }
 
