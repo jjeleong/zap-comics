@@ -75,7 +75,6 @@ public class IssueDialog {
         } else {
             System.out.println("Erreur: la connexion à la base de données est nulle.");
         }
-
     }
 
     // Method to display the detailed information about a comic in a window
@@ -370,11 +369,12 @@ public class IssueDialog {
         nextIssueButton.setForeground(Color.WHITE);
         nextIssueButton.setFocusPainted(false);
         nextIssueButton.addActionListener(e -> {
-
-            controller.handleNextIssue(issue.getId());
+            this.controller.handleNextIssue(issue.getId());
         });
         gbc.gridy++;
-        mainPanel.add(nextIssueButton, gbc);
+        if (controller != null) {
+            mainPanel.add(nextIssueButton, gbc);
+        }
 
         JScrollPane scrollPane = new JScrollPane(mainPanel);
         scrollPane.getViewport().setBackground(Color.BLACK);
