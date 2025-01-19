@@ -11,12 +11,6 @@ import javax.swing.JFrame;
 //Class to customize the original JButton button
 
 public class Button1 extends JButton {
-    private Color defaultColor;
-    private Color hoverColor;
-    private Color clickColor;
-    private Color textColor;
-
-
     public Button1() {
         this("Button1", Color.LIGHT_GRAY, Color.CYAN, Color.RED, Color.WHITE);
     }
@@ -34,12 +28,6 @@ public class Button1 extends JButton {
    
     public Button1(String text, Color defaultColor, Color hoverColor, Color clickColor, Color textColor) {
         super(text);
-        this.defaultColor = defaultColor;
-        this.hoverColor = hoverColor;
-        this.clickColor = clickColor;
-        this.textColor = textColor;
-
-
         setBackground(defaultColor);
         setForeground(textColor); 
         setFocusPainted(false);
@@ -81,12 +69,9 @@ public class Button1 extends JButton {
         frame.setSize(300, 200);
         frame.setLayout(new FlowLayout());
 
-   
         Button1 defaultButton = new Button1();
-
         Button1 textOnlyButton = new Button1("Bouton simple");
-
-        
+ 
         Button1 customButton = new Button1(
                 "Custom Button",
                 Color.WHITE,
@@ -95,11 +80,9 @@ public class Button1 extends JButton {
                 Color.BLACK 
         );
 
-      
         frame.add(defaultButton);
         frame.add(textOnlyButton);
         frame.add(customButton);
-    
         frame.setVisible(true);
     }
 }
