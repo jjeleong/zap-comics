@@ -109,11 +109,7 @@ public class MainController {
                     } else if ("Title".equals(searchType)) {
                         List<Issue> issues = api.searchByTitle(searchText, 20).get();
                         result = new CharacterIssuesResult(null, issues);
-                } else {
-                    //edit with API tags
-                    //List<Issue> issues = api.searchByTags(searchText, 20).get();
-                    //result = new CharacterIssuesResult(null, issues);
-                }
+                } 
             }
 
                 ComicCharacter character = result.getCharacter();
