@@ -35,6 +35,7 @@ import Controller.BDD.ComicDAO;
 import Controller.BDD.CurrentUser;
 import Model.Issue;
 import View.Buttons.Button1;
+import View.Utilities.CustomScrollBar;
 import View.Utilities.IssueDialog;
 
 public class CollectionPage extends JPanel {
@@ -94,12 +95,18 @@ public class CollectionPage extends JPanel {
         // Panel for the selected collection
         selectedCollectionPanel = new JPanel(new BorderLayout());
         selectedCollectionPanel.setBackground(new Color(18, 18, 18));
+        selectedCollectionPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
+
+        // Scroll pane for the collection list
+        JScrollPane selectedScrollPanel = new JScrollPane(selectedCollectionPanel);
+        selectedScrollPanel.getVerticalScrollBar().setUI(new CustomScrollBar());
+        selectedScrollPanel.setBorder(null);
 
         // Created the split pane to separate the collection list and the content
         JSplitPane splitPane = new JSplitPane(
-                JSplitPane.HORIZONTAL_SPLIT,
-                collectionListPanel,
-                selectedCollectionPanel
+            JSplitPane.HORIZONTAL_SPLIT,
+            collectionListPanel,
+            selectedScrollPanel
         );
         splitPane.setDividerLocation(200);
         splitPane.setDividerSize(1);
