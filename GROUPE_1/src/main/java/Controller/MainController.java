@@ -18,6 +18,7 @@ import Model.ComicCharacter;
 import Model.Issue;
 import Model.SearchModel;
 import View.LoginView;
+import View.SignUpView;
 import View.MainView;
 import View.Sections.CollectionPage;
 import View.Sections.LastComicsSection;
@@ -43,6 +44,7 @@ public class MainController {
         this.loginView = view.getLoginView();
         this.loginApp = loginApp;
         this.view.getLoginView().getSignUpButton().addActionListener(e -> showSignUpPage());
+        this.view.getSignUpView().addBackButtonListener(e -> showLoginPage());
         this.userController = CurrentUser.getInstance(view);
 
         // Listeners for the search, navigation, collection and logout buttons
@@ -283,5 +285,9 @@ public class MainController {
 
     private void showSignUpPage() {
         view.showPage("SignUpPage");
+    }
+
+    private void showLoginPage() {
+        view.showPage("LoginPage");
     }
 }

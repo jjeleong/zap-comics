@@ -201,7 +201,7 @@ public class LoginView extends JPanel {
     private JButton createSignUpButton() {
         JButton button = new JButton("Create Account");
         button.setForeground(Color.WHITE);
-        button.setBackground(new Color(70, 130, 180));
+        button.setBackground(new Color(128, 128, 128));
         button.setFont(new Font("Arial", Font.BOLD, 16));
         button.setPreferredSize(new Dimension(300, 50));
         button.setBorderPainted(false);

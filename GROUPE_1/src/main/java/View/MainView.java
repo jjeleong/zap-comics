@@ -195,7 +195,7 @@ public final class MainView extends JFrame {
 
     // Method to display a specific page in the CardLayout
     public void showPage(String pageName) {
-        if ("LoginPage".equals(pageName)) {
+        if ("LoginPage".equals(pageName) || "SignUpPage".equals(pageName)) {
             getContentPane().remove(headerPanel);
         } else {
             getContentPane().add(headerPanel, BorderLayout.NORTH);
@@ -359,6 +359,10 @@ public final class MainView extends JFrame {
 
     public LoginView getLoginView() {
         return (LoginView) loginPage;
+    }
+
+    public SignUpView getSignUpView() {
+        return (SignUpView) signUpPage;
     }
 
     public JComboBox<String> getSearchTypeComboBox() {
