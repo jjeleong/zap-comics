@@ -19,7 +19,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import Controller.BDD.CurrentUser;
+import Controller.UserController;
 import Controller.MainController;
 import View.Utilities.RoundedPanel;
 
@@ -254,7 +254,7 @@ public class Issue {
 
         deleteButton.addActionListener(e -> {
             try {
-                CurrentUser currentUser = CurrentUser.getInstance();
+                UserController currentUser = UserController.getInstance();
                 currentUser.deleteComic(this.id, collectionName);
             } catch (Exception e1) {
                 e1.printStackTrace();

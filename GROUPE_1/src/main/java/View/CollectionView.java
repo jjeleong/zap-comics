@@ -1,4 +1,4 @@
-package View.Sections;
+package View;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -33,17 +33,17 @@ import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicSplitPaneDivider;
 
-import Controller.BDD.Collection;
+import Controller.UserController;
 import Controller.BDD.ComicDAO;
-import Controller.BDD.CurrentUser;
 import Model.Issue;
+import Model.BDD.Collection;
 import View.Buttons.Button1;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.IssueDialog;
 import View.Utilities.RoundedBorder;
 import View.Utilities.RoundedPanel;
 
-public class CollectionPage extends JPanel {
+public class CollectionView extends JPanel {
 
     private JPanel headerPanel;
     private JPanel contentPanel;
@@ -56,7 +56,7 @@ public class CollectionPage extends JPanel {
     private String selectedCollection;
     private java.util.Map<String, List<Issue>> collectionComics;
 
-    public CollectionPage() {
+    public CollectionView() {
         setBackground(new Color(18, 18, 18));
         setLayout(new BorderLayout());
 
@@ -67,10 +67,10 @@ public class CollectionPage extends JPanel {
         createContentPanel();
 
         // Retrieve user collections
-        int userId = CurrentUser.getInstance().getUserId();
-        Connection conn = CurrentUser.getInstance().getConnection();
+        int userId = UserController.getInstance().getUserId();
+        Connection conn = UserController.getInstance().getConnection();
 
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+        List<Integer> userCollectionIds = UserController.getCollectionIdsForUser(conn, userId);
 
         if (userCollectionIds.isEmpty()) {
             addCollection("My Collection");
@@ -101,9 +101,20 @@ public class CollectionPage extends JPanel {
 
         selectedCollectionPanel = new JPanel(new BorderLayout());
         selectedCollectionPanel.setBackground(new Color(18, 18, 18));
-        selectedCollectionPanel.setBorder(new RoundedBorder(new Color(50, 50, 50), 20, 2));
+        selectedCollectionPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
 
-        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, collectionListPanel, selectedCollectionPanel);
+        // Scroll pane for the collection list
+        JScrollPane selectedScrollPanel = new JScrollPane(selectedCollectionPanel);
+        selectedScrollPanel.getVerticalScrollBar().setUI(new CustomScrollBar());
+        selectedScrollPanel.setBorder(null);
+
+        // Created the split pane to separate the collection list and the content
+        JSplitPane splitPane = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT,
+            collectionListPanel,
+            selectedScrollPanel
+        );
+
         splitPane.setDividerLocation(200);
         splitPane.setDividerSize(1);
         splitPane.setBackground(new Color(18, 18, 18));
@@ -153,10 +164,10 @@ public class CollectionPage extends JPanel {
         );
 
         if (collectionName != null && !collectionName.trim().isEmpty()) {
-            int currentUserId = CurrentUser.getInstance().getUserId();
+            int currentUserId = UserController.getInstance().getUserId();
             Collection newCollection = new Collection(collectionName.trim(), currentUserId, new ArrayList<>());
             newCollection.addCollection();
-            CurrentUser.getInstance().refreshCollections();
+            UserController.getInstance().refreshCollections();
             addCollection(collectionName.trim());
         }
     }
@@ -233,7 +244,7 @@ public class CollectionPage extends JPanel {
 
         if (confirm == JOptionPane.YES_OPTION) {
             // Retrieve current user ID
-            CurrentUser currentUser = CurrentUser.getInstance();
+            UserController currentUser = UserController.getInstance();
             int userId = currentUser.getUserId();
 
             // Retrieve collection ID
@@ -275,7 +286,7 @@ public class CollectionPage extends JPanel {
                 }
 
                 // Refresh user's collection list
-                CurrentUser.getInstance().refreshCollections();
+                UserController.getInstance().refreshCollections();
 
                 revalidate();
                 repaint();
@@ -301,11 +312,11 @@ public class CollectionPage extends JPanel {
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         //Retrieving the collection ID
-        int userId = CurrentUser.getInstance().getUserId();
+        int userId = UserController.getInstance().getUserId();
         int collectionId = Collection.getCollectionId(collectionName, userId);
 
         //Connection obtained from CurrentUser
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
 
         // Collect comics for this collection
         List<Issue> collectionComics = ComicDAO.getComicsByCollection(conn, collectionId);
@@ -336,7 +347,7 @@ public class CollectionPage extends JPanel {
                     @Override
                     public void mouseClicked(MouseEvent e) {
 
-                        IssueDialog issueDialog = new IssueDialog(null, CurrentUser.getInstance().getUserId());
+                        IssueDialog issueDialog = new IssueDialog(null, UserController.getInstance().getUserId());
                         issueDialog.showIssueDetailsInDialog(comic);
 
                     }

@@ -5,11 +5,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class Rating {
+import Controller.UserController;
+
+public class RatingDAO {
 
     // Rate the comic 
     public void addRating(int userId, int comicId, int rating) {
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
         // Check if the rating is valid 
         if (rating < 1 || rating > 5) {
             System.out.println("La note doit être comprise entre 1 et 5.");
@@ -31,7 +33,7 @@ public class Rating {
 
     public double getAverageRating(int comicId) {
         String query = "SELECT AVG(rating) as average FROM ratings WHERE comic_id = ?";
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setInt(1, comicId);
@@ -48,7 +50,7 @@ public class Rating {
 
     public boolean hasUserRated(int userId, int comicId) {
         String query = "SELECT rating FROM ratings WHERE user_id = ? AND comic_id = ?";
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setInt(1, userId);
@@ -70,7 +72,7 @@ public class Rating {
         }
 
         String query = "UPDATE ratings SET rating = ? WHERE user_id = ? AND comic_id = ?";
-        Connection conn = CurrentUser.getInstance().getConnection();
+        Connection conn = UserController.getInstance().getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setInt(1, rating);
