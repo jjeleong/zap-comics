@@ -37,6 +37,7 @@ import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.SearchComboBox;
+import View.Utilities.RoundedSearchField;
 
 public final class MainView extends JFrame {
 
@@ -106,7 +107,10 @@ public final class MainView extends JFrame {
 
         // logout button
         logoutButton = new Button1("Logout");
-        searchField = new JTextField(20);
+        
+        searchField = new RoundedSearchField(20);
+        searchField.setBackground(Color.WHITE);
+        
         searchButton = new Button1("Search");
 
         searchPanel.add(searchTypeComboBox);
