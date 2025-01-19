@@ -1,15 +1,17 @@
 package View;
 
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
 
 import Controller.UserController;
-import Controller.BDD.UserComicTagsDAO;
-import Model.BDD.Comic;
+import Controller.BDD.ComicDAO;
+import Model.Issue;
+import View.Utilities.IssueDialog;
 
 public class TagsView extends JPanel {
     private JComboBox<String> tagComboBox;
@@ -84,31 +86,17 @@ public class TagsView extends JPanel {
         add(contentPanel, BorderLayout.CENTER);
     }
 
-    /**
-     * Filtre les comics en fonction du tag sélectionné.
-     */
     private void filterComicsByTag(String tag) {
         UserController userController = UserController.getInstance();
         int userId = userController.getUserId(); // Récupérer l'ID utilisateur
         Connection connection = userController.getConnection();
 
-        UserComicTagsDAO tagsDAO = new UserComicTagsDAO(connection);
-
         try {
-            // Récupération des IDs des comics associés au tag
-            List<Integer> comicIds = tagsDAO.getComicsForTag(userId, tag);
-
-            // Charger les détails des comics
-            List<Comic> comics = new ArrayList<>();
-            for (int comicId : comicIds) {
-                Comic comic = Comic.getComicById(comicId);
-                if (comic != null) {
-                    comics.add(comic);
-                }
-            }
+            // Récupération des issues associées au tag
+            List<Issue> issues = ComicDAO.getIssuesByTagAndUser(connection, tag, userId);
 
             // Affichage des comics
-            displayComics(comics);
+            displayComics(issues);
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -118,11 +106,11 @@ public class TagsView extends JPanel {
     }
 
     /**
-     * Affiche les comics dans le panneau comicsPanel.
+     * Affiche les comics dans le panneau comicsPanel en utilisant createThumbnail pour chaque issue.
      */
-    private void displayComics(List<Comic> comics) {
+    private void displayComics(List<Issue> issues) {
         comicsPanel.removeAll(); // Vider le panneau avant d'afficher de nouveaux résultats
-        if (comics.isEmpty()) {
+        if (issues.isEmpty()) {
             JLabel noComicsLabel = new JLabel("Aucun comic trouvé pour ce tag.");
             noComicsLabel.setForeground(Color.WHITE);
             noComicsLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -131,20 +119,17 @@ public class TagsView extends JPanel {
             JPanel grid = new JPanel(new GridLayout(0, 5, 10, 10)); // Affichage en grille
             grid.setBackground(new Color(18, 18, 18));
 
-            for (Comic comic : comics) {
-                JPanel comicPanel = createComicPanel(comic);
-                grid.add(comicPanel);
+            for (Issue issue : issues) {
+                JPanel issuePanel = issue.createThumbnail(null);  // Crée le thumbnail pour chaque issue
+                grid.add(issuePanel);
             }
             comicsPanel.add(grid, BorderLayout.CENTER);
         }
         comicsPanel.revalidate();
         comicsPanel.repaint();
     }
-
-    /**
-     * Crée un panneau pour afficher un comic spécifique.
-     */
-    private JPanel createComicPanel(Comic comic) {
+    private JPanel createComicPanel(Issue comic) {
+    	int userId = UserController.getInstance().getUserId();
         JPanel panel = new JPanel();
         panel.setLayout(new BorderLayout());
         panel.setBackground(new Color(30, 30, 30));
@@ -167,7 +152,19 @@ public class TagsView extends JPanel {
 
         panel.add(imageLabel, BorderLayout.CENTER);
         panel.add(titleLabel, BorderLayout.SOUTH);
+        
+
+        // Ajout de l'événement de clic sur la vignette pour afficher les détails
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                // Appel à la méthode pour afficher les détails dans une fenêtre modale (JDialog)
+                IssueDialog issueDialog = new IssueDialog(null, userId);
+                issueDialog.showIssueDetailsInDialog(comic);  // Afficher les détails du comic dans le dialog
+            }
+        });
 
         return panel;
     }
+
 }
