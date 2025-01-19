@@ -2,18 +2,13 @@ package Controller;
 
 import javax.swing.JOptionPane;
 
-import Controller.BDD.CurrentUser;
-import Controller.BDD.User;
+import Model.BDD.User;
 import View.LoginView;
 import View.MainView;
 
-/**
- * LoginApp class
- *
- * Classe permettant de gérer la connexion de l'utilisateur Elle permet de
- * naviguer vers la page d'accueil après une connexion réussie Sinon, elle
- * affiche un message d'erreur Cette connexion se fera à l'aide d'une base de
- * données
+/*Class to manage user login. It allows to
+* navigate to the home page after a successful login Otherwise, it
+* displays an error message This connection will be made using a database
  */
 public class LoginApp {
 
@@ -25,7 +20,7 @@ public class LoginApp {
         this.loginView = loginView;
         this.mainView = mainView;
 
-        // Ajouter un écouteur d'action pour le bouton de connexion
+        // Listener for the connexion button 
         this.loginView.getLoginButton().addActionListener(e -> handleLogin());
     }
 
@@ -36,8 +31,8 @@ public class LoginApp {
         this.userId = User.authenticateUserAndGetId(username, password);
 
         if (userId != -1) {
-            // Mettre à jour CurrentUser avec l'ID de l'utilisateur authentifié
-            CurrentUser.getInstance().setUserId(userId);
+            // Update CurrentUser with the authenticated user ID
+            UserController.getInstance().setUserId(userId);
             
             System.out.println("Connexion réussie ! ID de l'utilisateur : " + userId);
             mainView.showPage("HomePage");

@@ -1,4 +1,4 @@
-package View.Sections;
+package View;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -7,18 +7,15 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -33,13 +30,15 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
 
-import Controller.BDD.Collection;
+import Controller.UserController;
 import Controller.BDD.ComicDAO;
-import Controller.BDD.CurrentUser;
 import Model.Issue;
+import Model.BDD.Collection;
 import View.Buttons.Button1;
+import View.Utilities.CustomScrollBar;
+import View.Utilities.IssueDialog;
 
-public class CollectionPage extends JPanel {
+public class CollectionView extends JPanel {
 
     private JPanel headerPanel;
     private JPanel contentPanel;
@@ -50,10 +49,9 @@ public class CollectionPage extends JPanel {
     private List<String> collections;
     private List<JPanel> comicPanels;
     private String selectedCollection;
-    private boolean isEditMode = false;
     private java.util.Map<String, List<Issue>> collectionComics;
 
-    public CollectionPage() {
+    public CollectionView() {
         setBackground(new Color(18, 18, 18));
         setLayout(new BorderLayout());
 
@@ -63,11 +61,11 @@ public class CollectionPage extends JPanel {
 
         createContentPanel();
 
-        // Récupérer les collections de l'utilisateur
-        int userId = CurrentUser.getInstance().getUserId();
-        Connection conn = CurrentUser.getInstance().getConnection();
+        // Retrieve user collections
+        int userId = UserController.getInstance().getUserId();
+        Connection conn = UserController.getInstance().getConnection();
 
-        List<Integer> userCollectionIds = CurrentUser.getCollectionIdsForUser(conn, userId);
+        List<Integer> userCollectionIds = UserController.getCollectionIdsForUser(conn, userId);
 
         if (userCollectionIds.isEmpty()) {
             addCollection("My Collection");
@@ -85,27 +83,33 @@ public class CollectionPage extends JPanel {
         contentPanel = new JPanel(new BorderLayout());
         contentPanel.setBackground(new Color(18, 18, 18));
 
-        // En-tête avec titre et boutons
+        //Header with title and buttons
         headerPanel = createHeaderPanel();
 
-        // Panel pour la liste des collections (à gauche)
+        //Panel for the list of collections 
         collectionListPanel = new JPanel();
         collectionListPanel.setLayout(new BoxLayout(collectionListPanel, BoxLayout.Y_AXIS));
         collectionListPanel.setBackground(new Color(18, 18, 18));
         collectionListPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // Panel pour la collection sélectionnée (à droite)
+        // Panel for the selected collection
         selectedCollectionPanel = new JPanel(new BorderLayout());
         selectedCollectionPanel.setBackground(new Color(18, 18, 18));
+        selectedCollectionPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
 
-        // Création du split pane pour séparer la liste des collections et le contenu
+        // Scroll pane for the collection list
+        JScrollPane selectedScrollPanel = new JScrollPane(selectedCollectionPanel);
+        selectedScrollPanel.getVerticalScrollBar().setUI(new CustomScrollBar());
+        selectedScrollPanel.setBorder(null);
+
+        // Created the split pane to separate the collection list and the content
         JSplitPane splitPane = new JSplitPane(
-                JSplitPane.HORIZONTAL_SPLIT,
-                collectionListPanel,
-                selectedCollectionPanel
+            JSplitPane.HORIZONTAL_SPLIT,
+            collectionListPanel,
+            selectedScrollPanel
         );
-        splitPane.setDividerLocation(200); // Largeur de la liste des collections
-        splitPane.setDividerSize(1); // Ligne de séparation fine
+        splitPane.setDividerLocation(200);
+        splitPane.setDividerSize(1);
         splitPane.setBackground(new Color(18, 18, 18));
 
         contentPanel.add(headerPanel, BorderLayout.NORTH);
@@ -142,158 +146,6 @@ public class CollectionPage extends JPanel {
         return header;
     }
 
-    private JPanel createComicsGrid() {
-        JPanel grid = new JPanel(new WrapLayout(FlowLayout.LEFT, 20, 20));
-        grid.setBackground(new Color(18, 18, 18));
-        grid.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        List<Issue> collectionComics = getCollectionComics();
-        for (Issue comic : collectionComics) {
-            JPanel coverPanel = createCoverPanel(comic);
-            comicPanels.add(coverPanel);
-            grid.add(coverPanel);
-        }
-
-        return grid;
-    }
-
-    /* 
-    // Méthode pour rafraîchir l'affichage de la collection
-    private void updateComicPanels() {
-        comicPanels.clear();
-        if (selectedCollection != null) {
-            selectedCollectionPanel.removeAll();
-
-            JLabel collectionTitle = new JLabel(selectedCollection);
-            collectionTitle.setFont(new Font("Arial", Font.BOLD, 20));
-            collectionTitle.setForeground(Color.WHITE);
-            collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
-
-            List<Issue> currentComics = collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
-
-            if (currentComics.isEmpty()) {
-
-                JPanel emptyPanel = new JPanel(new GridBagLayout());
-                emptyPanel.setBackground(new Color(18, 18, 18));
-
-                JLabel emptyLabel = new JLabel("The collection is empty");
-                emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
-                emptyLabel.setForeground(Color.WHITE);
-
-                emptyPanel.add(emptyLabel);
-                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-                selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
-            } else {
-                JPanel comicsGrid = createComicsGrid();
-                JScrollPane scrollPane = new JScrollPane(comicsGrid);
-                scrollPane.setBorder(null);
-                scrollPane.getViewport().setBackground(new Color(18, 18, 18));
-
-                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-                selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
-            }
-
-            selectedCollectionPanel.revalidate();
-            selectedCollectionPanel.repaint();
-        }
-    }
-     */
-    public void displayComics(int collectionId) throws SQLException {
-        Connection conn = CurrentUser.getInstance().getConnection();
-        List<Issue> comics = ComicDAO.getComicsByCollection(conn, collectionId);
-        contentPanel.removeAll();
-        comics.stream().map(comic -> createCoverPanel(comic)).forEachOrdered(comicPanel -> {
-            contentPanel.add(comicPanel);
-        });
-        contentPanel.revalidate();
-        contentPanel.repaint();
-    }
-
-    private JPanel createCoverPanel(Issue comic) {
-        // Panel principal avec un BoxLayout vertical
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(new Color(24, 24, 24));
-        panel.setBorder(BorderFactory.createLineBorder(new Color(38, 38, 38), 1));
-
-        // Dimensions fixes pour la couverture
-        int coverWidth = 120;
-        int coverHeight = 150;
-
-        // Panel pour la couverture
-        JPanel coverImagePanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                // Dessiner un placeholder avec dégradé
-                GradientPaint gradient = new GradientPaint(
-                        0, 0, new Color(38, 38, 38),
-                        0, getHeight(), new Color(28, 28, 28)
-                );
-                Graphics2D g2d = (Graphics2D) g;
-                g2d.setPaint(gradient);
-                g2d.fillRect(0, 0, getWidth(), getHeight());
-            }
-        };
-        coverImagePanel.setPreferredSize(new Dimension(coverWidth, coverHeight));
-        coverImagePanel.setMaximumSize(new Dimension(coverWidth, coverHeight));
-        coverImagePanel.setMinimumSize(new Dimension(coverWidth, coverHeight));
-
-        // Panel pour le titre
-        JPanel titlePanel = new JPanel();
-        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
-        titlePanel.setBackground(new Color(24, 24, 24));
-
-        JLabel titleLabel = new JLabel(comic.getTitle());
-        titleLabel.setForeground(Color.WHITE);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        // Ajouter les composants au panel du titre
-        titlePanel.add(Box.createVerticalStrut(10));
-        titlePanel.add(titleLabel);
-        titlePanel.add(Box.createVerticalStrut(10));
-        titlePanel.setMaximumSize(new Dimension(coverWidth, 50));
-
-        // Bouton "Delete"
-        JButton deleteButton = new JButton("Delete");
-        deleteButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        deleteButton.setBackground(new Color(200, 50, 50));
-        deleteButton.setForeground(Color.WHITE);
-        deleteButton.setFocusPainted(false);
-        deleteButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-
-        // Ajouter un ActionListener pour supprimer l'issue
-        deleteButton.addActionListener(e -> {
-            // Supprimer l'issue et mettre à jour l'interface
-            deleteIssue(comic);
-        });
-
-        // Ajouter tous les composants au panel principal
-        panel.add(coverImagePanel);
-        panel.add(titlePanel);
-        panel.add(Box.createVerticalStrut(10)); // Espacement
-        panel.add(deleteButton);
-
-        // Définir la taille fixe du panel
-        panel.setPreferredSize(new Dimension(coverWidth, coverHeight + 90));
-        panel.setMaximumSize(new Dimension(coverWidth, coverHeight + 90));
-
-        return panel;
-    }
-
-    // Méthode pour supprimer une issue
-    private void deleteIssue(Issue comic) {
-        // Supprimer l'issue de la collection
-        List<Issue> collectionComics = getCollectionComics();
-        collectionComics.remove(comic);
-
-        // Réactualiser la grille principale
-        JPanel grid = createComicsGrid();
-        grid.revalidate();
-        grid.repaint();
-    }
-
     private void promptForCollection() {
         String collectionName = JOptionPane.showInputDialog(
                 this,
@@ -303,10 +155,10 @@ public class CollectionPage extends JPanel {
         );
 
         if (collectionName != null && !collectionName.trim().isEmpty()) {
-            int currentUserId = CurrentUser.getInstance().getUserId();
+            int currentUserId = UserController.getInstance().getUserId();
             Collection newCollection = new Collection(collectionName.trim(), currentUserId, new ArrayList<>());
             newCollection.addCollection();
-            CurrentUser.getInstance().refreshCollections();
+            UserController.getInstance().refreshCollections();
             addCollection(collectionName.trim());
         }
     }
@@ -315,12 +167,12 @@ public class CollectionPage extends JPanel {
         if (!collections.contains(collectionName)) {
             collections.add(collectionName);
 
-            // Panel contenant la collection et le bouton "Supprimer"
+            //Panel containing the collection and the "Delete" button
             JPanel collectionPanel = new JPanel(new BorderLayout());
             collectionPanel.setBackground(new Color(18, 18, 18));
             collectionPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
-            // Créer le bouton de collection
+            // Create the collection button
             JButton collectionButton = new JButton(collectionName);
             collectionButton.setAlignmentX(Component.LEFT_ALIGNMENT);
             collectionButton.setBackground(new Color(18, 18, 18));
@@ -329,39 +181,36 @@ public class CollectionPage extends JPanel {
             collectionButton.setBorderPainted(false);
             collectionButton.setFocusPainted(false);
 
-            // Action lors du clic sur une collection
+            //Action when clicking on a collection
             collectionButton.addActionListener(e -> {
                 try {
                     selectCollection(collectionName);
                 } catch (SQLException e1) {
-                    // TODO Auto-generated catch block
                     e1.printStackTrace();
                 }
             });
 
-            // Bouton "Delete"
+            // "Delete" button
             if (!collectionName.equals("Ma collection")) {
                 JButton deleteButton = new JButton("X");
-                deleteButton.setBackground(new Color(255, 69, 58)); // Rouge
+                deleteButton.setBackground(new Color(255, 69, 58));
                 deleteButton.setForeground(Color.WHITE);
                 deleteButton.setFocusPainted(false);
                 deleteButton.setBorderPainted(false);
                 deleteButton.setFont(new Font("Arial", Font.BOLD, 12));
                 deleteButton.setPreferredSize(new Dimension(25, 25));
                 deleteButton.setMargin(new Insets(0, 0, 0, 0));
-                // Action pour supprimer la collection
+                // Action to delete the collection
                 deleteButton.addActionListener(e -> deleteCollection(collectionName, collectionPanel));
                 collectionPanel.add(deleteButton, BorderLayout.EAST);
             }
 
-            // Ajout des boutons au panel
             collectionPanel.add(collectionButton, BorderLayout.CENTER);
 
-            // Ajouter un espacement entre les collections
             collectionListPanel.add(Box.createVerticalStrut(10));
             collectionListPanel.add(collectionPanel);
 
-            // Sélectionner la nouvelle collection
+            // Select the new collection
             //selectCollection(collectionName);
             revalidate();
             repaint();
@@ -369,6 +218,12 @@ public class CollectionPage extends JPanel {
     }
 
     private void deleteCollection(String collectionName, JPanel collectionPanel) {
+        // Vérifier si la collection est "My Collection"
+        if (collectionName.equals("My Collection")) {
+            JOptionPane.showMessageDialog(this, "The collection \"My Collection\" cannot be deleted.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;  // Sortir de la méthode si "My Collection" est sélectionnée
+        }
+
         int confirm = JOptionPane.showConfirmDialog(
                 this,
                 "Are you sure you want to delete the collection \"" + collectionName + "\"?",
@@ -377,10 +232,11 @@ public class CollectionPage extends JPanel {
         );
 
         if (confirm == JOptionPane.YES_OPTION) {
-            // Récupérer l'ID de l'utilisateur actuel
-            int userId = CurrentUser.getInstance().getUserId();
+            // Retrieve current user ID
+            UserController currentUser = UserController.getInstance();
+            int userId = currentUser.getUserId();
 
-            // Récupérer l'ID de la collection
+            // Retrieve collection ID
             int collectionId = Collection.getCollectionId(collectionName, userId);
 
             if (collectionId == -1) {
@@ -388,26 +244,27 @@ public class CollectionPage extends JPanel {
                 return;
             }
 
-            try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
-                // Supprimer les comics liés à la collection
+            try {
+                // Delete comics related to the collection
+                Connection conn = currentUser.getConnection();
                 String deleteCollectionComicsQuery = "DELETE FROM collection_comics WHERE collection_id = ?";
                 try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionComicsQuery)) {
                     stmt.setInt(1, collectionId);
                     stmt.executeUpdate();
                 }
 
-                // Supprimer la collection elle-même
+                // Delete the collection itself
                 String deleteCollectionQuery = "DELETE FROM collection WHERE id = ?";
                 try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
                     stmt.setInt(1, collectionId);
                     stmt.executeUpdate();
                 }
 
-                // Supprimer la collection de l'interface utilisateur
+                // Remove collection from UI
                 collections.remove(collectionName);
                 collectionListPanel.remove(collectionPanel);
 
-                // Si la collection supprimée est la collection sélectionnée
+                // If the deleted collection is the selected collection
                 if (collectionName.equals(selectedCollection)) {
                     selectedCollection = null;
                     selectedCollectionPanel.removeAll();
@@ -417,8 +274,8 @@ public class CollectionPage extends JPanel {
                     selectedCollectionPanel.add(defaultLabel, BorderLayout.CENTER);
                 }
 
-                // Rafraîchir la liste des collections de l'utilisateur
-                CurrentUser.getInstance().refreshCollections();
+                // Refresh user's collection list
+                UserController.getInstance().refreshCollections();
 
                 revalidate();
                 repaint();
@@ -431,54 +288,30 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    /* 
-    private void toggleEditMode() {
-        isEditMode = !isEditMode;
-        modifyButton.setText(isEditMode ? "Done" : "Modify");
-
-        // Show/hide checkboxes
-        for (JPanel panel : comicPanels) {
-            Component[] components = panel.getComponents();
-            for (Component comp : components) {
-                if (comp instanceof JPanel) {
-                    JPanel checkBoxPanel = (JPanel) comp;
-                    for (Component checkBoxComp : checkBoxPanel.getComponents()) {
-                        if (checkBoxComp instanceof JCheckBox) {
-                            checkBoxComp.setVisible(isEditMode);
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!isEditMode) {
-            deleteSelectedComics();
-        }
-    }*/
     public void selectCollection(String collectionName) throws SQLException {
         selectedCollection = collectionName;
 
-        // Mise à jour du panneau de la collection sélectionnée
+        // Updating the selected collection panel
         selectedCollectionPanel.removeAll();
 
-        // Titre de la collection
+        // Title of the collection
         JLabel collectionTitle = new JLabel(collectionName);
         collectionTitle.setFont(new Font("Arial", Font.BOLD, 20));
         collectionTitle.setForeground(Color.WHITE);
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 0));
 
-        // Récupération de l'ID de la collection
-        int userId = CurrentUser.getInstance().getUserId();
+        //Retrieving the collection ID
+        int userId = UserController.getInstance().getUserId();
         int collectionId = Collection.getCollectionId(collectionName, userId);
 
-        // Connexion obtenue depuis CurrentUser
-        Connection conn = CurrentUser.getInstance().getConnection();
+        //Connection obtained from CurrentUser
+        Connection conn = UserController.getInstance().getConnection();
 
-        // Récupérer les comics pour cette collection
+        // Collect comics for this collection
         List<Issue> collectionComics = ComicDAO.getComicsByCollection(conn, collectionId);
 
         if (collectionComics.isEmpty()) {
-            // Créer un panel pour le message "Collection vide"
+            // Create a panel for the message "Collection Vide"
             JPanel emptyPanel = new JPanel(new GridBagLayout());
             emptyPanel.setBackground(new Color(18, 18, 18));
 
@@ -491,12 +324,25 @@ public class CollectionPage extends JPanel {
             selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
             selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
         } else {
-            // Grille de comics si la collection n'est pas vide
-            JPanel comicsGrid = new JPanel(new GridLayout(0, 3, 10, 10)); // 3 columns grid
+            // Comic grid if collection is not empty
+            JPanel comicsGrid = new JPanel(new GridLayout(0, 3, 10, 10));
             comicsGrid.setBackground(new Color(18, 18, 18));
 
             for (Issue comic : collectionComics) {
-                JPanel comicPanel = comic.createThumbnailCollection(null);
+                JPanel comicPanel = comic.createThumbnailCollection(null, collectionName);
+
+                // Ajoutez un MouseListener pour ouvrir le dialog au clic sur un comic
+                comicPanel.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+
+                        IssueDialog issueDialog = new IssueDialog(null, UserController.getInstance().getUserId());
+                        issueDialog.showIssueDetailsInDialog(comic);
+
+                    }
+                }
+                );
+
                 comicsGrid.add(comicPanel);
             }
 
@@ -512,43 +358,6 @@ public class CollectionPage extends JPanel {
         selectedCollectionPanel.repaint();
     }
 
-    /* 
-    private void deleteSelectedComics() {
-        if (selectedCollection == null) {
-            return;
-        }
-
-        List<Issue> currentComics = collectionComics.get(selectedCollection);
-        List<Issue> comicsToRemove = new ArrayList<>();
-        int index = 0;
-
-        for (JPanel panel : comicPanels) {
-            Component[] components = panel.getComponents();
-            for (Component comp : components) {
-                if (comp instanceof JPanel) {
-                    JPanel checkBoxPanel = (JPanel) comp;
-                    for (Component checkBoxComp : checkBoxPanel.getComponents()) {
-                        if (checkBoxComp instanceof JCheckBox) {
-                            JCheckBox checkBox = (JCheckBox) checkBoxComp;
-                            if (checkBox.isSelected() && index < currentComics.size()) {
-                                comicsToRemove.add(currentComics.get(index));
-                            }
-                        }
-                    }
-                }
-            }
-            index++;
-        }
-
-        // Remove selected comics from the current collection
-        currentComics.removeAll(comicsToRemove);
-        collectionComics.put(selectedCollection, currentComics);
-
-        // Update the UI to reflect the changes
-        updateComicPanels();
-        repaint();
-    }
-     */
     public class WrapLayout extends FlowLayout {
 
         public WrapLayout(int align, int hgap, int vgap) {
@@ -615,19 +424,16 @@ public class CollectionPage extends JPanel {
         }
     }
 
-    private List<Issue> getCollectionComics() {
-        if (selectedCollection == null) {
-            return Collections.emptyList();
-        }
-        return collectionComics.getOrDefault(selectedCollection, new ArrayList<>());
-    }
-
     public Button1 getAddButton() {
         return newButton;
     }
 
     public Button1 getModifyButton() {
         return modifyButton;
+    }
+
+    public String getSelectedCollection() {
+        return this.selectedCollection;
     }
 
 }

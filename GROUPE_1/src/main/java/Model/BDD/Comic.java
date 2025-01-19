@@ -1,4 +1,4 @@
-package Controller.BDD;
+package Model.BDD;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -10,7 +10,7 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+// Class to handle a comic in the database 
 public class Comic {
 
     private int id;
@@ -24,7 +24,7 @@ public class Comic {
     private List<String> characterCredits;
     private List<String> storyArcCredits;
 
-    // Constructeurs
+    // Constructors
     public Comic(String title, LocalDate dateOfRelease, String imageUrl, String description, int issueNumber, String deck) {
         this.title = title != null ? title : "Unknown Title";
         this.dateOfRelease = dateOfRelease != null ? dateOfRelease : LocalDate.now();
@@ -41,7 +41,7 @@ public class Comic {
         this(title, dateOfRelease, null, null, 0, null);
     }
 
-    // Getters et Setters
+    // Getters and Setters
     public int getId() {
         return id;
     }
@@ -110,7 +110,7 @@ public class Comic {
         this.storyArcCredits = storyArcCredits;
     }
 
-    // Méthode pour ajouter un comic à la base de données
+    // Method to add a comic to the database
     public void addComic(Connection conn) {
         String query = "INSERT INTO comics (title, date_of_release, image_url, description, issue_number, deck) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
@@ -141,7 +141,7 @@ public class Comic {
             stmt.setDate(2, Date.valueOf(this.dateOfRelease));
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
-                return rs.getInt(1) > 0; // Retourne true si un doublon existe
+                return rs.getInt(1) > 0; // Returns true if a duplicate exists
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -149,18 +149,18 @@ public class Comic {
         return false;
     }
 
-    // Méthode pour récupérer les notes moyennes d'un comic
+    //Method to retrieve the average ratings of a comic
     public double getAverageRating() {
         String query = "SELECT AVG(rating) AS average_rating FROM ratings WHERE comic_id = ?";
         try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", ""); PreparedStatement stmt = conn.prepareStatement(query)) {
 
-            stmt.setInt(1, this.id); // ID du comic
+            stmt.setInt(1, this.id); // ID of the comic 
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
                 return rs.getDouble("average_rating");
             } else {
-                return 0.0; // Aucun rating trouvé
+                return 0.0; // No rating found
             }
         } catch (SQLException e) {
             e.printStackTrace();

@@ -2,11 +2,8 @@ package Model;
 
 import java.util.List;
 
-/**
- * SearchModel class
- * 
- * Classe pour représenter le modèle de recherche
- */
+/*Class to represent the search model
+*/
 public class SearchModel {
     private String searchText;
 	private List<Issue> issues;

@@ -31,7 +31,6 @@ import Controller.MainController;
 import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
-import View.Sections.CollectionPage;
 import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
@@ -42,7 +41,7 @@ import View.Utilities.SearchComboBox;
 public final class MainView extends JFrame {
 
     private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
-    private Button1 homeButton, collectionButton, newButton, searchButton, logoutButton;
+    private Button1 homeButton, collectionButton, tagsButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;
     private JLabel logoLabel, footerLabel;
@@ -54,28 +53,28 @@ public final class MainView extends JFrame {
 
     public MainView() {
 
-        // Initialisation de la fenêtre principale
+        // Initializing the main window
         setTitle("ZapComics");
         setSize(1200, 800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // Initialisation du layout principal
+        // Initializing the main layout
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);
 
-        // Initialisation des sections
+        // Initializing sections
         lastComicsSection = new LastComicsSection();
         marvelBannerSection = new MarvelBannerSection();
         collectionSection = new CollectionSection();
         recommendedSection = new RecommendedSection();
 
-        // Initialisation des pages et composants
+        // Initializing pages and components
         mainPanel = new JPanel();
         mainPanel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         mainPanel.setBackground(new Color(18, 18, 18));
 
-        // Configuration de l'en-tête (Header)
+        // Header
         headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(new Color(18, 18, 18));
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
@@ -89,23 +88,23 @@ public final class MainView extends JFrame {
         logoLabel = new JLabel(new ImageIcon(resizedImage));
         logoLabel.setBorder(BorderFactory.createEmptyBorder(0, 60, 0, 20));
 
-        // Onglets
+        // Tabs
         JPanel tabPanel = new JPanel();
         tabPanel.setBackground(new Color(18, 18, 18));
         homeButton = new Button1("Home");
-        newButton = new Button1("News");
+        tagsButton = new Button1("Tags");
         collectionButton = new Button1("My Collection");
         tabPanel.add(homeButton);
-        tabPanel.add(newButton);
+        tabPanel.add(tagsButton);
         tabPanel.add(collectionButton);
         tabPanel.add(Box.createVerticalStrut(40));
 
-        // Recherche
+        // Search
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
-        searchTypeComboBox = new SearchComboBox(new String[]{"Character", "Title"});
+        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
 
-        // Bouton de déconnexion
+        // logout button
         logoutButton = new Button1("Logout");
         searchField = new JTextField(20);
         searchButton = new Button1("Search");
@@ -115,13 +114,11 @@ public final class MainView extends JFrame {
         searchPanel.add(searchButton);
         searchPanel.add(logoutButton);
         searchPanel.add(Box.createVerticalStrut(40));
-
-        // Ajouter les composants à l'en-tête
         headerPanel.add(logoLabel, BorderLayout.WEST);
         headerPanel.add(tabPanel, BorderLayout.CENTER);
         headerPanel.add(searchPanel, BorderLayout.EAST);
 
-        // Configuration du pied de page (Footer)
+        // Footer
         footerPanel = new JPanel();
         footerPanel.setBackground(new Color(18, 18, 18));
         footerPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
@@ -131,8 +128,7 @@ public final class MainView extends JFrame {
         footerLabel.setFont(new Font("Arial", Font.PLAIN, 12));
 
         footerPanel.add(footerLabel);
-
-        // Ajouter l'en-tête et le pied de page dans la fenêtre
+   
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(headerPanel, BorderLayout.NORTH);
 
@@ -158,7 +154,7 @@ public final class MainView extends JFrame {
         gbc.gridy++;
         mainPanel.add(collectionSection.createCollectionSection(), gbc);
 
-        // Encapsuler dans un JScrollPane
+        // Wrap in a JScrollPane
         JScrollPane homePageScrollPane = new JScrollPane(mainPanel);
         homePageScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         homePageScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -167,34 +163,36 @@ public final class MainView extends JFrame {
         homePageScrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());
         homePageScrollPane.getHorizontalScrollBar().setUI(new CustomScrollBar());
 
-        // Ajouter la page d'accueil avec le JScrollPane
+        //Add the home page with the JScrollPane
         cardPanel.add(homePageScrollPane, "HomePage");
 
-        // Pages supplémentaires
-        collectionPage = new CollectionPage(); // Nouvelle instance de CollectionPage
+        // Additional pages
+        collectionPage = new CollectionView(); 
         cardPanel.add(collectionPage, "CollectionPage");
 
         searchResultsPage = new JPanel(new BorderLayout());
         searchResultsPage.add(new JLabel("Search Results"), BorderLayout.NORTH);
 
-        // Ajouter les pages
+        // Add pages 
         loginPage = new LoginView();
+        TagsView tagsPage = new TagsView();
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
+        cardPanel.add(tagsPage, "TagsPage");
         cardPanel.add(loginPage, "LoginPage");
 
-        // Ajouter aux composants principaux
+        // Add to the main components
         getContentPane().add(cardPanel, BorderLayout.CENTER);
         getContentPane().add(footerPanel, BorderLayout.SOUTH);
 
-        // Afficher la page de connexion
+        // Show the login page 
         showPage("LoginPage");
 
-        // Afficher la fenêtre
+        // Show window
         setVisible(true);
     }
 
-    // Méthode pour afficher une page spécifique dans le CardLayout
+    // Method to display a specific page in the CardLayout
     public void showPage(String pageName) {
         if ("LoginPage".equals(pageName)) {
             getContentPane().remove(headerPanel);
@@ -205,8 +203,8 @@ public final class MainView extends JFrame {
         revalidate();
         repaint();
     }
-
-    // Page de pré-chargement des comics     
+    
+    // Comics preloading page     
     public void showLoadingPage() {
         searchResultsPage.removeAll();
         searchResultsPage.setLayout(new BorderLayout());
@@ -229,6 +227,8 @@ public final class MainView extends JFrame {
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
     }
+    
+    //Method to update the window showing the results 
 
     public void updateSearchResults(String results, List<Issue> issueList, ComicCharacter character, MainController controller) {
         searchResultsPage.removeAll();
@@ -305,8 +305,7 @@ public final class MainView extends JFrame {
 
         searchResultsPage.revalidate();
         searchResultsPage.repaint();
-
-        // Charger les résultats des issues dans un SwingWorker
+    
         new SwingWorker<Void, JPanel>() {
             @Override
             protected Void doInBackground() throws Exception {
@@ -333,9 +332,12 @@ public final class MainView extends JFrame {
         }.execute();
     }
 
-    // Getters pour accéder aux composants
     public Button1 getHomeButton() {
         return homeButton;
+    }
+
+    public Button1 getTagsButton() {
+        return tagsButton;
     }
 
     public Button1 getCollectionButton() {
@@ -387,8 +389,8 @@ public final class MainView extends JFrame {
     }
     // Dans MainView
 
-    public CollectionPage getCollectionPage() {
-        return (CollectionPage) collectionPage;
+    public CollectionView getCollectionPage() {
+        return (CollectionView) collectionPage;
     }
 
 }

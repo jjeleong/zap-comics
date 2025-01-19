@@ -4,7 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-
+// Class to create the rating panel 
 public class StarRatingPanel extends JPanel {
     private int currentRating = 0;
     private final int starCount = 5;
@@ -24,11 +24,11 @@ public class StarRatingPanel extends JPanel {
         setLayout(new FlowLayout(FlowLayout.CENTER));
         setOpaque(false);
 
-        // Chargement des icônes
+        // Loading icons
         emptyStar = new ImageIcon("src/resources/empty_star.png");
         filledStar = new ImageIcon("src/resources/filled_star.png");
 
-        // Redimensionnement des icônes
+        // Resizing icons
         Image emptyImg = emptyStar.getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH);
         Image filledImg = filledStar.getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH);
         

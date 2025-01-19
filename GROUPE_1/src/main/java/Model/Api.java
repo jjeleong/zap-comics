@@ -27,18 +27,15 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-/**
- * Api class
- * 
- * Classe pour gérer les appels à l'API ComicVine
- */
+/* Class to handle ComicVine API calls
+*/
 public class Api {
     private static final String API_BASE_URL = "https://comicvine.gamespot.com/api";
     private static final String API_KEY = "505c68346738cb1294219f7950e0aa8f0cb15667";
     
-    // Executor pour gérer les appels asynchrones
-    // On utilise un pool de threads pour éviter de bloquer le thread principal
-    // On limite le nombre de threads à 20 ou au double du nombre de coeurs disponibles du processeur
+ // Executor to handle asynchronous calls
+ // We use a thread pool to avoid blocking the main thread
+ // We limit the number of threads to 20 or twice the number of available processor cores
     private final ExecutorService executor = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors() * 2, 20));
     private final HttpClient client = HttpClient.newBuilder()
             .executor(executor)
@@ -59,8 +56,8 @@ public class Api {
         }
     }
 
-    // Méthode pour rechercher les issues dans lesquelles apparaît un personnage
-    public CompletableFuture<CharacterIssuesResult> searchIssuesWithCharacterAppearance(String characterName, int resultLimit) {
+ // Method to search for issues in which a character appears
+    public CompletableFuture<CharacterIssuesResult> searchByCharacter(String characterName, int resultLimit) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 String encodedCharacterName = URLEncoder.encode(characterName, StandardCharsets.UTF_8.name());
@@ -133,6 +130,8 @@ public class Api {
         });
     }
     
+ // Method to process the raw api response for the ComicCharacter object  
+    
     private ComicCharacter processCharacterJson(JSONObject characterJson) {
         JSONObject firstAppearance = characterJson.optJSONObject("first_appeared_in_issue");
         String firstAppearanceId = (firstAppearance != null) ? firstAppearance.optString("id", "Unknown Issue ID") : "Unknown Issue ID";
@@ -148,6 +147,8 @@ public class Api {
                 imageUrl
         );
     }
+    
+ // Method processing the raw api response for the issue object
     
     private void processIssueCredits(JSONArray issueCredits, List<Issue> issues, int resultLimit) {
         int count = Math.min(issueCredits.length(), resultLimit);
@@ -170,7 +171,7 @@ public class Api {
         }
     }
 
-
+ // Method to search by comic title.
     
     public CompletableFuture<List<Issue>> searchByTitle(String title, int resultLimit) {
         return CompletableFuture.supplyAsync(() -> {
@@ -216,9 +217,10 @@ public class Api {
         }, executor);
     }
    
-
+    /* Method to remove images from issues in the case of character search.
+    * Indeed, the character search method does not return the image of the comics. So you have to call this method in addition
+    */
     public CompletableFuture<Void> addImageUrlsToIssues(List<Issue> issues) {
-        // Liste pour stocker tous les CompletableFuture
         List<CompletableFuture<Void>> futures = issues.stream()
             .map(issue -> CompletableFuture.runAsync(() -> {
                 try {                
@@ -252,8 +254,7 @@ public class Api {
     }
 
 
-
-    // Recherche des informations détaillées d'une issue
+ // Search for detailed information about an issue
     public Issue searchIssueById(String issueId) throws Exception {
         Issue issue = null;
 
@@ -321,8 +322,7 @@ public class Api {
     }
     
     
-    
-    // Recherche des 10 derniers comics ajoutés dans l'api
+ // Search for the last 10 comics added in the api
     public List<Issue> getLatestComics(int resultLimit) throws Exception {
         List<Issue> issues = new ArrayList<>();
       
@@ -362,14 +362,14 @@ public class Api {
     }
     
     
-    // Méthode permettant de rechercher des comics qui pourraient plaire à l'utilisateur 
+ // Method to search for comics that the user might like
     
     public CompletableFuture<List<Issue>> searchWithFilters(String character, String storyArc, String team, int resultLimit) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 List<Issue> allIssues = new ArrayList<>();
 
-                // Fonction effectuant les appels api 
+                // Function making the api calls
                 Function<String, List<Issue>> fetchIssues = (queryParam) -> {
                     try {
                         if (queryParam == null || queryParam.isEmpty()) {
@@ -414,7 +414,7 @@ public class Api {
                     }
                 };
 
-                // On effectue une requête pour chacun des champs 
+                // We perform a query for each of the fields
                 allIssues.addAll(fetchIssues.apply(character));
                 allIssues.addAll(fetchIssues.apply(storyArc));
                 allIssues.addAll(fetchIssues.apply(team));
@@ -429,7 +429,7 @@ public class Api {
     }
 
     
-    // Méthode permettant de retirer l'issue d'après dans le volume :     
+    // Method to remove the next issue in the volume:   
  
     public CompletableFuture<Issue> getNextIssueInVolume(Issue currentIssue) throws Exception {
         int currentIssueNumber = currentIssue.getNumberInVol();
@@ -471,11 +471,7 @@ public class Api {
         } else {
             throw new ApiException("HTTP Error: " + response.statusCode());
         }
-    }
-    
-    
-
-    
+    } 
 
 
 
@@ -498,16 +494,18 @@ public class Api {
         }
     }
     
+    // Main to test the methods of the class individually
+   
+    
     public static void main(String[] args) {
         Api api = new Api();
 
         try {
-        	/*
-            // Test searchIssuesWithCharacterAppearance
+        	
+            // Test searchByCharacter
             System.out.println("Testing searchIssuesWithCharacterAppearance...");
-            CharacterIssuesResult result = api.searchIssuesWithCharacterAppearance("Spider-Man", 5);
-            
-            // Récupération et affichage des informations du personnage
+            CharacterIssuesResult result = api.searchByCharacter("Spider-Man", 5).get();            
+ 
             ComicCharacter character = result.getCharacter();
             if (character != null) {
                 System.out.println("Character Info:");
@@ -519,8 +517,7 @@ public class Api {
             } else {
                 System.out.println("Character not found.");
             }
-
-            // Affichage des issues du personnage
+     
             List<Issue> characterIssues = result.getIssues();
             if (characterIssues.isEmpty()) {
                 System.out.println("No issues found for this character.");
@@ -529,8 +526,7 @@ public class Api {
                 for (Issue issue : characterIssues) {
                     System.out.println(issue);
                 }
-            }*/
-
+            }
             // Test searchByTitle
             System.out.println("\nTesting searchByTitle...");
             List<Issue> titleIssues = api.searchByTitle("Immortal Combat!", 5).get();
@@ -583,28 +579,11 @@ public class Api {
             	    null,
             	    "https://comicvine.gamespot.com/batman/4050-796/",
             	    "796"
-            	);
-            
-            
-            Issue issue2 = new Issue(
-            	    "39913",  // ID
-            	    "Immortal Combat!",  // Title
-            	    "https://comicvine.gamespot.com/a/uploads/original/0/4/35746-3824-39913-1-wonder-woman.jpg",  // Image URL
-            	    "No summary available",  // Description
-            	    LocalDate.parse("1994-11-12"),  // Date
-            	    "No summary available",  // Deck
-            	    91,  // Number in Volume
-            	    null,  // Team Credits
-            	    null,  // Character Credits
-            	    null,  // Story Arc Credits
-            	    "https://comicvine.gamespot.com/wonder-woman/4050-3824/",  // Site URL
-            	    "3824"  // Volume Name
-            	);
+            	);                   
 
             
-            Issue nextIssue = api.getNextIssueInVolume(issue2).get();
-            System.out.println(nextIssue);   	
-        	 
+            Issue nextIssue = api.getNextIssueInVolume(issue).get();
+            System.out.println(nextIssue);  
 
           
 
@@ -613,10 +592,6 @@ public class Api {
             e.printStackTrace();
         }
     }
-
-
-
-	
 
     
 }
