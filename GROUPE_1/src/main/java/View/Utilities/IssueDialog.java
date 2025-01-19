@@ -189,7 +189,7 @@ public class IssueDialog {
         List<String> tags = new ArrayList<>();
         int comicId = Integer.parseInt(issue.getId());
         // Liste des tags par défaut
-        List<String> defaultTags = Arrays.asList("");
+        List<String> defaultTags = Arrays.asList();
         // c'est les tags "qu'on voit"
 
         try {
