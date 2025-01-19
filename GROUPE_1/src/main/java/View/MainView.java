@@ -32,13 +32,13 @@ import Controller.SignUpApp;
 import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
-import View.Sections.CollectionPage;
 import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.CustomScrollBar;
 import View.Utilities.SearchComboBox;
+import View.Utilities.RoundedSearchField;
 
 public final class MainView extends JFrame {
 
@@ -107,11 +107,14 @@ public final class MainView extends JFrame {
         // Search
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         searchPanel.setBackground(new Color(18, 18, 18));
-        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title", "Tags" });
+        searchTypeComboBox = new SearchComboBox(new String[] { "Character", "Title" });
 
         // logout button
         logoutButton = new Button1("Logout");
-        searchField = new JTextField(20);
+        
+        searchField = new RoundedSearchField(20);
+        searchField.setBackground(Color.WHITE);
+        
         searchButton = new Button1("Search");
 
         searchPanel.add(searchTypeComboBox);
@@ -172,7 +175,7 @@ public final class MainView extends JFrame {
         cardPanel.add(homePageScrollPane, "HomePage");
 
         // Additional pages
-        collectionPage = new CollectionPage(); 
+        collectionPage = new CollectionView(); 
         cardPanel.add(collectionPage, "CollectionPage");
 
         searchResultsPage = new JPanel(new BorderLayout());
@@ -186,6 +189,7 @@ public final class MainView extends JFrame {
         signUpApp = new SignUpApp(signUpView, this);
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
+        cardPanel.add(tagsPage, "TagsPage");
         cardPanel.add(loginPage, "LoginPage");
         cardPanel.add(signUpPage, "SignUpPage");
 
@@ -344,6 +348,10 @@ public final class MainView extends JFrame {
         return homeButton;
     }
 
+    public Button1 getTagsButton() {
+        return tagsButton;
+    }
+
     public Button1 getCollectionButton() {
         return collectionButton;
     }
@@ -397,8 +405,8 @@ public final class MainView extends JFrame {
     }
     // Dans MainView
 
-    public CollectionPage getCollectionPage() {
-        return (CollectionPage) collectionPage;
+    public CollectionView getCollectionPage() {
+        return (CollectionView) collectionPage;
     }
 
 }

@@ -1,17 +1,20 @@
 package Controller;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import org.h2.tools.Server;
 
-import Controller.BDD.Collection;
-import Controller.BDD.User;
+import Model.BDD.Collection;
+import Model.BDD.User;
 
 public class MainBDD {
 
@@ -45,6 +48,39 @@ public class MainBDD {
 
             // Create tables if they do not exist
             createTables(conn);
+            List<String> defaultTags = Arrays.asList(
+                    "Action",
+                    "Adventure",
+                    "Fantasy",
+                    "Sci-Fi",
+                    "Superhero",
+                    "Mystery",
+                    "Comedy",
+                    "Horror",
+                    "Drama",
+                    "Romance",
+                    "Déjà lu",
+                    "Nouveauté",
+                    "À lire",
+                    "Favoris",
+                    "Recommandé",
+                    "Série",
+                    "Collector",
+                    "Indépendant",
+                    "Marvel",
+                    "DC",
+                    "Avengers",
+                    "Justice League",
+                    "X-Men",
+                    "Spider-Man",
+                    "Batman",
+                    "Superman",
+                    "Iron Man",
+                    "Wonder Woman",
+                    "En cours de lecture",
+                    "Terminé",
+                    "Possédé"
+            );
 
             // Try to create admin user
             if (!doesUserExist(conn, "admin")) {
@@ -52,6 +88,7 @@ public class MainBDD {
                 admin.addUser();
                 Collection newCollection = new Collection("My Collection", admin.getId(), new ArrayList<>());
                 newCollection.addCollection();
+                addDefaultTagsForUser(conn, admin.getId(), defaultTags);
                 System.out.println("Admin user created successfully");
             } else {
                 System.out.println("Admin user already exists");
@@ -60,11 +97,29 @@ public class MainBDD {
             if (!doesUserExist(conn, "bob")) {
                 User bob = new User("bob", "bob");
                 bob.addUser();
-                Collection newCollection = new Collection("My Collection", bob.getId(), new ArrayList<>());
-                newCollection.addCollection();
+                Collection myCollection = new Collection("My Collection", bob.getId(), new ArrayList<>());
+                Collection listeachat = new Collection("Liste d'achat", bob.getId(), new ArrayList<>());
+                Collection marvel = new Collection("Marvel", bob.getId(), new ArrayList<>());
+                myCollection.addCollection();
+                listeachat.addCollection();
+                marvel.addCollection();
+                addDefaultTagsForUser(conn, bob.getId(), defaultTags);
                 System.out.println("bob user created successfully");
             } else {
                 System.out.println("bob user already exists");
+            }
+
+            if (!doesUserExist(conn, "alice")) {
+                User alice = new User("alice", "alice");
+                alice.addUser();
+                Collection myCollection = new Collection("My Collection", alice.getId(), new ArrayList<>());
+                Collection listeachat = new Collection("Liste d'achat", alice.getId(), new ArrayList<>());
+                myCollection.addCollection();
+                listeachat.addCollection();
+                addDefaultTagsForUser(conn, alice.getId(), defaultTags);
+                System.out.println("alice user created successfully");
+            } else {
+                System.out.println("alice user already exists");
             }
 
             // Try to create test user
@@ -73,6 +128,7 @@ public class MainBDD {
                 testUser.addUser();
                 Collection newCollection = new Collection("My Collection", testUser.getId(), new ArrayList<>());
                 newCollection.addCollection();
+                addDefaultTagsForUser(conn, testUser.getId(), defaultTags);
                 System.out.println("Test user created successfully");
             } else {
                 System.out.println("Test user already exists");
@@ -123,12 +179,21 @@ public class MainBDD {
                 + "FOREIGN KEY (user_id) REFERENCES users(id), "
                 + "FOREIGN KEY (comic_id) REFERENCES comics(id))";
 
+        String createtagTable = "CREATE TABLE IF NOT EXISTS user_comic_tags ("
+                + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                + "user_id INT, "
+                + "comic_id INT, "
+                + "tag VARCHAR(255), "
+                + "FOREIGN KEY (user_id) REFERENCES users(id), "
+                + "FOREIGN KEY (comic_id) REFERENCES comics(id))";
+
         try (Statement stmt = conn.createStatement()) {
             stmt.executeUpdate(createComicsTable);
             stmt.executeUpdate(createUsersTable);
             stmt.executeUpdate(createCollectionTable);
             stmt.executeUpdate(createCollectionComicsTable);
             stmt.executeUpdate(createRatingsTable);
+            stmt.executeUpdate(createtagTable);
             System.out.println("Tables créées avec succès.");
         } catch (SQLException e) {
             System.err.println("Erreur lors de la création des tables : " + e.getMessage());
@@ -163,4 +228,56 @@ public class MainBDD {
     public static String getPassword() {
         return PASSWORD;
     }
+
+    private void addDefaultTagsForUser(Connection conn, int userId, List<String> defaultTags) {
+        try {
+            createDefaultComic(conn);
+            String insertTagQuery = "INSERT INTO user_comic_tags (user_id, comic_id, tag) VALUES (?, ?, ?)";
+
+            // Insert default tags for the user (set comic_id to 0 or another value for the default case)
+            for (String tag : defaultTags) {
+                try (PreparedStatement stmt = conn.prepareStatement(insertTagQuery)) {
+                    stmt.setInt(1, userId);
+                    stmt.setInt(2, -1);  // Assuming comic_id = 0 or another default comic ID (you can adjust this as needed)
+                    stmt.setString(3, tag);
+                    stmt.executeUpdate();
+                }
+            }
+
+            System.out.println("Default tags added for user " + userId);
+        } catch (SQLException e) {
+            System.err.println("Error adding default tags for user " + userId + ": " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void createDefaultComic(Connection conn) {
+        try {
+            // Vérifier si le comic par défaut avec ID = -1 existe déjà
+            String checkComicExistsQuery = "SELECT COUNT(*) FROM comics WHERE id = -1";
+            try (PreparedStatement stmt = conn.prepareStatement(checkComicExistsQuery)) {
+                ResultSet rs = stmt.executeQuery();
+                if (rs.next() && rs.getInt(1) == 0) {
+                    // Si le comic avec ID = -1 n'existe pas, le créer
+                    String insertComicQuery = "INSERT INTO comics (id, title, release_date, image_url, description, issue_number, deck) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement insertStmt = conn.prepareStatement(insertComicQuery)) {
+                        insertStmt.setInt(1, -1);
+                        insertStmt.setString(2, "Default Comic");
+                        insertStmt.setDate(3, Date.valueOf("2025-01-01")); // Date de sortie générique
+                        insertStmt.setString(4, ""); // Pas d'URL d'image pour ce comic par défaut
+                        insertStmt.setString(5, ""); // Pas de description
+                        insertStmt.setInt(6, 1);  // Numéro d'édition générique
+                        insertStmt.setString(7, ""); // Pas de texte supplémentaire
+                        insertStmt.executeUpdate();
+                        System.out.println("Default comic created with ID -1");
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error creating default comic: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
 }

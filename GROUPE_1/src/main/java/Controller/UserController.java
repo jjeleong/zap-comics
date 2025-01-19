@@ -1,4 +1,4 @@
-package Controller.BDD;
+package Controller;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -8,33 +8,36 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import Controller.BDD.ComicDAO;
+import Model.BDD.Collection;
+import View.CollectionView;
 import View.MainView;
-import View.Sections.CollectionPage;
+
 /*This class manages the current user's session, including their ID,
  *  collections, database connection, and interactions with the view.
  */
-public class CurrentUser {
+public class UserController {
 
-    private static CurrentUser instance;
+    private static UserController instance;
     private int userId;
     private List<Integer> collectionIds;
     private Connection connection;
     private MainView view;
 
-    private CurrentUser() {
+    private UserController() {
         collectionIds = new ArrayList<>();
     }
 
-    public static CurrentUser getInstance() {
+    public static UserController getInstance() {
         if (instance == null) {
-            instance = new CurrentUser();
+            instance = new UserController();
         }
         return instance;
     }
 
-    public static CurrentUser getInstance(MainView view) {
+    public static UserController getInstance(MainView view) {
         if (instance == null) {
-            instance = new CurrentUser();
+            instance = new UserController();
         }
         instance.view = view;
         return instance;
@@ -43,7 +46,7 @@ public class CurrentUser {
     public void setUserId(int userId) {
         this.userId = userId;
         // Charger les collections de l'utilisateur
-        this.collectionIds = CurrentUser.getCollectionIdsForUser(this.getConnection(), userId);
+        this.collectionIds = UserController.getCollectionIdsForUser(this.getConnection(), userId);
     }
 
     public int getUserId() {
@@ -109,7 +112,7 @@ public class CurrentUser {
     }
 
     public void refreshCollectionComics() {
-        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+        CollectionView collectionPage = (CollectionView) view.getCollectionPage();
         if (collectionPage != null) {
             try {
                 collectionPage.selectCollection(collectionPage.getSelectedCollection());
@@ -118,9 +121,9 @@ public class CurrentUser {
             }
         }
     }
-    
+
     public void refreshCollectionPage() {
-        CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
+        CollectionView collectionPage = (CollectionView) view.getCollectionPage();
 
         if (collectionPage == null) {
             return;
@@ -134,14 +137,15 @@ public class CurrentUser {
         }
         collectionPage.revalidate();
         collectionPage.repaint();
-    }   
+    }
 
-    public void deleteComic(String comicId) {
+    public void deleteComic(String comicId, String collectionName) {
         try {
-            ComicDAO.deleteComic(this.getConnection(), comicId);
+            ComicDAO.deleteComic(this.getConnection(), comicId, collectionName);
         } catch (SQLException e) {
             e.printStackTrace();
         }
         refreshCollectionComics();
     }
+
 }

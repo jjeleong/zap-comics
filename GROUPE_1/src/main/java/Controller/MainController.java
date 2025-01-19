@@ -11,16 +11,15 @@ import java.util.concurrent.Executors;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-import Controller.BDD.CurrentUser;
 import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
 import Model.Issue;
 import Model.SearchModel;
+import View.CollectionView;
 import View.LoginView;
 import View.SignUpView;
 import View.MainView;
-import View.Sections.CollectionPage;
 import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.IssueDialog;
@@ -32,7 +31,7 @@ public class MainController {
     private SearchModel model;
     private MainView view;
     private Api api;
-    private CurrentUser userController;
+    private UserController userController;
     private ExecutorService executor = Executors.newFixedThreadPool(3);
     private LoginView loginView;
     private LoginApp loginApp;
@@ -56,10 +55,14 @@ public class MainController {
             view.showPage("HomePage");
         });
 
+        this.view.getTagsButton().addActionListener((ActionEvent e) -> {
+            view.showPage("TagsPage");
+        });
+
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
             userController.getConnection();
 
-            CollectionPage collectionPage = view.getCollectionPage();
+            CollectionView collectionPage = view.getCollectionPage();
             userController.refreshCollectionPage();
             try {
 				collectionPage.selectCollection("My Collection");
@@ -70,7 +73,7 @@ public class MainController {
         });
 
         this.view.getLogoutButton().addActionListener((ActionEvent e) -> {
-            CurrentUser.getInstance().logout();
+            UserController.getInstance().logout();
             loginView.resetFields();
             view.showPage("LoginPage");
         });
@@ -112,8 +115,8 @@ public class MainController {
                     case "Title" -> {
                         List<Issue> issues = api.searchByTitle(searchText, 20).get();
                         result = new CharacterIssuesResult(null, issues);
-                    }
-                }
+                } 
+            }
 
                 final ComicCharacter character;
                 final List<Issue> issues;
