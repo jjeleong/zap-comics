@@ -3,6 +3,10 @@ package View.Sections;
 import javax.swing.*;
 import java.awt.*;
 import javax.swing.border.EmptyBorder;
+
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,11 +15,15 @@ public class TagsPage extends JPanel {
     private List<String> tags;
     private List<JPanel> tagPanels;
     private JButton addButton, editButton, deleteButton;
+    private JPanel selectedTagPanel;
     
     
     public TagsPage() {
         setLayout(new BorderLayout());
         setBackground(new Color(18, 18, 18));
+
+        tags = new ArrayList<>();
+        tagPanels = new ArrayList<>();
         
         // Title
         JLabel titleLabel = new JLabel("Tags List");
@@ -28,12 +36,6 @@ public class TagsPage extends JPanel {
         tagsFlowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         tagsFlowPanel.setBackground(new Color(18, 18, 18));
         
-        // Wrap tagsFlowPanel in a ScrollPane
-        JScrollPane scrollPane = new JScrollPane(tagsFlowPanel);
-        scrollPane.setBackground(new Color(18, 18, 18));
-        scrollPane.setBorder(null);
-        scrollPane.getViewport().setBackground(new Color(18, 18, 18));
-        
         // Buttons Panel
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         buttonsPanel.setBackground(new Color(18, 18, 18));
@@ -41,31 +43,21 @@ public class TagsPage extends JPanel {
         addButton = createButton("Add Tag");
         editButton = createButton("Edit Tag");
         deleteButton = createButton("Delete Tag");
-        
         buttonsPanel.add(addButton);
         buttonsPanel.add(editButton);
         buttonsPanel.add(deleteButton);
         
         // Add components
         add(titleLabel, BorderLayout.NORTH);
-        add(scrollPane, BorderLayout.CENTER);
+        add(new JScrollPane(tagsFlowPanel), BorderLayout.CENTER);
         add(buttonsPanel, BorderLayout.SOUTH);
-        
-        // Initialize tags and create UI
-        tags = new ArrayList<>();
-        addInitialTags();
         
         // Add listeners
         addButton.addActionListener(e -> addTag());
         editButton.addActionListener(e -> editTag());
         deleteButton.addActionListener(e -> deleteTag());
-    }
-    
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-        button.setBackground(new Color(50, 50, 50));
-        button.setForeground(Color.WHITE);
-        return button;
+
+        addInitialTags();
     }
     
     private void addInitialTags() {
@@ -91,40 +83,75 @@ public class TagsPage extends JPanel {
             addTagToPanel(tag);
             tags.add(tag);
         }
+        revalidate();
+        repaint();
+    }
+
+    private JButton createButton(String text) {
+        JButton button = new JButton(text);
+        button.setBackground(new Color(50, 50, 50));
+        button.setForeground(Color.WHITE);
+        return button;
     }
     
     private void addTagToPanel(String tagText) {
         JPanel tagPanel = createTagPanel(tagText);
+        tagPanels.add(tagPanel);
         tagsFlowPanel.add(tagPanel);
         tagsFlowPanel.revalidate();
         tagsFlowPanel.repaint();
     }
     
     private JPanel createTagPanel(String tagText) {
-        JPanel tagPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2));
-        tagPanel.setBackground(new Color(50, 50, 50));
-        tagPanel.setBorder(new EmptyBorder(5, 10, 5, 10));
+        JPanel tagPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2)) {
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getBackground());
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 15, 15);
+            g2.dispose();
+        }
+    };
+    
+    tagPanel.setBackground(new Color(50, 50, 50));
+    tagPanel.setOpaque(false);
+    tagPanel.setBorder(new EmptyBorder(5, 10, 5, 10));
+    
+    JLabel tagLabel = new JLabel(tagText);
+    tagLabel.setForeground(Color.WHITE);
+    tagPanel.add(tagLabel);
+    
+    tagPanel.addMouseListener(new MouseAdapter() {
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            selectTag(tagPanel);
+        }
+    });
+    
+    return tagPanel;
+}
+
+    private void selectTag(JPanel tagPanel) {
+        if (selectedTagPanel != null) {
+            selectedTagPanel.setBackground(new Color(50, 50, 50));
+        }
         
-        // Make the panel rounded using a custom panel
-        tagPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getBackground());
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 15, 15);
-                g2.dispose();
+        selectedTagPanel = tagPanel;
+        tagPanel.setBackground(new Color(70, 130, 180));
+        repaint(); 
+    }
+    
+    public String getSelectedTag() {
+        if (selectedTagPanel != null) {
+            Component[] components = selectedTagPanel.getComponents();
+            for (Component c : components) {
+                if (c instanceof JLabel) {
+                    return ((JLabel) c).getText();
+                }
             }
-        };
-        tagPanel.setBackground(new Color(50, 50, 50));
-        tagPanel.setOpaque(false);
-        
-        JLabel label = new JLabel(tagText);
-        label.setForeground(Color.WHITE);
-        label.setFont(new Font("Arial", Font.PLAIN, 12));
-        tagPanel.add(label);
-        
-        return tagPanel;
+        }
+        return null;
     }
     
     private void addTag() {
