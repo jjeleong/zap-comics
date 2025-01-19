@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.ArrayList;
 import javax.swing.border.LineBorder;
 
+/**
+ * TagsPanel displays and manages a list of tags. It allows users to view current tags, add new tags from a predefined list, 
+ * or create new tags through a popup interface.
+ */
 
 public class TagsPanel extends JPanel {
 
@@ -22,6 +26,7 @@ public class TagsPanel extends JPanel {
         updateTagsPanel();
     }
 
+    // Set up the UI components
     private void setupUI() {
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
@@ -40,6 +45,7 @@ public class TagsPanel extends JPanel {
         add(tagsPanel, BorderLayout.CENTER);
     }
 
+    // Initialize the tags
     private void initializeTags() {
         currentTags.add("Action");
         currentTags.add("Adventure");
@@ -52,6 +58,7 @@ public class TagsPanel extends JPanel {
         existingTags.add("DC");
     }
 
+    // Create a tag label
     private JPanel createTagLabel(String tag) {
         JPanel tagPanel = new JPanel();
         tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
@@ -69,10 +76,10 @@ public class TagsPanel extends JPanel {
         return tagPanel;
     }
 
+    // Update the tags panel
     private void updateTagsPanel() {
         tagsPanel.removeAll();
 
-        // Add all current tags
         for (String tag : currentTags) {
             JPanel tagBox = createTagLabel(tag);
             tagsPanel.add(tagBox);
@@ -81,11 +88,11 @@ public class TagsPanel extends JPanel {
         JButton addTagButton = createAddTagButton();
         tagsPanel.add(addTagButton);
 
-        // Revalidate and repaint after changes
         tagsPanel.revalidate();
         tagsPanel.repaint();
     }
 
+    // Create the add tag button
     private JButton createAddTagButton() {
         JButton addButton = new JButton("+");
         addButton.setPreferredSize(new Dimension(30, 30));
@@ -99,6 +106,7 @@ public class TagsPanel extends JPanel {
         return addButton;
     }
 
+    // Show the tag selection popup
     private void showTagSelectionPopup() {
         JPopupMenu popup = new JPopupMenu();
         popup.setBackground(Color.DARK_GRAY);
@@ -164,6 +172,7 @@ public class TagsPanel extends JPanel {
         popup.show(this, 0, 0);
     }
 
+    // Update the popup menu
     private void updatePopupMenu(JPopupMenu popup, JTextField searchField, JButton createButton) {
         String query = searchField.getText().toLowerCase();
         for (Component comp : popup.getComponents()) {
