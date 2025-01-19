@@ -16,6 +16,7 @@ import Model.Api;
 import Model.CharacterIssuesResult;
 import Model.ComicCharacter;
 import Model.Issue;
+import Model.IssueImageAssigner;
 import Model.SearchModel;
 import View.LoginView;
 import View.MainView;
@@ -103,7 +104,8 @@ public class MainController {
                     result = api.searchByCharacter(searchText, 20).get();
 
                     if (result != null && result.getIssues() != null) {
-                        api.addImageUrlsToIssues(result.getIssues()).get();
+                        //api.addImageUrlsToIssues(result.getIssues()).get();
+                    	IssueImageAssigner.assignImagesToIssues(result.getIssues());
                     } else if ("Title".equals(searchType)) {
                         List<Issue> issues = api.searchByTitle(searchText, 20).get();
                         result = new CharacterIssuesResult(null, issues);
