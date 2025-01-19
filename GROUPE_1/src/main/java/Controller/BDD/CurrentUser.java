@@ -10,6 +10,7 @@ import java.util.List;
 
 import View.MainView;
 import View.Sections.CollectionPage;
+
 /*This class manages the current user's session, including their ID,
  *  collections, database connection, and interactions with the view.
  */
@@ -118,7 +119,7 @@ public class CurrentUser {
             }
         }
     }
-    
+
     public void refreshCollectionPage() {
         CollectionPage collectionPage = (CollectionPage) view.getCollectionPage();
 
@@ -134,14 +135,15 @@ public class CurrentUser {
         }
         collectionPage.revalidate();
         collectionPage.repaint();
-    }   
+    }
 
-    public void deleteComic(String comicId) {
+    public void deleteComic(String comicId, String collectionName) {
         try {
-            ComicDAO.deleteComic(this.getConnection(), comicId);
+            ComicDAO.deleteComic(this.getConnection(), comicId, collectionName);
         } catch (SQLException e) {
             e.printStackTrace();
         }
         refreshCollectionComics();
     }
+
 }

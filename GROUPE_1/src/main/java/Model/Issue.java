@@ -38,7 +38,7 @@ public class Issue {
     private List<String> storyArcCredits;
     private String site_url;
     private String volume;
-    private List<String> tags;  
+    private List<String> tags;
 
     public Issue(String id, String title, String imageUrl, String description, LocalDate date,
             String deck, Integer numberInVol,
@@ -165,9 +165,8 @@ public class Issue {
     public JPanel createThumbnail() {
         return createThumbnail(null);
     }
-    
- // Method to create the comic display thumbnail
 
+    // Method to create the comic display thumbnail
     public JPanel createThumbnail(MainController controller) {
         RoundedPanel thumbnail = new RoundedPanel(40, Color.DARK_GRAY);
         thumbnail.setLayout(new BorderLayout());
@@ -217,7 +216,7 @@ public class Issue {
         return thumbnail;
     }
 
-    public JPanel createThumbnailCollection(MainController controller) {
+    public JPanel createThumbnailCollection(MainController controller, String collectionName) {
         RoundedPanel thumbnail = new RoundedPanel(40, Color.DARK_GRAY);
         thumbnail.setLayout(new BorderLayout());
         thumbnail.setPreferredSize(new Dimension(150, 250));
@@ -256,7 +255,7 @@ public class Issue {
         deleteButton.addActionListener(e -> {
             try {
                 CurrentUser currentUser = CurrentUser.getInstance();
-                currentUser.deleteComic(this.id);
+                currentUser.deleteComic(this.id, collectionName);
             } catch (Exception e1) {
                 e1.printStackTrace();
             }

@@ -10,6 +10,7 @@ import java.util.List;
 
 import Model.Issue;
 //Class to handle saving and retrieving comics in the database.
+
 public class ComicDAO {
 
     // Check if comic exists by ID
@@ -22,21 +23,40 @@ public class ComicDAO {
         }
     }
 
-    public static void deleteComic(Connection conn, String comicId) throws SQLException {
-        // Check if the comic exists before deleting it
+    public static void deleteComic(Connection conn, String comicId, String collectionName) throws SQLException {
+        // Vérifier si le comic existe avant de continuer
         if (!comicExists(conn, comicId)) {
             System.out.println("Comic avec l'ID " + comicId + " n'existe pas dans la base de données.");
             return;
         }
 
-        // Delete comic from collection_comics link table
-        String deleteCollectionQuery = "DELETE FROM collection_comics WHERE comic_id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
-            stmt.setInt(1, Integer.parseInt(comicId));
-            stmt.executeUpdate();
-            System.out.println("Comic supprimé de la collection_comics.");
+        // Obtenir l'ID de la collection à partir de son nom
+        String getCollectionIdQuery = "SELECT id FROM collection WHERE name = ?";
+        int collectionId;
+        try (PreparedStatement stmt = conn.prepareStatement(getCollectionIdQuery)) {
+            stmt.setString(1, collectionName);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    collectionId = rs.getInt("id");
+                } else {
+                    System.out.println("Collection avec le nom " + collectionName + " n'existe pas.");
+                    return;
+                }
+            }
         }
 
+        // Supprimer le comic de la table de liaison collection_comics pour cette collection uniquement
+        String deleteCollectionQuery = "DELETE FROM collection_comics WHERE comic_id = ? AND collection_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(deleteCollectionQuery)) {
+            stmt.setInt(1, Integer.parseInt(comicId));
+            stmt.setInt(2, collectionId);
+            int rowsDeleted = stmt.executeUpdate();
+            if (rowsDeleted > 0) {
+                System.out.println("Comic supprimé de la collection " + collectionName + ".");
+            } else {
+                System.out.println("Le comic n'était pas présent dans cette collection.");
+            }
+        }
     }
 
     // Save a comic from an Issue object
