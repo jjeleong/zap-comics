@@ -236,6 +236,13 @@ public class SignUpView extends JPanel {
         return button;
     }
 
+    public void clearFields() {
+        usernameField.setText("");
+        passwordField.setText("");
+        confirmPasswordField.setText("");
+        emailField.setText("");
+    }
+
     public JTextField getUsernameField() {
         return usernameField;
     }
