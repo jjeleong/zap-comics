@@ -569,7 +569,7 @@ public class IssueDialog {
             if (!newTag.isEmpty() && !existingTags.contains(newTag)) {
                 existingTags.add(newTag);
                 currentTags.add(newTag);
-                updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                updateTagsPanel(tagsPanel, currentTags, addTagButton, comicId);
                 try {
                     userComicTagsDAO.addTag(userId, comicId, newTag); // Ajout à la base de données
                 } catch (SQLException ex) {

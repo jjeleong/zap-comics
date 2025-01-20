@@ -18,6 +18,11 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -29,6 +34,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicSplitPaneDivider;
@@ -54,6 +61,11 @@ public class CollectionView extends JPanel {
     private List<String> collections;
     // private List<JPanel> comicPanels;
     private String selectedCollection;
+
+    // Multithreading
+    private ExecutorService currentExecutor;
+    private volatile boolean isLoadingCancelled = false;
+    private String currentlyLoadingCollection = null;
 
     
     public CollectionView() {
@@ -218,7 +230,7 @@ public class CollectionView extends JPanel {
             //Action when clicking on a collection
             collectionButton.addActionListener(e -> {
                 try {
-                    selectCollection(collectionName);
+                    selectCollection(collectionName, false);
                 } catch (SQLException e1) {
                     System.err.println("Error while selecting collection: " + e1.getMessage());
                 }
@@ -322,75 +334,173 @@ public class CollectionView extends JPanel {
         }
     }
 
-    public void selectCollection(String collectionName) throws SQLException {
+    public void selectCollection(String collectionName, boolean isDeleteRefresh) throws SQLException {
+        // Cancel any ongoing loading
+        if (currentExecutor != null && !currentExecutor.isShutdown()) {
+            isLoadingCancelled = true;
+            currentExecutor.shutdownNow();
+        }
+        
+        isLoadingCancelled = false;
+        currentlyLoadingCollection = collectionName;
         selectedCollection = collectionName;
-
-        // Updating the selected collection panel
         selectedCollectionPanel.removeAll();
-
+    
         // Title of the collection
         JLabel collectionTitle = new JLabel(collectionName);
         collectionTitle.setFont(new Font("Arial", Font.BOLD, 20));
         collectionTitle.setForeground(Color.WHITE);
         collectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
-
-        //Retrieving the collection ID
-        int userId = UserController.getInstance().getUserId();
-        int collectionId = Collection.getCollectionId(collectionName, userId);
-
-        //Connection obtained from CurrentUser
-        Connection conn = UserController.getInstance().getConnection();
-
-        // Collect comics for this collection
-        List<Issue> collectionComics = ComicDAO.getComicsByCollection(conn, collectionId);
-
-        if (collectionComics.isEmpty()) {
-            // Create a panel for the message "Collection Vide"
-            JPanel emptyPanel = new JPanel(new GridBagLayout());
-            emptyPanel.setBackground(new Color(18, 18, 18));
-
-            JLabel emptyLabel = new JLabel("The collection is empty");
-            emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
-            emptyLabel.setForeground(Color.WHITE);
-
-            emptyPanel.add(emptyLabel);
-
-            selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-            selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
-        } else {
-            // Comic grid if collection is not empty
-            JPanel comicsGrid = new JPanel(new GridLayout(0, 4, 10, 10));
-            comicsGrid.setBackground(new Color(18, 18, 18));
-
-            for (Issue comic : collectionComics) {
-                JPanel comicPanel = comic.createThumbnailCollection(null, collectionName);
-
-                // Ajoutez un MouseListener pour ouvrir le dialog au clic sur un comic
-                comicPanel.addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseClicked(MouseEvent e) {
-
-                        IssueDialog issueDialog = new IssueDialog(null, UserController.getInstance().getUserId());
-                        issueDialog.showIssueDetailsInDialog(comic);
-
-                    }
-                }
-                );
-
-                comicsGrid.add(comicPanel);
-            }
-
-            JScrollPane scrollPane = new JScrollPane(comicsGrid);
-            scrollPane.setBorder(null);
-            scrollPane.getViewport().setBackground(new Color(18, 18, 18));
-            scrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());            
-            selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
-            selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
+        selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+    
+        // Only show loading indicator if not refreshing after delete
+        if (!isDeleteRefresh) {
+            JPanel loadingPanel = new JPanel(new GridBagLayout());
+            loadingPanel.setBackground(new Color(18, 18, 18));
+            JLabel loadingLabel = new JLabel("Loading comics...");
+            loadingLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+            loadingLabel.setForeground(Color.WHITE);
+            loadingPanel.add(loadingLabel);
+            selectedCollectionPanel.add(loadingPanel, BorderLayout.CENTER);
+            selectedCollectionPanel.revalidate();
+            selectedCollectionPanel.repaint();
         }
 
-        selectedCollectionPanel.revalidate();
-        selectedCollectionPanel.repaint();
+        new SwingWorker<List<Issue>, Boolean>() {
+            @Override
+            protected List<Issue> doInBackground() throws Exception {
+                if (isLoadingCancelled) return new ArrayList<>();
+                
+                int userId = UserController.getInstance().getUserId();
+                int collectionId = Collection.getCollectionId(collectionName, userId);
+                Connection conn = UserController.getInstance().getConnection();
+                List<Issue> comics = ComicDAO.getComicsByCollection(conn, collectionId);
+                
+                if (comics.isEmpty()) {
+                    publish(true);
+                }
+                return comics;
+            }
+
+            @Override
+            protected void process(List<Boolean> chunks) {
+                if (isLoadingCancelled) return;
+                if (!chunks.isEmpty() && chunks.get(0)) {
+                    showEmptyCollectionMessage();
+                }
+            }
+
+            private void showEmptyCollectionMessage() {
+                selectedCollectionPanel.removeAll();
+                JPanel emptyPanel = new JPanel(new GridBagLayout());
+                emptyPanel.setBackground(new Color(18, 18, 18));
+                JLabel emptyLabel = new JLabel("The collection is empty");
+                emptyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+                emptyLabel.setForeground(Color.WHITE);
+                emptyPanel.add(emptyLabel);
+                selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+                selectedCollectionPanel.add(emptyPanel, BorderLayout.CENTER);
+                selectedCollectionPanel.revalidate();
+                selectedCollectionPanel.repaint();
+            }
+
+            @Override
+            protected void done() {
+                if (isLoadingCancelled) return;
+                
+                try {
+                    List<Issue> collectionComics = get();
+                    if (!collectionName.equals(currentlyLoadingCollection)) return;
+
+                    if (collectionComics.isEmpty()) {
+                        showEmptyCollectionMessage();
+                    } else {
+                        loadComicThumbnails(collectionComics, collectionName);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    showErrorMessage("Error loading comics: " + e.getMessage());
+                }
+            }
+
+            private void loadComicThumbnails(List<Issue> collectionComics, String collectionName) {
+                JPanel comicsGrid = new JPanel(new GridLayout(0, 4, 10, 10));
+                comicsGrid.setBackground(new Color(18, 18, 18));
+
+                currentExecutor = Executors.newFixedThreadPool(
+                    Math.min(collectionComics.size(), Runtime.getRuntime().availableProcessors())
+                );
+
+                List<CompletableFuture<JPanel>> futures = collectionComics.stream()
+                    .map(comic -> CompletableFuture.supplyAsync(() -> {
+                        if (isLoadingCancelled) return null;
+                        try {
+                            JPanel comicPanel = comic.createThumbnailCollection(null, collectionName);
+                            if (comicPanel != null) {
+                                comicPanel.addMouseListener(createComicClickListener(comic));
+                            }
+                            return comicPanel;
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            return null;
+                        }
+                    }, currentExecutor))
+                    .collect(Collectors.toList());
+
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .orTimeout(30, TimeUnit.SECONDS)
+                    .thenAccept(v -> {
+                        if (!isLoadingCancelled) {
+                            futures.stream()
+                                .map(CompletableFuture::join)
+                                .filter(panel -> panel != null)
+                                .forEach(comicsGrid::add);
+                            
+                            SwingUtilities.invokeLater(() -> {
+                                if (!isLoadingCancelled) {
+                                    selectedCollectionPanel.removeAll();
+                                    selectedCollectionPanel.add(collectionTitle, BorderLayout.NORTH);
+                                    JScrollPane scrollPane = new JScrollPane(comicsGrid);
+                                    scrollPane.setBorder(null);
+                                    scrollPane.getViewport().setBackground(new Color(18, 18, 18));
+                                    scrollPane.getVerticalScrollBar().setUI(new CustomScrollBar());
+                                    selectedCollectionPanel.add(scrollPane, BorderLayout.CENTER);
+                                    selectedCollectionPanel.revalidate();
+                                    selectedCollectionPanel.repaint();
+                                }
+                            });
+                        }
+                    })
+                    .exceptionally(throwable -> {
+                        showErrorMessage("Error loading thumbnails: " + throwable.getMessage());
+                        return null;
+                    });
+                
+                currentExecutor.shutdown();
+            }
+
+            private MouseAdapter createComicClickListener(Issue comic) {
+                return new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        IssueDialog issueDialog = new IssueDialog(null, 
+                            UserController.getInstance().getUserId());
+                        issueDialog.showIssueDetailsInDialog(comic);
+                    }
+                };
+            }
+
+            private void showErrorMessage(String message) {
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(selectedCollectionPanel, 
+                        message,
+                        "Error", 
+                        JOptionPane.ERROR_MESSAGE);
+                });
+            }
+        }.execute();
     }
+
 
     public class WrapLayout extends FlowLayout {
 
@@ -456,6 +566,13 @@ public class CollectionView extends JPanel {
             }
             dim.height += rowHeight;
         }
+    }
+
+    public void clearCollections() {
+        collections.clear();
+        collectionListPanel.removeAll();
+        selectedCollectionPanel.removeAll();
+        selectedCollection = null;
     }
 
     public Button1 getAddButton() {
