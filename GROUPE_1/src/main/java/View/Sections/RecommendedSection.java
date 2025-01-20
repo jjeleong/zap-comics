@@ -67,7 +67,7 @@ public class RecommendedSection {
                     @Override
                     protected void done() {
                      
-                        System.out.println("Tous les comics sont chargés !");
+                        System.out.println("All comics are loaded !");
                     }
                 }.execute(); 
             }

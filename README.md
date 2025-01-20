@@ -33,6 +33,8 @@ The goal of this project is to create an application that allows the user to sea
 
 - Add comics to my favorites or to my purchase list
 
+-  Create an account
+
 
 
 ## Other features to be added 
@@ -43,7 +45,6 @@ that I have finished reading
 
 - Have reading recommendations based on my library
 
--  Create an account
 ## The team 
 
 <a href="https://devops.telecomste.fr/han.matheo">

@@ -14,7 +14,7 @@ public class RatingDAO {
         Connection conn = UserController.getInstance().getConnection();
         // Check if the rating is valid 
         if (rating < 1 || rating > 5) {
-            System.out.println("La note doit être comprise entre 1 et 5.");
+            System.out.println("The rating must be between 1 and 5.");
             return;
         }
 
@@ -25,7 +25,7 @@ public class RatingDAO {
             stmt.setInt(2, comicId); // ID of the comic
             stmt.setInt(3, rating);  // The given rate 
             stmt.executeUpdate();     // Execution of the request
-            System.out.println("Note ajoutée avec succès pour le comic " + comicId);
+            System.out.println("Note added successfully for the comic " + comicId);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -67,7 +67,7 @@ public class RatingDAO {
     // Update an existent rating 
     public void updateRating(int userId, int comicId, int rating) {
         if (rating < 1 || rating > 5) {
-            System.out.println("La note doit être comprise entre 1 et 5.");
+            System.out.println("The rating must be between 1 and 5.");
             return;
         }
 
@@ -81,7 +81,7 @@ public class RatingDAO {
             int rowsAffected = stmt.executeUpdate();
 
             if (rowsAffected > 0) {
-                System.out.println("Note mise à jour avec succès pour le comic " + comicId);
+                System.out.println("Note successfully updated for the comic" + comicId);
             }
         } catch (SQLException e) {
             e.printStackTrace();
