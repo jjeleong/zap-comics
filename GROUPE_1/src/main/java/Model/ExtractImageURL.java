@@ -30,10 +30,10 @@ public class ExtractImageURL {
             if (imageElement != null) {
                 return imageElement.attr("src");
             } else {
-                return "Image non trouvée !";
+                return "Image not found !";
             }
         } catch (Exception e) {
-            return "Erreur lors de l'extraction : " + e.getMessage();
+            return "Erreur during extraction : " + e.getMessage();
         }
     }
 
@@ -57,7 +57,7 @@ public class ExtractImageURL {
 
         } catch (Exception e) {
             e.printStackTrace();
-            return List.of("Erreur lors de l'exécution des tâches.");
+            return List.of("Error executing tasks.");
         } finally {        
             executorService.shutdown();
         }
@@ -80,7 +80,7 @@ public class ExtractImageURL {
 
 
         for (String imageUrl : imageUrls) {
-            System.out.println("URL de l'image : " + imageUrl);
+            System.out.println("Image's URL: " + imageUrl);
         }
     }
 }

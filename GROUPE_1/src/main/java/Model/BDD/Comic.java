@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import Controller.UserController;
-
+// Classe modeling a comic 
 public class Comic {
 
     private int id;
@@ -125,10 +125,10 @@ public class Comic {
             ResultSet rs = stmt.getGeneratedKeys();
             if (rs.next()) {
                 this.id = rs.getInt(1);
-                System.out.println("Comic ajouté avec succès : " + title + " (ID : " + this.id + ")");
+                System.out.println("Comic successfully added : " + title + " (ID : " + this.id + ")");
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de l'ajout du comic : " + title);
+            System.err.println("Error while loading comic : " + title);
             e.printStackTrace();
         }
     }

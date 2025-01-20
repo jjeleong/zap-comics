@@ -34,7 +34,7 @@ public class Collection {
             checkStmt.setInt(2, userId);
             try (ResultSet rs = checkStmt.executeQuery()) {
                 if (rs.next()) {
-                    System.out.println("La collection existe déjà.");
+                    System.out.println("The collection already exists.");
                     return;
                 }
             }
@@ -51,9 +51,9 @@ public class Collection {
                 }
             }
 
-            System.out.println("Collection ajoutée avec succès.");
+            System.out.println("Collection successfully added.");
         } catch (SQLException e) {
-            System.err.println("Erreur lors de l'ajout de la collection : " + e.getMessage());
+            System.err.println("Error while adding to collection : " + e.getMessage());
         }
     }
 
@@ -68,7 +68,7 @@ public class Collection {
                 checkStmt.setInt(1, comicId);
                 ResultSet rs = checkStmt.executeQuery();
                 if (rs.next() && rs.getInt(1) == 0) {
-                    System.err.println("Comic avec l'ID " + comicId + " n'existe pas. Ignoré.");
+                    System.err.println("Comic with ID:  " + comicId + " doesn't exist. Ignored.");
                     return;
                 }
             }
@@ -79,7 +79,7 @@ public class Collection {
                 checkCollectionStmt.setInt(2, comicId);
                 ResultSet rs = checkCollectionStmt.executeQuery();
                 if (rs.next() && rs.getInt(1) > 0) {
-                    System.out.println("Comic avec l'ID " + comicId + " est déjà dans la collection.");
+                    System.out.println("Comic with ID :  " + comicId + " already in the collection.");
                     return;
                 }
             }
@@ -89,10 +89,10 @@ public class Collection {
                 insertStmt.setInt(1, collectionId);
                 insertStmt.setInt(2, comicId);
                 insertStmt.executeUpdate();
-                System.out.println("Comic avec l'ID " + comicId + " ajouté à la collection.");
+                System.out.println("Comic with ID " + comicId + " added to the collection.");
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de l'ajout du comic avec l'ID " + comicId + " : " + e.getMessage());
+            System.err.println("Error adding comic with ID " + comicId + " : " + e.getMessage());
         }
     }
 
@@ -111,16 +111,15 @@ public class Collection {
             int rowsAffected = stmt.executeUpdate();
 
             if (rowsAffected > 0) {
-                System.out.println("Le comic a été supprimé de la collection.");
+                System.out.println("The comic has been removed from the collection.");
             } else {
-                System.out.println("Aucun comic trouvé avec cet ID dans la collection.");
+                System.out.println("No comics found with this ID in the collection.");
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la suppression du comic avec l'ID " + comicId + " : " + e.getMessage());
+            System.err.println("Error deleting comic with ID " + comicId + " : " + e.getMessage());
         }
     }
 
-    // Getter for the id of the collection
     public int getId() {
         return id;
     }
@@ -138,12 +137,12 @@ public class Collection {
             int rowsAffected = stmt.executeUpdate();
 
             if (rowsAffected > 0) {
-                System.out.println("Le comic a été supprimé de la collection.");
+                System.out.println("The comic has been removed from the collection.");
             } else {
-                System.out.println("Aucun comic trouvé avec cet ID dans la collection.");
+                System.out.println("No comics found with this ID in the collection.");
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la suppression du comic avec l'ID " + comicId + " : " + e.getMessage());
+            System.err.println("Error deleting comic with ID " + comicId + " : " + e.getMessage());
         }
     }
 
@@ -161,7 +160,7 @@ public class Collection {
             }
 
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la récupération de l'ID de la collection : " + e.getMessage());
+            System.err.println("Error retrieving collection ID : " + e.getMessage());
         }
         return -1; // Returns -1 if the collection is not found
     }
@@ -176,7 +175,7 @@ public class Collection {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la récupération du nom de la collection : " + e.getMessage());
+            System.err.println("Error retrieving collection name: " + e.getMessage());
         }
         return null;
     }
