@@ -338,7 +338,7 @@ public final class MainView extends JFrame {
 
             @Override
             protected void done() {
-                System.out.println("Tous les résultats de recherche ont été chargés !");
+                System.out.println("All search results have been loaded. !");
             }
         }.execute();
     }
@@ -402,8 +402,7 @@ public final class MainView extends JFrame {
     public JPanel getMainPanel() {
         return mainPanel;
     }
-    // Dans MainView
-
+  
     public CollectionView getCollectionPage() {
         return (CollectionView) collectionPage;
     }

@@ -21,7 +21,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-
+// Class for the display the signup interface
 public class SignUpView extends JPanel {
     private JTextField usernameField;
     private JPasswordField passwordField;

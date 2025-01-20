@@ -10,9 +10,7 @@ public class LoginView extends JPanel {
     private JPasswordField passwordField;
     private JButton loginButton;
     private JButton signUpButton;
-    /**
-    * Login view constructor
-    */
+    
     public LoginView() {
         setLayout(new BorderLayout());
       
@@ -63,21 +61,21 @@ public class LoginView extends JPanel {
         formGbc.fill = GridBagConstraints.HORIZONTAL;
         formGbc.insets = new Insets(10, 20, 10, 20);
 
-        // Champ Identifiant
-        JLabel usernameLabel = createLabel("Identifiant:");
+        // ID field 
+        JLabel usernameLabel = createLabel("Username:");
         formPanel.add(usernameLabel, formGbc);
 
         usernameField = createTextField();
         formPanel.add(usernameField, formGbc);
 
-        // Champ Mot de passe
-        JLabel passwordLabel = createLabel("Mot de passe:");
+        // pasword field
+        JLabel passwordLabel = createLabel("Password:");
         formPanel.add(passwordLabel, formGbc);
 
         passwordField = createPasswordField();
         formPanel.add(passwordField, formGbc);
 
-        // Bouton de connexion
+        // connexion button
         loginButton = createLoginButton();
         formPanel.add(loginButton, formGbc);
 

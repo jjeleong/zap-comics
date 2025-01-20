@@ -104,7 +104,7 @@ public class Button1 extends JButton {
         frame.setLayout(new FlowLayout());
 
         Button1 defaultButton = new Button1();
-        Button1 textOnlyButton = new Button1("Bouton simple");
+        Button1 textOnlyButton = new Button1("Simple button");
  
         Button1 customButton = new Button1(
                 "Custom Button",
