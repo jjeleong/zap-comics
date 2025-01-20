@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.net.URL;
+import java.net.URI;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +19,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import Controller.UserController;
 import Controller.MainController;
+import Controller.UserController;
 import View.Utilities.RoundedPanel;
 
 //Class modeling a comic issue
@@ -181,7 +181,7 @@ public class Issue {
 
         try {
             if (this.imageUrl != null && !this.imageUrl.isEmpty()) {
-                ImageIcon imageIcon = new ImageIcon(new URL(this.imageUrl));
+                ImageIcon imageIcon = new ImageIcon(new URI(this.imageUrl).toURL());
                 Image scaledImage = imageIcon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
                 JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
                 imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
@@ -232,7 +232,7 @@ public class Issue {
         // Ajouter l'image
         try {
             if (this.imageUrl != null && !this.imageUrl.isEmpty()) {
-                ImageIcon imageIcon = new ImageIcon(new URL(this.imageUrl));
+                ImageIcon imageIcon = new ImageIcon(new URI(this.imageUrl).toURL());
                 Image scaledImage = imageIcon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
                 JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
                 imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
@@ -257,7 +257,7 @@ public class Issue {
                 UserController currentUser = UserController.getInstance();
                 currentUser.deleteComic(this.id, collectionName);
             } catch (Exception e1) {
-                e1.printStackTrace();
+                System.err.println("Error deleting comic: " + e1.getMessage());
             }
 
         });

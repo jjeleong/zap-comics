@@ -105,6 +105,7 @@ public class Button1 extends JButton {
 
         Button1 defaultButton = new Button1();
         Button1 textOnlyButton = new Button1("Bouton simple");
+ 
         Button1 customButton = new Button1(
                 "Custom Button",
                 Color.WHITE,
@@ -113,10 +114,10 @@ public class Button1 extends JButton {
                 Color.BLACK
         );
 
+
         frame.add(defaultButton);
         frame.add(textOnlyButton);
         frame.add(customButton);
-
         frame.setVisible(true);
     }
 }

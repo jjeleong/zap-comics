@@ -10,6 +10,8 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.List;
 
@@ -291,13 +293,15 @@ public final class MainView extends JFrame {
 
             if (character.getImageUrl() != null && !character.getImageUrl().isEmpty()) {
                 try {
-                    URL url = new URL(character.getImageUrl());
+                    URL url = new URI(character.getImageUrl()).toURL();
                     ImageIcon imageIcon = new ImageIcon(new ImageIcon(url).getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH));
                     JLabel imageLabel = new JLabel(imageIcon);
                     imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 10));
                     characterPanel.add(imageLabel, BorderLayout.WEST);
+                } catch (URISyntaxException e) {
+                    System.err.println("Invalid URI syntax: " + e.getMessage());
                 } catch (IOException e) {
-                    System.err.println("Erreur lors du chargement de l'image : " + e.getMessage());
+                    System.err.println("Error loading image: " + e.getMessage());
                 }
             }
 
