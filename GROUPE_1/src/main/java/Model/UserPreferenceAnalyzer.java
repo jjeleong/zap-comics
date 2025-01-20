@@ -118,25 +118,26 @@ public class UserPreferenceAnalyzer {
         return list;
     }
     
-    
     public static void main(String[] args) {
         
         List<Issue> issuesRead = generateIssuesBasedOnUserPreferences(50);       
- 
-        System.out.println("Liste des issues générées :");
+
+        System.out.println("List of generated issues:");
         issuesRead.forEach(issue -> {
             System.out.println("Issue #" + issue.getId() + ": " + issue.getTitle());
-            System.out.println("Date de publication: " + issue.getDate());
-            System.out.println("Équipes: " + String.join(", ", issue.getTeamCredits()));
-            System.out.println("Personnages: " + String.join(", ", issue.getCharacterCredits()));
-            System.out.println("Arcs d'histoires: " + String.join(", ", issue.getStoryArcCredits()));
+            System.out.println("Publication Date: " + issue.getDate());
+            System.out.println("Teams: " + String.join(", ", issue.getTeamCredits()));
+            System.out.println("Characters: " + String.join(", ", issue.getCharacterCredits()));
+            System.out.println("Story Arcs: " + String.join(", ", issue.getStoryArcCredits()));
             System.out.println("Description: " + issue.getDescription());
-            System.out.println("Déck Description: " + issue.getDeck());
+            System.out.println("Deck Description: " + issue.getDeck());
             System.out.println("--------------------------------------------------");
         });
+        
         Map<String, String> preferences = analyzePreferences(issuesRead);
 
-        System.out.println("Préférences de l'utilisateur :");
+        System.out.println("User Preferences:");
         preferences.forEach((key, value) -> System.out.println(key + ": " + value));
     }
+
 }
