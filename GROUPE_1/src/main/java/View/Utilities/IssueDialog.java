@@ -44,14 +44,12 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 import Controller.BDD.ComicDAO;
 import static Controller.BDD.ComicDAO.saveComicFromIssue;
-
 import Controller.BDD.RatingDAO;
 import Controller.BDD.UserComicTagsDAO;
-import Controller.UserController;
 import Controller.MainController;
-import Model.Issue;
-// Class to display the detailed information about a comic in a window  
+import Controller.UserController;
 import Model.BDD.Collection;
+import Model.Issue;
 
 public class IssueDialog {
 
@@ -444,21 +442,21 @@ public class IssueDialog {
         JButton addTagButton = createAddTagButton(tagsPanel, currentTags, existingTags, comicId);
 
         // Mettre à jour le panneau des tags avec les tags récupérés
-        updateTagsPanel(tagsPanel, currentTags, addTagButton);
+        updateTagsPanel(tagsPanel, currentTags, addTagButton, comicId);//*****************************************************************************************************************
 
         tagsContainer.add(tagsPanel, BorderLayout.CENTER);
         return tagsContainer;
     }
 
     // Update the tags panel 
-    private void updateTagsPanel(JPanel tagsPanel, List<String> currentTags, JButton addButton) {
+    private void updateTagsPanel(JPanel tagsPanel, List<String> currentTags, JButton addButton, int comicId) {
         tagsPanel.removeAll();
 
         // Add all current tags
         for (String tag : currentTags) {
-            JPanel tagBox = createTagLabel(tag, e -> {
+            JPanel tagBox = createTagLabel(tag,comicId, e -> { //*****************************************************************************************************************
                 currentTags.remove(tag);
-                updateTagsPanel(tagsPanel, currentTags, addButton);
+                updateTagsPanel(tagsPanel, currentTags, addButton, comicId);
             });
             tagsPanel.add(tagBox);
         }
@@ -523,7 +521,7 @@ public class IssueDialog {
             item.addActionListener((var e) -> {
                 if (!currentTags.contains(tag)) {
                     currentTags.add(tag);
-                    updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                    updateTagsPanel(tagsPanel, currentTags, addTagButton,comicId);
                     // Ajouter le tag à la base de données
                     int userId = UserController.getInstance().getUserId();
                     try {
@@ -539,7 +537,7 @@ public class IssueDialog {
         }
 
         searchField.addActionListener(e -> updatePopupMenu(popup, searchField, createButton,
-                existingTags, currentTags, tagsPanel, addTagButton));
+                existingTags, currentTags, tagsPanel, addTagButton,comicId));
 
         searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             public void changedUpdate(javax.swing.event.DocumentEvent e) {
@@ -556,7 +554,7 @@ public class IssueDialog {
 
             public void update() {
                 updatePopupMenu(popup, searchField, createButton,
-                        existingTags, currentTags, tagsPanel, addTagButton);
+                        existingTags, currentTags, tagsPanel, addTagButton,comicId);
             }
         });
 
@@ -565,7 +563,7 @@ public class IssueDialog {
             if (!newTag.isEmpty() && !existingTags.contains(newTag)) {
                 existingTags.add(newTag);
                 currentTags.add(newTag);
-                updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                updateTagsPanel(tagsPanel, currentTags, addTagButton,comicId);
                 int userId = UserController.getInstance().getUserId();
                 try {
                     userComicTagsDAO.addTag(userId, comicId, newTag); // Ajout à la base de données
@@ -583,7 +581,7 @@ public class IssueDialog {
     //Update the pop up menu of the tags 
     private void updatePopupMenu(JPopupMenu popup, JTextField searchField, JButton createButton,
             List<String> existingTags, List<String> currentTags,
-            JPanel tagsPanel, JButton addTagButton) {
+            JPanel tagsPanel, JButton addTagButton,int comicId) {
         String searchText = searchField.getText().toLowerCase().trim();
 
         // Remove all items except the search panel
@@ -602,7 +600,7 @@ public class IssueDialog {
                 item.addActionListener(e -> {
                     if (!currentTags.contains(tag)) {
                         currentTags.add(tag);
-                        updateTagsPanel(tagsPanel, currentTags, addTagButton);
+                        updateTagsPanel(tagsPanel, currentTags, addTagButton,comicId);
                     }
                     popup.setVisible(false);
                 });
@@ -617,7 +615,9 @@ public class IssueDialog {
     }
 
     // Crée un label pour un tag
-    private JPanel createTagLabel(String text, ActionListener removeAction) {
+    private JPanel createTagLabel(String text,int comicId, ActionListener removeAction) {
+        int userId = UserController.getInstance().getUserId();
+        Connection conn = UserController.getInstance().getConnection();
         JPanel tagPanel = new JPanel();
         tagPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 2));
         tagPanel.setBackground(new Color(45, 45, 45));
@@ -642,14 +642,26 @@ public class IssueDialog {
         tagPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
+                // Afficher le texte du tag dans la console pour déboguer
+                System.out.println("Tag clicked: " + text);
+
                 if (removeAction != null) {
                     removeAction.actionPerformed(new ActionEvent(tagPanel, ActionEvent.ACTION_PERFORMED, "remove"));
+                    try {
+                        // Appel à la méthode pour récupérer les issues associées au tag
+                        ComicDAO.getIssuesByTagAndUser(conn, text, userId);
+                        UserComicTagsDAO userComicTagsDAO2 = new UserComicTagsDAO(null);
+						userComicTagsDAO2.removeTag(userId, comicId, text);
+                    } catch (SQLException e1) {
+                        e1.printStackTrace();
+                    }
                 }
             }
         });
 
         return tagPanel;
     }
+
 
     private static class DarkScrollBarUI extends BasicScrollBarUI {
 
