@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 
 import Model.Api;
 import Model.CharacterIssuesResult;
@@ -31,7 +32,7 @@ public class MainController {
     private final MainView view;
     private final Api api;
     private UserController userController;
-    private final ExecutorService executor = Executors.newFixedThreadPool(3);
+    private final ExecutorService executor = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors() * 2, 4));
     private LoginView loginView;
     private final LoginApp loginApp;
 
@@ -59,16 +60,34 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
-            userController.getConnection();
-
-            CollectionView collectionPage = view.getCollectionPage();
-            userController.refreshCollectionPage();
-            try {
-				collectionPage.selectCollection("My Collection");
-			} catch (SQLException e1) {
-                System.err.println("Error selecting collection: " + e1.getMessage());
-			}
+            // Show loading indicator immediately
             view.showPage("MyCollectionPage");
+            
+            // Run heavy operations in background
+            new SwingWorker<Void, Void>() {
+                @Override
+                protected Void doInBackground() throws Exception {
+                    userController.getConnection();
+                    return null;
+                }
+                
+                @Override
+                protected void done() {
+                    CollectionView collectionPage = view.getCollectionPage();
+                    userController.refreshCollectionPage();
+                    
+                    // Always refresh the collection when button is clicked
+                    try {
+                        String currentCollection = collectionPage.getSelectedCollection();
+                        if (currentCollection == null) {
+                            currentCollection = "My Collection";
+                        }
+                        collectionPage.selectCollection(currentCollection, false);
+                    } catch (SQLException e1) {
+                        System.err.println("Error selecting collection: " + e1.getMessage());
+                    }
+                }
+            }.execute();
         });
 
         this.view.getLogoutButton().addActionListener((ActionEvent e) -> {

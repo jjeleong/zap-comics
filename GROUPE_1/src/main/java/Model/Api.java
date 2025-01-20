@@ -171,7 +171,7 @@ public class Api {
         }
     }
 
- // Method to search by comic title.
+    // Method to search by comic title.
     
     public CompletableFuture<List<Issue>> searchByTitle(String title, int resultLimit) {
         return CompletableFuture.supplyAsync(() -> {
