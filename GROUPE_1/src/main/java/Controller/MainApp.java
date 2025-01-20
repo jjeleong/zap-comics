@@ -13,7 +13,7 @@ public class MainApp {
         MainView mainView = new MainView();
 
         // Initializing the connection controller
-        LoginApp loginApp = new LoginApp(mainView.getLoginView(), mainView);
+        LoginApp loginApp = new LoginApp(mainView.getLoginView(), mainView, mainView.getSignUpView());
         MainController controller = new MainController(model, mainView, loginApp);
 
         // Show main window
