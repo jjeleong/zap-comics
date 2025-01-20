@@ -76,12 +76,15 @@ public class MainController {
                     CollectionView collectionPage = view.getCollectionPage();
                     userController.refreshCollectionPage();
                     
-                    if (collectionPage.getSelectedCollection() == null) {
-                        try {
-                            collectionPage.selectCollection("My Collection");
-                        } catch (SQLException e1) {
-                            System.err.println("Error selecting collection: " + e1.getMessage());
+                    // Always refresh the collection when button is clicked
+                    try {
+                        String currentCollection = collectionPage.getSelectedCollection();
+                        if (currentCollection == null) {
+                            currentCollection = "My Collection";
                         }
+                        collectionPage.selectCollection(currentCollection, false);
+                    } catch (SQLException e1) {
+                        System.err.println("Error selecting collection: " + e1.getMessage());
                     }
                 }
             }.execute();

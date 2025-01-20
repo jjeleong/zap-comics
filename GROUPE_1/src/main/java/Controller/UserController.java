@@ -111,11 +111,11 @@ public class UserController {
         this.collectionIds = getCollectionIdsForUser(connection, userId);
     }
 
-    public void refreshCollectionComics() {
+    public void refreshCollectionComics(boolean isDeleteRefresh) {
         CollectionView collectionPage = (CollectionView) view.getCollectionPage();
         if (collectionPage != null) {
             try {
-                collectionPage.selectCollection(collectionPage.getSelectedCollection());
+                collectionPage.selectCollection(collectionPage.getSelectedCollection(), isDeleteRefresh);
             } catch (SQLException e) {
                 System.err.println("Erreur lors de la récupération des comics de la collection : " + e.getMessage());
             }
@@ -142,7 +142,7 @@ public class UserController {
         } catch (SQLException e) {
             System.err.println("Erreur lors de la suppression du comic : " + e.getMessage());
         }
-        refreshCollectionComics();
+        refreshCollectionComics(true);
     }
 
 }
