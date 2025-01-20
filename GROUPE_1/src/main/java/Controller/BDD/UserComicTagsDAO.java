@@ -56,6 +56,17 @@ public class UserComicTagsDAO {
             stmt.executeUpdate();
         }
     }
+    
+    public void removeTagFromComic(int userId, int comicId, String tag) throws SQLException {
+        String query = "DELETE FROM USER_COMIC_TAGS WHERE USER_ID = ? AND COMIC_ID = ? AND TAG = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setInt(1, userId);
+            stmt.setInt(2, comicId);
+            stmt.setString(3, tag);
+            stmt.executeUpdate();
+        }
+    }
+
 
     // Récupérer les tags d'un comic pour un utilisateur donné
     public List<String> getTagsForComic(int userId, int comicId) throws SQLException {

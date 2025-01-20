@@ -1,120 +1,142 @@
 package View;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.util.ArrayList;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
+import javax.swing.*;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
-
-import View.Buttons.Button1;
+import Controller.UserController;
+import Controller.BDD.ComicDAO;
+import Model.Issue;
+import View.Utilities.IssueDialog;
 
 public class TagsView extends JPanel {
-    private JPanel tagsFlowPanel;
+    private JComboBox<String> tagComboBox;
     private List<String> tags;
-    private List<JPanel> tagPanels;
-    private JButton addButton, deleteButton;
-    private JPanel selectedTagPanel;
-    
-    
+    private JPanel comicsPanel; 
+
     public TagsView() {
         setLayout(new BorderLayout());
         setBackground(new Color(18, 18, 18));
 
-        tags = new ArrayList<>();
-        tagPanels = new ArrayList<>();
-        
+        // Initialisation des tags
+        tags = List.of(
+            "Action", "Adventure", "Fantasy", "Sci-Fi", "Superhero", "Mystery",
+            "Comedy", "Horror", "Drama", "Romance", "Déjà lu", "Nouveauté",
+            "À lire", "Favoris", "Recommandé", "Série", "Collector", "Indépendant",
+            "Marvel", "DC", "Avengers", "Justice League", "X-Men", "Spider-Man",
+            "Batman", "Superman", "Iron Man", "Wonder Woman", "En cours de lecture",
+            "Terminé", "Possédé"
+        );
+
         JPanel contentPanel = new JPanel(new GridBagLayout());
         contentPanel.setBackground(new Color(18, 18, 18));
         GridBagConstraints gbc = new GridBagConstraints();
 
-        // Title
+        // Titre
         JLabel titleLabel = new JLabel("Tags List");
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
-        
-        // Tags Panel
-        tagsFlowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        tagsFlowPanel.setBackground(new Color(18, 18, 18));
-        JScrollPane scrollPane = new JScrollPane(tagsFlowPanel);
-        scrollPane.setPreferredSize(new Dimension(getWidth(), 150));
-        scrollPane.setBorder(null);
 
-        // Comics Panel
-        JPanel comicsPanel = new JPanel(new BorderLayout());
+        // ComboBox des tags
+        tagComboBox = new JComboBox<>(tags.toArray(new String[0]));
+        tagComboBox.setFont(new Font("Arial", Font.PLAIN, 16));
+        tagComboBox.setBackground(new Color(30, 30, 30));
+        tagComboBox.setForeground(Color.WHITE);
+        tagComboBox.setPreferredSize(new Dimension(200, 30));
+        tagComboBox.addActionListener(e -> filterComicsByTag((String) tagComboBox.getSelectedItem()));
+
+        // Panel contenant la ComboBox
+        JPanel comboBoxPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        comboBoxPanel.setBackground(new Color(18, 18, 18));
+        comboBoxPanel.add(tagComboBox);
+
+        // Panel des comics
+        comicsPanel = new JPanel(new BorderLayout());
         comicsPanel.setBackground(new Color(18, 18, 18));
         JLabel comicsLabel = new JLabel("No comics found with this tag");
         comicsLabel.setForeground(Color.WHITE);
         comicsLabel.setHorizontalAlignment(SwingConstants.CENTER);
         comicsPanel.add(comicsLabel, BorderLayout.CENTER);
-        
-        // Buttons Panel
-        JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        buttonsPanel.setBackground(new Color(18, 18, 18));
-        
-        addButton = new Button1("Add Tag");
-        deleteButton = new Button1("Delete Tag");
-        buttonsPanel.add(addButton);
-        buttonsPanel.add(deleteButton);
-        
-        scrollPane.setPreferredSize(new Dimension(getWidth(), 80));
-        scrollPane.setMinimumSize(new Dimension(200, 80));
 
-        // Add components with GridBagLayout
-        gbc.gridy = 0;  
-        gbc.anchor = GridBagConstraints.WEST;
+        // Ajout des composants avec GridBagLayout
+        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.weightx = 0;
         gbc.weighty = 0;
         gbc.insets = new Insets(2, 5, 2, 5);
         contentPanel.add(titleLabel, gbc);
-        
-        gbc.gridx = 0;
+
         gbc.gridy = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
-        gbc.weighty = 0.1;
-        gbc.insets = new Insets(5, 5, 0, 5);
-        contentPanel.add(scrollPane, gbc);
+        contentPanel.add(comboBoxPanel, gbc);
 
         gbc.gridy = 2;
-        gbc.weighty = 0.9; 
         gbc.fill = GridBagConstraints.BOTH;
+        gbc.weighty = 0.9;
         contentPanel.add(comicsPanel, gbc);
-    
-        // Add main panels to frame
+
+        // Ajout du panneau principal
         add(contentPanel, BorderLayout.CENTER);
-        add(buttonsPanel, BorderLayout.SOUTH);
-        
-        // Add listeners
-        addButton.addActionListener(e -> addTag());
-        deleteButton.addActionListener(e -> deleteTag());
-
-        addInitialTags();
     }
 
-    private void addTag() {
-        // TODO : Add tag to database
+    private void filterComicsByTag(String tag) {
+        UserController userController = UserController.getInstance();
+        int userId = userController.getUserId(); // Récupérer l'ID utilisateur
+        Connection connection = userController.getConnection();
+
+        try {
+            // Récupération des issues associées au tag
+            List<Issue> issues = ComicDAO.getIssuesByTagAndUser(connection, tag, userId);
+
+            // Affichage des comics
+            displayComics(issues);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erreur lors de la récupération des comics : " + e.getMessage(),
+                    "Erreur", JOptionPane.ERROR_MESSAGE);
+        }
     }
-    
-    private void deleteTag() {
-        // TODO : Delete tag from database
+
+    /**
+     * Affiche les comics dans le panneau comicsPanel en utilisant createThumbnail pour chaque issue.
+     */
+    private void displayComics(List<Issue> issues) {
+    	int userId = UserController.getInstance().getUserId();
+        comicsPanel.removeAll(); // Vider le panneau avant d'afficher de nouveaux résultats
+        if (issues.isEmpty()) {
+            JLabel noComicsLabel = new JLabel("Aucun comic trouvé pour ce tag.");
+            noComicsLabel.setForeground(Color.WHITE);
+            noComicsLabel.setHorizontalAlignment(SwingConstants.CENTER);
+            comicsPanel.add(noComicsLabel, BorderLayout.CENTER);
+        } else {
+            JPanel grid = new JPanel(new GridLayout(0, 5, 10, 10)); // Affichage en grille
+            grid.setBackground(new Color(18, 18, 18));
+
+            for (Issue issue : issues) {
+                JPanel issuePanel = issue.createThumbnail(null);  // Crée le thumbnail pour chaque issue
+                issuePanel.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        // Appel à la méthode pour afficher les détails dans une fenêtre modale (JDialog)
+                        IssueDialog issueDialog = new IssueDialog(null, userId);
+                        issueDialog.showIssueDetailsInDialog(issue);  // Afficher les détails du comic dans le dialog
+                    }
+                });
+                grid.add(issuePanel);
+            }
+            comicsPanel.add(grid, BorderLayout.CENTER);
+        }
+        comicsPanel.revalidate();
+        comicsPanel.repaint();
     }
-    
-    private void addInitialTags() {
-        // TODO : Get tags from database
-    }  
+   
+
 }
