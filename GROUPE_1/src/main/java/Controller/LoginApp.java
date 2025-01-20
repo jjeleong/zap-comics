@@ -51,10 +51,10 @@ public class LoginApp {
             // Update CurrentUser with the authenticated user ID
             UserController.getInstance().setUserId(userId);
             
-            System.out.println("Connexion réussie ! ID de l'utilisateur : " + userId);
+            System.out.println("Login successful! User ID: " + userId);
             mainView.showPage("HomePage");
         } else {
-            JOptionPane.showMessageDialog(loginView, "Identifiant ou mot de passe incorrect.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(loginView, "Incorrect username or password.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -83,20 +83,20 @@ public class LoginApp {
             return;
         }
       
-     // Créer l'utilisateur
+     // Create user 
         User newUser = new User(username, password);
         
-        // Vérifier si l'utilisateur a été ajouté avec succès
-        if (newUser.addUser()) {  // Si l'utilisateur est ajouté avec succès
-            // Créer les collections pour l'utilisateur
+        // Check if the user was added successfully
+        if (newUser.addUser()) {  // If the user is added successfully
+            // Create collections for the user
             Collection myCollection = new Collection("My Collection", newUser.getId(), new ArrayList<>());
-            myCollection.addCollection();  // Ajouter la collection
+            myCollection.addCollection();  
 
-            // Créer une autre collection (par exemple "Liste d'achat")
+            // Create another collection 
             Collection listeAchat = new Collection("Liste d'achat", newUser.getId(), new ArrayList<>());
-            listeAchat.addCollection();  // Ajouter cette collection
+            listeAchat.addCollection();  
 
-            // Ajouter les tags par défaut pour l'utilisateur
+            //Add default tags for user
             List<String> defaultTags = Arrays.asList(
                     "Action", "Adventure", "Fantasy", "Sci-Fi", "Superhero", "Mystery", "Comedy",
                     "Horror", "Drama", "Romance", "Déjà lu", "Nouveauté", "À lire", "Favoris",
@@ -105,30 +105,30 @@ public class LoginApp {
                     "En cours de lecture", "Terminé", "Possédé"
             );
             
-            // Ajouter les tags pour l'utilisateur dans la base de données
+            // Add tags for user in database
             try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
                 addDefaultTagsForUser(conn, newUser.getId(), defaultTags);
             } catch (SQLException e) {
-                System.err.println("Erreur de connexion à la base de données lors de l'ajout des tags : " + e.getMessage());
+                System.err.println("Database connection error while adding tags: " + e.getMessage());
             }
             JOptionPane.showMessageDialog(signUpView, 
-                    "Compte créé avec succès !", 
-                    "Succès", 
+                    "Account successfully created !", 
+                    "Success", 
                     JOptionPane.INFORMATION_MESSAGE);
                 signUpView.clearFields();
                 mainView.showPage("LoginPage");
                 } else {
             JOptionPane.showMessageDialog(signUpView, 
-                "Nom d'utilisateur existant", 
-                "Recréez un compte", 
+                "Username already taken", 
+                "Recreate an account", 
                 JOptionPane.INFORMATION_MESSAGE);
             signUpView.clearFields();
             mainView.showPage("LoginPage");}
         } 
     /*else {
             JOptionPane.showMessageDialog(signUpView, 
-                "Erreur lors de la création du compte. L'utilisateur existe peut-être déjà.", 
-                "Erreur", 
+                "Error creating account. User may already exist.", 
+                "Error", 
                 JOptionPane.ERROR_MESSAGE);
             signUpView.clearFields();
         }*/
@@ -142,11 +142,11 @@ public class LoginApp {
             createDefaultComic(conn);
             String insertTagQuery = "INSERT INTO user_comic_tags (user_id, comic_id, tag) VALUES (?, ?, ?)";
 
-            // Insert default tags for the user (set comic_id to 0 or another value for the default case)
+            // Insert default tags for the user 
             for (String tag : defaultTags) {
                 try (PreparedStatement stmt = conn.prepareStatement(insertTagQuery)) {
                     stmt.setInt(1, userId);
-                    stmt.setInt(2, -1);  // Assuming comic_id = 0 or another default comic ID (you can adjust this as needed)
+                    stmt.setInt(2, -1);  
                     stmt.setString(3, tag);
                     stmt.executeUpdate();
                 }
@@ -160,22 +160,22 @@ public class LoginApp {
     }
     private void createDefaultComic(Connection conn) {
         try {
-            // Vérifier si le comic par défaut avec ID = -1 existe déjà
+            // Check if the default comic with ID = -1 already exists
             String checkComicExistsQuery = "SELECT COUNT(*) FROM comics WHERE id = -1";
             try (PreparedStatement stmt = conn.prepareStatement(checkComicExistsQuery)) {
                 ResultSet rs = stmt.executeQuery();
                 if (rs.next() && rs.getInt(1) == 0) {
-                    // Si le comic avec ID = -1 n'existe pas, le créer
+                    // If comic with ID = -1 does not exist, create it
                     String insertComicQuery = "INSERT INTO comics (id, title, release_date, image_url, description, issue_number, deck) "
                             + "VALUES (?, ?, ?, ?, ?, ?, ?)";
                     try (PreparedStatement insertStmt = conn.prepareStatement(insertComicQuery)) {
                         insertStmt.setInt(1, -1);
                         insertStmt.setString(2, "Default Comic");
-                        insertStmt.setDate(3, Date.valueOf("2025-01-01")); // Date de sortie générique
-                        insertStmt.setString(4, ""); // Pas d'URL d'image pour ce comic par défaut
-                        insertStmt.setString(5, ""); // Pas de description
-                        insertStmt.setInt(6, 1);  // Numéro d'édition générique
-                        insertStmt.setString(7, ""); // Pas de texte supplémentaire
+                        insertStmt.setDate(3, Date.valueOf("2025-01-01")); // Generic release date
+                        insertStmt.setString(4, ""); // No image url for this comic by default
+                        insertStmt.setString(5, ""); // No description
+                        insertStmt.setInt(6, 1);  // Generic edition number
+                        insertStmt.setString(7, ""); // No additional text
                         insertStmt.executeUpdate();
                         System.out.println("Default comic created with ID -1");
                     }

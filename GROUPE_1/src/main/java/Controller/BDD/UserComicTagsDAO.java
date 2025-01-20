@@ -18,7 +18,7 @@ public class UserComicTagsDAO {
         this.connection = UserController.getInstance().getConnection();
     }
 
-    // Créer la table des tags
+    // Tag table
     public void createTagsTable() throws SQLException {
         String createTableQuery = "CREATE TABLE IF NOT EXISTS user_comic_tags ("
                 + "id INT PRIMARY KEY AUTO_INCREMENT, "
@@ -33,7 +33,7 @@ public class UserComicTagsDAO {
         }
     }
 
-    // Ajouter un tag pour un comic et un utilisateur
+    // Add a tag for a comic and a user
     public void addTag(int userId, int comicId, String tag) throws SQLException {
         String insertTagQuery = "INSERT INTO user_comic_tags (user_id, comic_id, tag) VALUES (?, ?, ?)";
 
@@ -45,7 +45,7 @@ public class UserComicTagsDAO {
         }
     }
 
-    // Supprimer un tag pour un comic et un utilisateur
+    // Remove a tag for a comic and a user
     public void removeTag(int userId, int comicId, String tag) throws SQLException {
         String deleteTagQuery = "DELETE FROM user_comic_tags WHERE user_id = ? AND comic_id = ? AND tag = ?";
 
@@ -68,7 +68,7 @@ public class UserComicTagsDAO {
     }
 
 
-    // Récupérer les tags d'un comic pour un utilisateur donné
+    // Retrieve comic tags for a given user
     public List<String> getTagsForComic(int userId, int comicId) throws SQLException {
         String selectTagsQuery = "SELECT tag FROM user_comic_tags WHERE user_id = ? AND comic_id = ?";
         List<String> tags = new ArrayList<>();
@@ -85,7 +85,7 @@ public class UserComicTagsDAO {
         return tags;
     }
 
-    // Récupérer les comics associés à un tag pour un utilisateur donné
+    // Retrieve comics associated with a tag for a given user
     public List<Integer> getComicsForTag(int userId, String tag) throws SQLException {
         String selectComicsQuery = "SELECT comic_id FROM user_comic_tags WHERE user_id = ? AND tag = ?";
         List<Integer> comicIds = new ArrayList<>();
@@ -101,7 +101,7 @@ public class UserComicTagsDAO {
         }
         return comicIds;
     }
-    // Méthode pour récupérer les tags d'un utilisateur pour un comic donné
+    // Method to retrieve a user's tags for a given comic
 
     public List<String> getTagsFromDatabase(int userId, int comicId) throws SQLException {
         String query = "SELECT tag FROM user_comic_tags WHERE user_id = ? AND comic_id = ?";
@@ -143,26 +143,26 @@ public class UserComicTagsDAO {
         try (PreparedStatement checkTagStmt = connection.prepareStatement(checkTagQuery); PreparedStatement insertTagStmt = connection.prepareStatement(insertTagQuery); PreparedStatement checkComicTagStmt = connection.prepareStatement(checkComicTagQuery); PreparedStatement insertComicTagStmt = connection.prepareStatement(insertComicTagQuery)) {
 
             for (String tag : defaultTags) {
-                // Vérifier si le tag existe déjà pour cet utilisateur
+                // Check if tag already exists for this user
                 checkTagStmt.setInt(1, userId);
                 checkTagStmt.setString(2, tag);
                 ResultSet tagResult = checkTagStmt.executeQuery();
                 tagResult.next();
                 if (tagResult.getInt(1) == 0) {
-                    // Insérer le tag s'il n'existe pas
+                    // Insert tag if it does not exist
                     insertTagStmt.setInt(1, userId);
                     insertTagStmt.setString(2, tag);
                     insertTagStmt.executeUpdate();
                 }
 
-                // Vérifier si le tag est déjà associé à ce comic
+                // Check if the tag is already associated with this comic
                 checkComicTagStmt.setInt(1, userId);
                 checkComicTagStmt.setInt(2, comicId);
                 checkComicTagStmt.setString(3, tag);
                 ResultSet comicTagResult = checkComicTagStmt.executeQuery();
                 comicTagResult.next();
                 if (comicTagResult.getInt(1) == 0) {
-                    // Lier le tag au comic s'il n'est pas encore lié
+                    // Link the tag to the comic if it is not already linked
                     insertComicTagStmt.setInt(1, userId);
                     insertComicTagStmt.setInt(2, comicId);
                     insertComicTagStmt.setString(3, tag);
