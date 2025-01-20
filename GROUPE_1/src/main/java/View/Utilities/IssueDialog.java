@@ -44,14 +44,12 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 import Controller.BDD.ComicDAO;
 import static Controller.BDD.ComicDAO.saveComicFromIssue;
-
 import Controller.BDD.RatingDAO;
 import Controller.BDD.UserComicTagsDAO;
-import Controller.UserController;
 import Controller.MainController;
-import Model.Issue;
-// Class to display the detailed information about a comic in a window  
+import Controller.UserController;
 import Model.BDD.Collection;
+import Model.Issue;
 
 public class IssueDialog {
 

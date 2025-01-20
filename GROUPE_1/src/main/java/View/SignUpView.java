@@ -1,14 +1,31 @@
 package View;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.event.ActionListener;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 
 public class SignUpView extends JPanel {
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JPasswordField confirmPasswordField;
-    private JTextField emailField;
     private JButton signUpButton;
     private JButton backButton;
 
@@ -68,10 +85,6 @@ public class SignUpView extends JPanel {
         columnGbc.insets = new Insets(5, 15, 5, 15);
 
         // Left column components
-        leftColumn.add(createLabel("Email:"), columnGbc);
-        emailField = createTextField();
-        leftColumn.add(emailField, columnGbc);
-
         leftColumn.add(createLabel("Username:"), columnGbc);
         usernameField = createTextField();
         leftColumn.add(usernameField, columnGbc);
@@ -240,7 +253,6 @@ public class SignUpView extends JPanel {
         usernameField.setText("");
         passwordField.setText("");
         confirmPasswordField.setText("");
-        emailField.setText("");
     }
 
     public JTextField getUsernameField() {
@@ -265,9 +277,5 @@ public class SignUpView extends JPanel {
 
     public void addBackButtonListener(ActionListener listener) {
         backButton.addActionListener(listener);
-    }
-
-    public JTextField getEmailField() {
-        return emailField;
     }
 }

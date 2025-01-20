@@ -1,6 +1,12 @@
 package Model.BDD;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 import org.mindrot.jbcrypt.BCrypt;
 
 public class User {
@@ -81,7 +87,7 @@ public class User {
         return -1; // Returns -1 if authentication fails
     }
 
-    public static boolean createUser(String username, String password, String email) {
+    public static boolean createUser(String username, String password) {
         try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
             // Vérifier si l'utilisateur existe déjà
             String checkQuery = "SELECT COUNT(*) FROM users WHERE username = ?";
@@ -94,16 +100,15 @@ public class User {
             }
 
             // Créer le nouvel utilisateur
-            String insertQuery = "INSERT INTO users (username, password, email) VALUES (?, ?, ?)";
+            String insertQuery = "INSERT INTO users (username, password) VALUES (?, ?)";
             try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
                 insertStmt.setString(1, username);
                 insertStmt.setString(2, BCrypt.hashpw(password, BCrypt.gensalt())); // Hachage du mot de passe
-                insertStmt.setString(3, email);
                 insertStmt.executeUpdate();
                 return true;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de la création de l'utilisateur : " + e.getMessage());
             return false;
         }
     }

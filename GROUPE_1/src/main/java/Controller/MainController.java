@@ -18,7 +18,6 @@ import Model.Issue;
 import Model.SearchModel;
 import View.CollectionView;
 import View.LoginView;
-import View.SignUpView;
 import View.MainView;
 import View.Sections.LastComicsSection;
 import View.Sections.RecommendedSection;
@@ -44,7 +43,7 @@ public class MainController {
         this.loginApp = loginApp;
         this.view.getLoginView().getSignUpButton().addActionListener(e -> showSignUpPage());
         this.view.getSignUpView().addBackButtonListener(e -> showLoginPage());
-        this.userController = CurrentUser.getInstance(view);
+        this.userController = UserController.getInstance(view);
 
         // Listeners for the search, navigation, collection and logout buttons
         this.view.getSearchButton().addActionListener((ActionEvent e) -> {
