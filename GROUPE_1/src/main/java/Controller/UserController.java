@@ -45,7 +45,7 @@ public class UserController {
 
     public void setUserId(int userId) {
         this.userId = userId;
-        // Charger les collections de l'utilisateur
+        // Load user's collections
         this.collectionIds = UserController.getCollectionIdsForUser(this.getConnection(), userId);
     }
 
@@ -63,7 +63,7 @@ public class UserController {
                 connection = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la connexion à la base de données : " + e.getMessage());
+            System.err.println("Error connecting to database : " + e.getMessage());
         }
         return connection;
     }
@@ -74,7 +74,7 @@ public class UserController {
                 connection.close();
                 connection = null;
             } catch (SQLException e) {
-                System.err.println("Erreur lors de la fermeture de la connexion : " + e.getMessage());
+                System.err.println("Error closing connection : " + e.getMessage());
             }
         }
     }
@@ -98,7 +98,7 @@ public class UserController {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la récupération des collections : " + e.getMessage());
+            System.err.println("Error retrieving collections: : " + e.getMessage());
         }
 
         return collectionIds;
@@ -117,7 +117,7 @@ public class UserController {
             try {
                 collectionPage.selectCollection(collectionPage.getSelectedCollection(), isDeleteRefresh);
             } catch (SQLException e) {
-                System.err.println("Erreur lors de la récupération des comics de la collection : " + e.getMessage());
+                System.err.println("Error retrieving comics from collection: " + e.getMessage());
             }
         }
     }
@@ -140,7 +140,7 @@ public class UserController {
         try {
             ComicDAO.deleteComic(this.getConnection(), comicId, collectionName);
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la suppression du comic : " + e.getMessage());
+            System.err.println("Error deleting comic: " + e.getMessage());
         }
         refreshCollectionComics(true);
     }

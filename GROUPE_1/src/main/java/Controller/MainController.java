@@ -60,7 +60,7 @@ public class MainController {
         });
 
         this.view.getCollectionButton().addActionListener((ActionEvent e) -> {
-            // Show loading indicator immediately
+            // Show loading logo immediately
             view.showPage("MyCollectionPage");
             
             // Run heavy operations in background
@@ -76,7 +76,7 @@ public class MainController {
                     CollectionView collectionPage = view.getCollectionPage();
                     userController.refreshCollectionPage();
                     
-                    // Always refresh the collection when button is clicked
+                    // Refresh the collection when button is clicked
                     try {
                         String currentCollection = collectionPage.getSelectedCollection();
                         if (currentCollection == null) {
@@ -96,7 +96,7 @@ public class MainController {
             view.showPage("LoginPage");
         });
 
-        // Add an ActionListener to the "READ NOW" button
+        // Listner for Read Now button 
         this.view.getMarvelBannerSection().getReadNowButton().addActionListener((ActionEvent e) -> {
             handleReadNow("31450");
         });

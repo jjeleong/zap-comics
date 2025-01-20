@@ -42,7 +42,7 @@ public class MainBDD {
         }
         // H2 Database Connection Test
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
-            System.out.println("Connexion à la base de données H2 réussie !");
+            System.out.println("Connection to H2 database successful !");
 
             // Create tables if they do not exist
             createTables(conn);
@@ -91,7 +91,8 @@ public class MainBDD {
             } else {
                 System.out.println("Admin user already exists");
             }
-
+           
+            // Try to create Bob
             if (!doesUserExist(conn, "bob")) {
                 User bob = new User("bob", "bob");
                 bob.addUser();
@@ -106,7 +107,8 @@ public class MainBDD {
             } else {
                 System.out.println("bob user already exists");
             }
-
+            
+            //Try to create Alice 
             if (!doesUserExist(conn, "alice")) {
                 User alice = new User("alice", "alice");
                 alice.addUser();
@@ -132,9 +134,9 @@ public class MainBDD {
                 System.out.println("Test user already exists");
             }
 
-            System.out.println("Données de test générées avec succès !");
+            System.out.println("Test data generated successfully !");
         } catch (Exception e) {
-            System.err.println("Erreur lors de la génération des données de test : " + e.getMessage());
+            System.err.println("Error generating test data : " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -191,9 +193,9 @@ public class MainBDD {
             stmt.executeUpdate(createCollectionComicsTable);
             stmt.executeUpdate(createRatingsTable);
             stmt.executeUpdate(createtagTable);
-            System.out.println("Tables créées avec succès.");
+            System.out.println("Successfully created ables.");
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la création des tables : " + e.getMessage());
+            System.err.println("Error creating tables: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -208,7 +210,7 @@ public class MainBDD {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la vérification de l'existence de l'utilisateur : " + e.getMessage());
+            System.err.println("Error checking user existence: " + e.getMessage());
             e.printStackTrace();
         }
         return false;
@@ -231,11 +233,11 @@ public class MainBDD {
             createDefaultComic(conn);
             String insertTagQuery = "INSERT INTO user_comic_tags (user_id, comic_id, tag) VALUES (?, ?, ?)";
 
-            // Insert default tags for the user (set comic_id to 0 or another value for the default case)
+            // Insert default tags for the user 
             for (String tag : defaultTags) {
                 try (PreparedStatement stmt = conn.prepareStatement(insertTagQuery)) {
                     stmt.setInt(1, userId);
-                    stmt.setInt(2, -1);  // Assuming comic_id = 0 or another default comic ID (you can adjust this as needed)
+                    stmt.setInt(2, -1);  
                     stmt.setString(3, tag);
                     stmt.executeUpdate();
                 }
@@ -250,22 +252,22 @@ public class MainBDD {
 
     private void createDefaultComic(Connection conn) {
         try {
-            // Vérifier si le comic par défaut avec ID = -1 existe déjà
+            // Check if default comic with ID = -1 already exists
             String checkComicExistsQuery = "SELECT COUNT(*) FROM comics WHERE id = -1";
             try (PreparedStatement stmt = conn.prepareStatement(checkComicExistsQuery)) {
                 ResultSet rs = stmt.executeQuery();
                 if (rs.next() && rs.getInt(1) == 0) {
-                    // Si le comic avec ID = -1 n'existe pas, le créer
+                    // If comic with ID = -1 does not exist, create it
                     String insertComicQuery = "INSERT INTO comics (id, title, release_date, image_url, description, issue_number, deck) "
                             + "VALUES (?, ?, ?, ?, ?, ?, ?)";
                     try (PreparedStatement insertStmt = conn.prepareStatement(insertComicQuery)) {
                         insertStmt.setInt(1, -1);
                         insertStmt.setString(2, "Default Comic");
-                        insertStmt.setDate(3, Date.valueOf("2025-01-01")); // Date de sortie générique
-                        insertStmt.setString(4, ""); // Pas d'URL d'image pour ce comic par défaut
-                        insertStmt.setString(5, ""); // Pas de description
-                        insertStmt.setInt(6, 1);  // Numéro d'édition générique
-                        insertStmt.setString(7, ""); // Pas de texte supplémentaire
+                        insertStmt.setDate(3, Date.valueOf("2025-01-01")); //Generic release date
+                        insertStmt.setString(4, ""); // No image url for this comic by default
+                        insertStmt.setString(5, ""); // No descriptio
+                        insertStmt.setInt(6, 1);  // Generic edition number
+                        insertStmt.setString(7, ""); // No additional text
                         insertStmt.executeUpdate();
                         System.out.println("Default comic created with ID -1");
                     }

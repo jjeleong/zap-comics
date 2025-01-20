@@ -27,7 +27,7 @@ public class ComicDAO {
     public static void deleteComic(Connection conn, String comicId, String collectionName) throws SQLException {
         // Check if comic exists
         if (!comicExists(conn, comicId)) {
-            System.out.println("Comic avec l'ID " + comicId + " n'existe pas dans la base de données.");
+            System.out.println("Comic with ID" + comicId + " does not exist in the database.");
             return;
         }
 
@@ -83,7 +83,7 @@ public class ComicDAO {
             stmt.setString(7, issue.getDeck() != null ? issue.getDeck() : "No Deck");
 
             stmt.executeUpdate();
-            System.out.println("Comic ajouté avec succès dans la base de données !");
+            System.out.println("Comic successfully added to database !");
         }
     }
 
@@ -124,10 +124,10 @@ public class ComicDAO {
                      + "FROM comics WHERE id = ?";
 
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, issueId); // Paramétrer la requête avec l'ID du comic
+            stmt.setString(1, issueId); 
             ResultSet rs = stmt.executeQuery();
 
-            // Si un comic correspondant est trouvé
+            // If a matching comic is found
             if (rs.next()) {
                 String title = rs.getString("title");
                 LocalDate releaseDate = rs.getDate("release_date").toLocalDate();
@@ -136,7 +136,7 @@ public class ComicDAO {
                 int issueNumber = rs.getInt("issue_number");
                 String deck = rs.getString("deck");
 
-                // Créez et renvoyez un nouvel objet Issue
+                // Creation and return ofa new Issue object
                 return new Issue(
                     issueId,
                     title,
@@ -153,24 +153,24 @@ public class ComicDAO {
                 );
             }
         }
-        return null; // Retourne null si aucun issue n'est trouvé
+        return null; 
     }
     public static List<Issue> getIssuesByTagAndUser(Connection conn, String tag, int userId) throws SQLException {
         List<Issue> issues = new ArrayList<>();
         
-        // Requête SQL pour récupérer les comics par tag et utilisateur
+        // SQL query to retrieve comics by tag and user
         String query = "SELECT c.id, c.title, c.image_url, c.description, c.release_date, c.issue_number, c.deck "
                      + "FROM comics c "
                      + "JOIN USER_COMIC_TAGS ct ON c.id = ct.comic_id "
                      + "WHERE ct.tag = ? AND ct.user_id = ?";
 
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, tag);  // Paramétrer la requête avec le tag
-            stmt.setInt(2, userId);  // Paramétrer la requête avec l'ID utilisateur
+            stmt.setString(1, tag);  // Parameterize the query with the tag
+            stmt.setInt(2, userId);  // Parameterize the query with the user ID
             ResultSet rs = stmt.executeQuery();
 
             while (rs.next()) {
-                // Créer un objet Issue à partir des résultats de la requête
+                //Creation and return of an Issue object 
                 Issue issue = new Issue(
                     rs.getString("id"),
                     rs.getString("title"),
