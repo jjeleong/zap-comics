@@ -35,15 +35,14 @@ The goal of this project is to create an application that allows the user to sea
 
 -  Create an account
 
+- Be able to indicate the comics that I own, that I am reading and
+that I have finished reading
 
 
 ## Other features to be added 
 
-
-- Be able to indicate the comics that I own, that I am reading and
-that I have finished reading
-
 - Have reading recommendations based on my library
+
 
 ## The team 
 
