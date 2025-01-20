@@ -49,7 +49,7 @@ import View.Utilities.CustomScrollBar;
 import View.Utilities.IssueDialog;
 import View.Utilities.RoundedBorder;
 import View.Utilities.RoundedPanel;
-
+// Class to display the collection page
 public class CollectionView extends JPanel {
 
     private JPanel headerPanel;
@@ -264,16 +264,16 @@ public class CollectionView extends JPanel {
     }
 
     private void deleteCollection(String collectionName, JPanel collectionPanel) {
-        // Vérifier si la collection est "My Collection"
+        // Check if the collection is "My Collection"
         if (collectionName.equals("My Collection")) {
             JOptionPane.showMessageDialog(this, "The collection \"My Collection\" cannot be deleted.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;  // Sortir de la méthode si "My Collection" est sélectionnée
+            return;  
         }
 
         int confirm = JOptionPane.showConfirmDialog(
                 this,
                 "Are you sure you want to delete the collection \"" + collectionName + "\"?",
-                "Confirm Delete",
+                "Confirm Deletion",
                 JOptionPane.YES_NO_OPTION
         );
 

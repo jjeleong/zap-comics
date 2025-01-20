@@ -6,7 +6,7 @@ import java.awt.geom.RoundRectangle2D;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-
+// Class to create a custom search field
 public class RoundedSearchField extends JTextField {
     private int cornerRadius = 20;
     private int height = 30;
