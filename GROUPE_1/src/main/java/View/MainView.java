@@ -33,7 +33,6 @@ import Controller.MainController;
 import Model.ComicCharacter;
 import Model.Issue;
 import View.Buttons.Button1;
-import View.Sections.CollectionSection;
 import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
@@ -51,7 +50,6 @@ public final class MainView extends JFrame {
     private CardLayout cardLayout;
     private LastComicsSection lastComicsSection;
     private MarvelBannerSection marvelBannerSection;
-    private CollectionSection collectionSection;
     private RecommendedSection recommendedSection;
 
     public MainView() {
@@ -68,7 +66,6 @@ public final class MainView extends JFrame {
         // Initializing sections
         lastComicsSection = new LastComicsSection();
         marvelBannerSection = new MarvelBannerSection();
-        collectionSection = new CollectionSection();
         recommendedSection = new RecommendedSection();
 
         // Initializing pages and components
@@ -156,10 +153,7 @@ public final class MainView extends JFrame {
         mainPanel.add(lastComicsSection.createLastComicsSection(), gbc);
         gbc.gridy++;
         mainPanel.add(Box.createVerticalStrut(40), gbc);
-
-        gbc.gridy++;
-        mainPanel.add(collectionSection.createCollectionSection(), gbc);
-
+        
         // Wrap in a JScrollPane
         JScrollPane homePageScrollPane = new JScrollPane(mainPanel);
         homePageScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -389,10 +383,6 @@ public final class MainView extends JFrame {
 
     public MarvelBannerSection getMarvelBannerSection() {
         return marvelBannerSection;
-    }
-
-    public CollectionSection getCollectionSection() {
-        return collectionSection;
     }
 
     public RecommendedSection getRecommendedSection() {

@@ -162,7 +162,7 @@ public class ComicDAO {
         String query = "SELECT c.id, c.title, c.image_url, c.description, c.release_date, c.issue_number, c.deck "
                      + "FROM comics c "
                      + "JOIN USER_COMIC_TAGS ct ON c.id = ct.comic_id "
-                     + "WHERE ct.tag = ? AND ct.user_id = ?";
+                     + "WHERE ct.tag = ? AND ct.user_id = ? AND comic_id != -1";
 
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, tag);  // Parameterize the query with the tag
