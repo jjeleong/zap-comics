@@ -1,9 +1,13 @@
 package View.Utilities;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.FlowLayout;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 // Class to create the rating panel 
 public class StarRatingPanel extends JPanel {
     private int currentRating = 0;
@@ -11,16 +15,14 @@ public class StarRatingPanel extends JPanel {
     private final ImageIcon emptyStar;
     private final ImageIcon filledStar;
     private final JLabel[] stars;
-    private RatingCallback callback;
-    private ImageIcon resizedEmptyStarIcon;
-    private ImageIcon resizedFilledStarIcon;
+    private final ImageIcon resizedEmptyStarIcon;
+    private final ImageIcon resizedFilledStarIcon;
 
     public interface RatingCallback {
         void onRatingSelected(int rating);
     }
 
     public StarRatingPanel(RatingCallback callback) {
-        this.callback = callback;
         setLayout(new FlowLayout(FlowLayout.CENTER));
         setOpaque(false);
 

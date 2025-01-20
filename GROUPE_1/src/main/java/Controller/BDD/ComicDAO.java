@@ -121,4 +121,80 @@ public class ComicDAO {
         }
         return comics;
     }
+    
+    public static Issue getIssueById(Connection conn, String issueId) throws SQLException {
+        String query = "SELECT id, title, image_url, description, release_date, issue_number, deck "
+                     + "FROM comics WHERE id = ?";
+
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, issueId); // Paramétrer la requête avec l'ID du comic
+            ResultSet rs = stmt.executeQuery();
+
+            // Si un comic correspondant est trouvé
+            if (rs.next()) {
+                String title = rs.getString("title");
+                LocalDate releaseDate = rs.getDate("release_date").toLocalDate();
+                String imageUrl = rs.getString("image_url");
+                String description = rs.getString("description");
+                int issueNumber = rs.getInt("issue_number");
+                String deck = rs.getString("deck");
+
+                // Créez et renvoyez un nouvel objet Issue
+                return new Issue(
+                    issueId,
+                    title,
+                    imageUrl,
+                    description,
+                    releaseDate,
+                    deck,
+                    issueNumber,
+                    new ArrayList<>(),  // teamCredits
+                    new ArrayList<>(),  // characterCredits
+                    new ArrayList<>(),  // storyArcCredits
+                    "", // siteDetailUrl
+                    null // volume
+                );
+            }
+        }
+        return null; // Retourne null si aucun issue n'est trouvé
+    }
+    public static List<Issue> getIssuesByTagAndUser(Connection conn, String tag, int userId) throws SQLException {
+        List<Issue> issues = new ArrayList<>();
+        
+        // Requête SQL pour récupérer les comics par tag et utilisateur
+        String query = "SELECT c.id, c.title, c.image_url, c.description, c.release_date, c.issue_number, c.deck "
+                     + "FROM comics c "
+                     + "JOIN USER_COMIC_TAGS ct ON c.id = ct.comic_id "
+                     + "WHERE ct.tag = ? AND ct.user_id = ?";
+
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, tag);  // Paramétrer la requête avec le tag
+            stmt.setInt(2, userId);  // Paramétrer la requête avec l'ID utilisateur
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                // Créer un objet Issue à partir des résultats de la requête
+                Issue issue = new Issue(
+                    rs.getString("id"),
+                    rs.getString("title"),
+                    rs.getString("image_url"),
+                    rs.getString("description"),
+                    rs.getDate("release_date").toLocalDate(),
+                    rs.getString("deck"),
+                    rs.getInt("issue_number"),
+                    new ArrayList<>(), // teamCredits
+                    new ArrayList<>(), // characterCredits
+                    new ArrayList<>(), // storyArcCredits
+                    "", // siteDetailUrl
+                    null // volume
+                );
+                issues.add(issue);
+            }
+        }
+        return issues;
+    }
+
+
+
+    
 }

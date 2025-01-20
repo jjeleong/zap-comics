@@ -1,16 +1,14 @@
 package View.Utilities;
 // Class to create a custom panel
-import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JPanel;
 
 public class RoundedPanel extends JPanel {
-    private int cornerRadius; 
+    private final int cornerRadius; 
     private Color backgroundColor; 
 
     public RoundedPanel(int radius, Color bgColor) {

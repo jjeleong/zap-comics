@@ -10,6 +10,8 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.List;
 
@@ -36,11 +38,12 @@ import View.Sections.LastComicsSection;
 import View.Sections.MarvelBannerSection;
 import View.Sections.RecommendedSection;
 import View.Utilities.CustomScrollBar;
+import View.Utilities.RoundedSearchField;
 import View.Utilities.SearchComboBox;
 
 public final class MainView extends JFrame {
 
-    private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage;
+    private JPanel headerPanel, footerPanel, cardPanel, mainPanel, collectionPage, searchResultsPage, loginPage, signUpPage;
     private Button1 homeButton, collectionButton, tagsButton, searchButton, logoutButton;
     private JTextField searchField;
     private JComboBox<String> searchTypeComboBox;
@@ -106,7 +109,10 @@ public final class MainView extends JFrame {
 
         // logout button
         logoutButton = new Button1("Logout");
-        searchField = new JTextField(20);
+        
+        searchField = new RoundedSearchField(20);
+        searchField.setBackground(Color.WHITE);
+        
         searchButton = new Button1("Search");
 
         searchPanel.add(searchTypeComboBox);
@@ -176,10 +182,13 @@ public final class MainView extends JFrame {
         // Add pages 
         loginPage = new LoginView();
         TagsView tagsPage = new TagsView();
+        signUpPage = new SignUpView();
+
         cardPanel.add(collectionPage, "MyCollectionPage");
         cardPanel.add(searchResultsPage, "SearchResultsPage");
         cardPanel.add(tagsPage, "TagsPage");
         cardPanel.add(loginPage, "LoginPage");
+        cardPanel.add(signUpPage, "SignUpPage");
 
         // Add to the main components
         getContentPane().add(cardPanel, BorderLayout.CENTER);
@@ -194,7 +203,7 @@ public final class MainView extends JFrame {
 
     // Method to display a specific page in the CardLayout
     public void showPage(String pageName) {
-        if ("LoginPage".equals(pageName)) {
+        if ("LoginPage".equals(pageName) || "SignUpPage".equals(pageName)) {
             getContentPane().remove(headerPanel);
         } else {
             getContentPane().add(headerPanel, BorderLayout.NORTH);
@@ -284,13 +293,15 @@ public final class MainView extends JFrame {
 
             if (character.getImageUrl() != null && !character.getImageUrl().isEmpty()) {
                 try {
-                    URL url = new URL(character.getImageUrl());
+                    URL url = new URI(character.getImageUrl()).toURL();
                     ImageIcon imageIcon = new ImageIcon(new ImageIcon(url).getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH));
                     JLabel imageLabel = new JLabel(imageIcon);
                     imageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 10));
                     characterPanel.add(imageLabel, BorderLayout.WEST);
+                } catch (URISyntaxException e) {
+                    System.err.println("Invalid URI syntax: " + e.getMessage());
                 } catch (IOException e) {
-                    System.err.println("Erreur lors du chargement de l'image : " + e.getMessage());
+                    System.err.println("Error loading image: " + e.getMessage());
                 }
             }
 
@@ -362,6 +373,10 @@ public final class MainView extends JFrame {
 
     public LoginView getLoginView() {
         return (LoginView) loginPage;
+    }
+
+    public SignUpView getSignUpView() {
+        return (SignUpView) signUpPage;
     }
 
     public JComboBox<String> getSearchTypeComboBox() {

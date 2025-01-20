@@ -22,8 +22,6 @@ public class MainBDD {
     private static final String URL = "jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;"; // H2 URL (file mode)
     private static final String USER = "sa"; // Default user for H2
     private static final String PASSWORD = ""; // Empty password for H2
-    private Server h2ServerTcp;
-    private Server h2ServerWeb;
 
     // Default Constructor
     public MainBDD() {
@@ -33,8 +31,8 @@ public class MainBDD {
     private void initializeDatabase() {
         try {
             // Start H2 server in TCP mode
-            h2ServerTcp = Server.createTcpServer("-tcp", "-tcpAllowOthers", "-tcpPort", "9092").start();
-            h2ServerWeb = Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082").start();
+            Server.createTcpServer("-tcp", "-tcpAllowOthers", "-tcpPort", "9092").start();
+            Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082").start();
             System.out.println("Serveur H2 démarré aux adresses suivantes :");
             System.out.println("TCP: jdbc:h2:tcp://localhost:9092/~/bdd_projet");
             System.out.println("Web: http://localhost:8082");
@@ -154,7 +152,7 @@ public class MainBDD {
 
         String createUsersTable = "CREATE TABLE IF NOT EXISTS users ("
                 + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "username VARCHAR(255) NOT NULL,"
+                + "username VARCHAR(255) NOT NULL, "
                 + "password VARCHAR(255) NOT NULL)";
 
         String createCollectionTable = "CREATE TABLE IF NOT EXISTS collection ("

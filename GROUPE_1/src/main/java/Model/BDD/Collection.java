@@ -12,14 +12,14 @@ import Controller.UserController;
 public class Collection {
 
     private int id;
-    private String name;
-    private int userId; // ID of the user to whom the collection belongs
-    private List<Integer> comicIds; // List of comics in this collection
+    private final String name;
+    private final int userId; // ID of the user to whom the collection belongs
+    // private List<Integer> comicIds; // List of comics in this collection
     
     public Collection(String name, int userId, List<Integer> comicIds) {
         this.name = name;
         this.userId = userId;
-        this.comicIds = comicIds;
+        // this.comicIds = comicIds;
     }
 
     // Method to add a collection to the database
@@ -54,7 +54,6 @@ public class Collection {
             System.out.println("Collection ajoutée avec succès.");
         } catch (SQLException e) {
             System.err.println("Erreur lors de l'ajout de la collection : " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -117,7 +116,7 @@ public class Collection {
                 System.out.println("Aucun comic trouvé avec cet ID dans la collection.");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de la suppression du comic avec l'ID " + comicId + " : " + e.getMessage());
         }
     }
 
@@ -144,7 +143,7 @@ public class Collection {
                 System.out.println("Aucun comic trouvé avec cet ID dans la collection.");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de la suppression du comic avec l'ID " + comicId + " : " + e.getMessage());
         }
     }
 
@@ -163,7 +162,6 @@ public class Collection {
 
         } catch (SQLException e) {
             System.err.println("Erreur lors de la récupération de l'ID de la collection : " + e.getMessage());
-            e.printStackTrace();
         }
         return -1; // Returns -1 if the collection is not found
     }
@@ -179,7 +177,6 @@ public class Collection {
             }
         } catch (SQLException e) {
             System.err.println("Erreur lors de la récupération du nom de la collection : " + e.getMessage());
-            e.printStackTrace();
         }
         return null;
     }
