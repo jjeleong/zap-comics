@@ -63,7 +63,7 @@ public class UserController {
                 connection = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de la connexion à la base de données : " + e.getMessage());
         }
         return connection;
     }
@@ -75,7 +75,6 @@ public class UserController {
                 connection = null;
             } catch (SQLException e) {
                 System.err.println("Erreur lors de la fermeture de la connexion : " + e.getMessage());
-                e.printStackTrace();
             }
         }
     }
@@ -84,6 +83,7 @@ public class UserController {
         this.userId = -1;
         this.collectionIds.clear();
         closeConnection();
+        view.getCollectionPage().clearCollections();
     }
 
     public static List<Integer> getCollectionIdsForUser(Connection conn, int userId) {
@@ -117,17 +117,14 @@ public class UserController {
             try {
                 collectionPage.selectCollection(collectionPage.getSelectedCollection());
             } catch (SQLException e) {
-                e.printStackTrace();
+                System.err.println("Erreur lors de la récupération des comics de la collection : " + e.getMessage());
             }
         }
     }
 
     public void refreshCollectionPage() {
         CollectionView collectionPage = (CollectionView) view.getCollectionPage();
-
-        if (collectionPage == null) {
-            return;
-        }
+        if (collectionPage == null) return;
 
         for (Integer collectionId : collectionIds) {
             String collectionName = Collection.getCollectionNameById(connection, collectionId);
@@ -143,7 +140,7 @@ public class UserController {
         try {
             ComicDAO.deleteComic(this.getConnection(), comicId, collectionName);
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de la suppression du comic : " + e.getMessage());
         }
         refreshCollectionComics();
     }

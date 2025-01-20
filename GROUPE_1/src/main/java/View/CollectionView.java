@@ -458,6 +458,13 @@ public class CollectionView extends JPanel {
         }
     }
 
+    public void clearCollections() {
+        collections.clear();
+        collectionListPanel.removeAll();
+        selectedCollectionPanel.removeAll();
+        selectedCollection = null;
+    }
+
     public Button1 getAddButton() {
         return newButton;
     }
