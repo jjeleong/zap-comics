@@ -222,14 +222,14 @@ public class Issue {
         thumbnail.setPreferredSize(new Dimension(150, 250));
         thumbnail.setBackground(new Color(45, 45, 45));
 
-        // Ajouter le titre
+        // Add title
         JLabel titleLabel = new JLabel(this.title, SwingConstants.CENTER);
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
         thumbnail.add(titleLabel, BorderLayout.NORTH);
 
-        // Ajouter l'image
+        // Add image
         try {
             if (this.imageUrl != null && !this.imageUrl.isEmpty()) {
                 ImageIcon imageIcon = new ImageIcon(new URI(this.imageUrl).toURL());
@@ -245,7 +245,7 @@ public class Issue {
             thumbnail.add(errorLabel, BorderLayout.CENTER);
         }
 
-        // Ajouter le bouton "Delete"
+        // Delete Button
         JButton deleteButton = new JButton("Delete");
         deleteButton.setBackground(new Color(200, 50, 50));
         deleteButton.setForeground(Color.WHITE);
@@ -263,8 +263,7 @@ public class Issue {
         });
 
         thumbnail.add(deleteButton, BorderLayout.SOUTH);
-
-        // Ajouter les interactions via MouseListener
+       
         if (controller != null) {
             thumbnail.addMouseListener(new MouseAdapter() {
                 @Override

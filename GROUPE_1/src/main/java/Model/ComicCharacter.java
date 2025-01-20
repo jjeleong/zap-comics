@@ -1,5 +1,5 @@
 package Model;
-// Classe modélisant un personnage de comic 
+//Class modeling a comic character
 public class ComicCharacter {
     private String id;
     private String name;
