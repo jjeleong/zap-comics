@@ -82,59 +82,48 @@ public class LoginApp {
             signUpView.clearFields();
             return;
         }
-        List<String> defaultTags = Arrays.asList(
-                "Action",
-                "Adventure",
-                "Fantasy",
-                "Sci-Fi",
-                "Superhero",
-                "Mystery",
-                "Comedy",
-                "Horror",
-                "Drama",
-                "Romance",
-                "Déjà lu",
-                "Nouveauté",
-                "À lire",
-                "Favoris",
-                "Recommandé",
-                "Série",
-                "Collector",
-                "Indépendant",
-                "Marvel",
-                "DC",
-                "Avengers",
-                "Justice League",
-                "X-Men",
-                "Spider-Man",
-                "Batman",
-                "Superman",
-                "Iron Man",
-                "Wonder Woman",
-                "En cours de lecture",
-                "Terminé",
-                "Possédé"
-        );
-        // Create the user
-  
-        	User newuser = new User(username, password);
-        	newuser.addUser();
-        	Collection myCollection = new Collection("My Collection", newuser.getId(), new ArrayList<>());
-        	myCollection.addCollection();
-        	Connection conn = null;
-			try {
-				conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "");
-			} catch (SQLException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-        	addDefaultTagsForUser(conn, newuser.getId(), defaultTags);
+      
+     // Créer l'utilisateur
+        User newUser = new User(username, password);
+        
+        // Vérifier si l'utilisateur a été ajouté avec succès
+        if (newUser.addUser()) {  // Si l'utilisateur est ajouté avec succès
+            // Créer les collections pour l'utilisateur
+            Collection myCollection = new Collection("My Collection", newUser.getId(), new ArrayList<>());
+            myCollection.addCollection();  // Ajouter la collection
+
+            // Créer une autre collection (par exemple "Liste d'achat")
+            Collection listeAchat = new Collection("Liste d'achat", newUser.getId(), new ArrayList<>());
+            listeAchat.addCollection();  // Ajouter cette collection
+
+            // Ajouter les tags par défaut pour l'utilisateur
+            List<String> defaultTags = Arrays.asList(
+                    "Action", "Adventure", "Fantasy", "Sci-Fi", "Superhero", "Mystery", "Comedy",
+                    "Horror", "Drama", "Romance", "Déjà lu", "Nouveauté", "À lire", "Favoris",
+                    "Recommandé", "Série", "Collector", "Indépendant", "Marvel", "DC", "Avengers",
+                    "Justice League", "X-Men", "Spider-Man", "Batman", "Superman", "Iron Man", "Wonder Woman",
+                    "En cours de lecture", "Terminé", "Possédé"
+            );
+            
+            // Ajouter les tags pour l'utilisateur dans la base de données
+            try (Connection conn = DriverManager.getConnection("jdbc:h2:~/bdd_projet;AUTO_SERVER=TRUE;", "sa", "")) {
+                addDefaultTagsForUser(conn, newUser.getId(), defaultTags);
+            } catch (SQLException e) {
+                System.err.println("Erreur de connexion à la base de données lors de l'ajout des tags : " + e.getMessage());
+            }
             JOptionPane.showMessageDialog(signUpView, 
-                "Compte créé avec succès !", 
-                "Succès", 
+                    "Compte créé avec succès !", 
+                    "Succès", 
+                    JOptionPane.INFORMATION_MESSAGE);
+                signUpView.clearFields();
+                mainView.showPage("LoginPage");
+                } else {
+            JOptionPane.showMessageDialog(signUpView, 
+                "Nom d'utilisateur existant", 
+                "Recréez un compte", 
                 JOptionPane.INFORMATION_MESSAGE);
             signUpView.clearFields();
-            mainView.showPage("LoginPage");
+            mainView.showPage("LoginPage");}
         } 
     /*else {
             JOptionPane.showMessageDialog(signUpView, 
